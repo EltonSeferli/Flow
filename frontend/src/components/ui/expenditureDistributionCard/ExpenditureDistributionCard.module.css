@@ -1,0 +1,91 @@
+.card {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  padding: var(--space-5);
+  min-height: 340px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.head h3 {
+  font-size: 34px;
+}
+
+.head p {
+  color: var(--color-text-secondary);
+}
+
+.menuBtn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+}
+
+.content {
+  margin-top: var(--space-4);
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.donutWrap {
+  display: flex;
+  justify-content: center;
+}
+
+.donut {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-primary) 0 40%,
+    #7d8893 40% 65%,
+    #b4c8d6 65% 85%,
+    #8a8d96 85% 100%
+  );
+  display: grid;
+  place-items: center;
+}
+
+.center {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.center strong {
+  color: var(--color-primary);
+  font-size: 28px;
+}
+
+.center span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.legendRow {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+}
+
+.legendRow strong {
+  color: var(--color-primary);
+}

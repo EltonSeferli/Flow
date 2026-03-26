@@ -1,0 +1,30 @@
+.card {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #171a63, #0f1461);
+  color: #fff;
+  padding: var(--space-5);
+  min-height: 190px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.card h3 {
+  color: #fff;
+  font-size: 44px;
+  max-width: 420px;
+  line-height: 1.12;
+}
+
+.planBtn {
+  width: fit-content;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #fff;
+}
+
+.planBtn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}

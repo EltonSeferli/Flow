@@ -1,0 +1,94 @@
+.card {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  padding: var(--space-5);
+  min-height: 340px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.head h3 {
+  font-size: 34px;
+  color: var(--color-text);
+}
+
+.head p {
+  color: var(--color-text-secondary);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.income {
+  background: var(--color-primary);
+}
+
+.expense {
+  background: #b8ccd8;
+}
+
+.chart {
+  margin-top: var(--space-5);
+  height: 220px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bars {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+
+.incomeBar,
+.expenseBar {
+  width: 12px;
+  border-radius: 4px 4px 0 0;
+}
+
+.incomeBar {
+  background: var(--color-primary);
+}
+
+.expenseBar {
+  background: #b8ccd8;
+}
+
+.group small {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}

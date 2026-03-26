@@ -1,0 +1,21 @@
+.promoCard {
+  background: linear-gradient(132deg, #1f2163, #191a50);
+  border-radius: var(--radius-sm);
+  color: #fff;
+  padding: var(--space-6);
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-md);
+}
+
+.promoCard h3 {
+  color: #fff;
+  font-size: 34px;
+}
+
+.promoCard p {
+  max-width: 540px;
+  color: rgba(255, 255, 255, 0.78);
+}

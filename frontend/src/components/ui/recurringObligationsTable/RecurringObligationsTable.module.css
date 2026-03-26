@@ -1,0 +1,107 @@
+.tableCard {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-light);
+  text-align: left;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.table th {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.nameCell strong {
+  display: block;
+  color: var(--color-text);
+}
+
+.nameCell p {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.iconWrap {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.amount {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.tag {
+  display: inline-block;
+  border-radius: var(--radius-xs);
+  padding: 2px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.pending {
+  background: #eceff6;
+  color: #62749b;
+}
+
+.completed {
+  background: #dff6eb;
+  color: #188259;
+}
+
+.cancelled {
+  background: #fde3e3;
+  color: #ca4444;
+}
+
+.actionBtn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.fadedRow {
+  opacity: 0.58;
+}
+
+@media (max-width: 1100px) {
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+}

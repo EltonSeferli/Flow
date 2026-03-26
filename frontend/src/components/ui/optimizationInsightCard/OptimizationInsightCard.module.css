@@ -1,0 +1,33 @@
+.card {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(132deg, #312d8f, #3b3ca7);
+  color: #fff;
+  padding: var(--space-5);
+  min-height: 210px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card h3 {
+  color: #fff;
+  font-size: 34px;
+}
+
+.card p {
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 520px;
+}
+
+.cta {
+  margin-top: auto;
+  width: fit-content;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.cta:hover {
+  background: rgba(255, 255, 255, 0.24);
+}

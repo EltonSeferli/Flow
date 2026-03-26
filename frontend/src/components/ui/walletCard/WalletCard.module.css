@@ -1,0 +1,65 @@
+.card {
+  border: 1px solid var(--color-border-light);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-xs);
+}
+
+.neutral {
+  border-left-color: #8da0be;
+}
+
+.info {
+  border-left-color: #7f89d8;
+}
+
+.primary {
+  border-left-color: var(--color-primary);
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.iconWrap {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-xs);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menuBtn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+}
+
+.title {
+  margin-top: var(--space-4);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.amount {
+  margin-top: var(--space-2);
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.note {
+  margin-top: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}

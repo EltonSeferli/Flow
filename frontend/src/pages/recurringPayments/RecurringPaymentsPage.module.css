@@ -1,0 +1,60 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.heroText h1 {
+  font-size: 54px;
+  color: var(--color-primary);
+}
+
+.heroText p {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  max-width: 720px;
+}
+
+.heroActions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.bottomGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: var(--space-4);
+}
+
+@media (max-width: 1200px) {
+  .metricsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .bottomGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+  }
+
+  .heroText h1 {
+    font-size: 42px;
+  }
+}

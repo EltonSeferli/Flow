@@ -1,0 +1,122 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.heroRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.heroText h1 {
+  font-size: 52px;
+  color: var(--color-primary);
+}
+
+.heroText p {
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}
+
+.heroActions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-3);
+}
+
+.walletGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.transactionsHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.linkBtn {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.bottomGrid {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: var(--space-4);
+}
+
+.insightCard {
+  background: #dcecff;
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+}
+
+.insightCard h4 {
+  color: var(--color-primary);
+  margin-bottom: var(--space-2);
+}
+
+.insightCard p {
+  color: var(--color-text-secondary);
+}
+
+.insightLink {
+  margin-top: var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  padding: 0;
+}
+
+.footer {
+  margin-top: var(--space-4);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  display: flex;
+  justify-content: space-between;
+}
+
+.footerLinks {
+  display: flex;
+  gap: var(--space-4);
+}
+
+@media (max-width: 1200px) {
+  .heroText h1 {
+    font-size: 42px;
+  }
+
+  .walletGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .bottomGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .heroRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

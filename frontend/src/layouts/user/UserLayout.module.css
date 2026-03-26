@@ -1,0 +1,29 @@
+.appLayout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--color-bg);
+  margin-left: var(--sidebar-width);
+}
+
+.appContent {
+  padding: var(--space-8);
+}
+
+/* Tablet and below (≤1024px) */
+@media (max-width: 1024px) {
+  .appLayout {
+    margin-left: 0;
+  }
+
+  .appContent {
+    padding: var(--space-6);
+  }
+}
+
+/* Mobile (≤768px) */
+@media (max-width: 768px) {
+  .appContent {
+    padding: var(--space-5);
+  }
+}

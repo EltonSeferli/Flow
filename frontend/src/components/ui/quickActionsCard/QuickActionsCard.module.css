@@ -1,0 +1,41 @@
+.card {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(145deg, #1e1f69, #191a56);
+  padding: var(--space-4);
+  color: #fff;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.primaryBtn {
+  background: #2b2ea6;
+  color: #fff;
+}
+
+.primaryBtn:hover {
+  background: #262895;
+}
+
+.secondaryBtn {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.secondaryBtn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
