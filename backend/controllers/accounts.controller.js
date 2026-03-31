@@ -1,0 +1,108 @@
+const { Op } = require("sequelize");
+const { Account, Transaction, Category } = require("../models");
+
+const getAccounts = async (req, res) => {
+  try {
+    const accounts = await Account.findAll({
+      order: [["created_at", "DESC"]],
+    });
+
+    return res.status(200).json({
+      ok: true,
+      data: accounts,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const createAccount = async (req, res) => {
+  try {
+    const { name, type, balance, currency } = req.body;
+
+    if (!name || !type) {
+      return res.status(400).json({
+        ok: false,
+        message: "name and type are required",
+      });
+    }
+
+    const validTypes = ["CASH", "BANK", "CREDIT"];
+    if (!validTypes.includes(type)) {
+      return res.status(400).json({
+        ok: false,
+        message: "type must be CASH, BANK or CREDIT",
+      });
+    }
+
+    const parsedBalance = balance == null ? 0 : Number(balance);
+    if (!Number.isFinite(parsedBalance)) {
+      return res.status(400).json({
+        ok: false,
+        message: "balance must be a number",
+      });
+    }
+
+    const account = await Account.create({
+      name,
+      type,
+      balance: Number(parsedBalance.toFixed(2)),
+      currency: (currency || "AZN").toUpperCase(),
+    });
+
+    return res.status(201).json({
+      ok: true,
+      data: account,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const getAccountById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const account = await Account.findByPk(id);
+    if (!account) {
+      return res.status(404).json({
+        ok: false,
+        message: "account not found",
+      });
+    }
+
+    const recentTransactions = await Transaction.findAll({
+      where: {
+        [Op.or]: [{ from_account_id: id }, { to_account_id: id }],
+      },
+      include: [{ model: Category, as: "category" }],
+      order: [["transaction_date", "DESC"]],
+      limit: 10,
+    });
+
+    return res.status(200).json({
+      ok: true,
+      data: {
+        account,
+        recentTransactions,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+module.exports = {
+  getAccounts,
+  createAccount,
+  getAccountById,
+};

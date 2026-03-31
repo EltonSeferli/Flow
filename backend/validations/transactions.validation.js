@@ -1,0 +1,44 @@
+const Joi = require("joi");
+
+const createTransactionSchema = Joi.object({
+  amount: Joi.number().positive().precision(2).required(),
+  type: Joi.string().valid("INCOME", "EXPENSE", "TRANSFER").required(),
+  category_id: Joi.string()
+    .guid({ version: ["uuidv4", "uuidv5"] })
+    .optional(),
+  from_account_id: Joi.number().integer().positive().optional(),
+  to_account_id: Joi.number().integer().positive().optional(),
+  description: Joi.string().allow("", null).optional(),
+  transaction_date: Joi.date().optional(),
+})
+  .custom((value, helpers) => {
+    if (value.type === "INCOME" && !value.to_account_id) {
+      return helpers.error("any.custom", {
+        message: "to_account_id is required for INCOME",
+      });
+    }
+
+    if (value.type === "EXPENSE" && !value.from_account_id) {
+      return helpers.error("any.custom", {
+        message: "from_account_id is required for EXPENSE",
+      });
+    }
+
+    if (
+      value.type === "TRANSFER" &&
+      (!value.from_account_id || !value.to_account_id)
+    ) {
+      return helpers.error("any.custom", {
+        message: "from_account_id and to_account_id are required for TRANSFER",
+      });
+    }
+
+    return value;
+  }, "transaction type account rules")
+  .messages({
+    "any.custom": "{{#message}}",
+  });
+
+module.exports = {
+  createTransactionSchema,
+};

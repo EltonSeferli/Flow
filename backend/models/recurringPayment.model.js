@@ -1,0 +1,42 @@
+const { DataTypes } = require("sequelize");
+const sequelize = require("../config/db_connection");
+
+const RecurringPayment = sequelize.define(
+  "RecurringPayment",
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    title: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
+    },
+    amount: {
+      type: DataTypes.DECIMAL(18, 2),
+      allowNull: false,
+    },
+    status: {
+      type: DataTypes.ENUM("PENDING", "COMPLETED", "CANCELLED"),
+      allowNull: false,
+      defaultValue: "PENDING",
+    },
+    due_date: {
+      type: DataTypes.DATEONLY,
+      allowNull: false,
+    },
+    account_id: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: false,
+    },
+  },
+  {
+    tableName: "recurring_payments",
+  },
+);
+
+module.exports = RecurringPayment;
