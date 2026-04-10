@@ -1,36 +1,98 @@
+import { useEffect, useMemo, useState } from "react";
 import Header from "../../components/layouts/header/Header";
 import CashFlowChartCard from "../../components/ui/cashFlowChartCard/CashFlowChartCard";
+import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import ExpenditureDistributionCard from "../../components/ui/expenditureDistributionCard/ExpenditureDistributionCard";
 import FinancialHealthSummaryCard from "../../components/ui/financialHealthSummaryCard/FinancialHealthSummaryCard";
 import HistoricalDeltaTable from "../../components/ui/historicalDeltaTable/HistoricalDeltaTable";
 import MiniStatCard from "../../components/ui/miniStatCard/MiniStatCard";
+import { financexApi } from "../../api/financexApi";
+import { formatCurrency } from "../../utils/format";
 import styles from "./StatisticsPage.module.css";
 
-const deltaRows = [
-  {
-    period: "Q4 - 2023",
-    revenue: "$428,500",
-    cost: "$310,200",
-    margin: "+$118,300",
-    status: "Audited",
-  },
-  {
-    period: "Q3 - 2023",
-    revenue: "$395,000",
-    cost: "$315,400",
-    margin: "+$79,600",
-    status: "Audited",
-  },
-  {
-    period: "Q2 - 2023",
-    revenue: "$410,200",
-    cost: "$290,100",
-    margin: "+$120,100",
-    status: "Audited",
-  },
-];
-
 function StatisticsPage() {
+  const [accounts, setAccounts] = useState([]);
+  const [summary, setSummary] = useState({ income: 0, expense: 0 });
+  const [expenseBreakdown, setExpenseBreakdown] = useState([]);
+  const [incomeBreakdown, setIncomeBreakdown] = useState([]);
+  const [cashFlowTrend, setCashFlowTrend] = useState([]);
+  const [expenseTotal, setExpenseTotal] = useState(0);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const loadStatisticsData = async () => {
+      try {
+        setError("");
+
+        const [
+          monthlySummary,
+          expenseData,
+          incomeData,
+          cashFlowData,
+          accountsData,
+        ] = await Promise.all([
+          financexApi.getMonthlySummary(),
+          financexApi.getCategoryBreakdown("EXPENSE"),
+          financexApi.getCategoryBreakdown("INCOME"),
+          financexApi.getCashFlowTrend(),
+          financexApi.getAccounts(),
+        ]);
+
+        setSummary(monthlySummary || { income: 0, expense: 0 });
+        setExpenseBreakdown(
+          [...(expenseData?.breakdown || [])].sort(
+            (a, b) => Number(b.total_amount) - Number(a.total_amount),
+          ),
+        );
+        setIncomeBreakdown(
+          [...(incomeData?.breakdown || [])].sort(
+            (a, b) => Number(b.total_amount) - Number(a.total_amount),
+          ),
+        );
+        setExpenseTotal(Number(expenseData?.total_amount || 0));
+        setCashFlowTrend(cashFlowData?.trend || []);
+        setAccounts(accountsData || []);
+      } catch (loadError) {
+        setError(loadError.message || "Statistika datasi yuklenmedi.");
+      }
+    };
+
+    void loadStatisticsData();
+  }, []);
+
+  const deltaRows = useMemo(() => {
+    return cashFlowTrend
+      .slice()
+      .reverse()
+      .map((item) => {
+        const income = Number(item.income || 0);
+        const expense = Number(item.expense || 0);
+        const margin = income - expense;
+
+        return {
+          id: item.month_key,
+          period: item.month_label,
+          revenue: formatCurrency(income, "AZN"),
+          cost: formatCurrency(expense, "AZN"),
+          margin: `${margin >= 0 ? "+" : ""}${formatCurrency(margin, "AZN")}`,
+          status:
+            item.month_key ===
+            cashFlowTrend[cashFlowTrend.length - 1]?.month_key
+              ? "Live"
+              : "Closed",
+        };
+      });
+  }, [cashFlowTrend]);
+
+  const totalAccountBalance = accounts.reduce(
+    (sum, account) => sum + Number(account.balance || 0),
+    0,
+  );
+  const expenseToIncomePercent =
+    Number(summary.income) === 0
+      ? 0
+      : Math.round((Number(summary.expense) / Number(summary.income)) * 100);
+
   return (
     <section className={styles.page}>
       <Header
@@ -38,21 +100,49 @@ function StatisticsPage() {
         searchPlaceholder="Search report..."
       />
 
-      <FinancialHealthSummaryCard />
+      <FinancialHealthSummaryCard
+        availableBalance={formatCurrency(totalAccountBalance, "AZN")}
+        availableBalanceValue={totalAccountBalance}
+        monthlyIncome={formatCurrency(summary.income, "AZN")}
+        pendingDebts={formatCurrency(summary.expense, "AZN")}
+        ratioValue={expenseToIncomePercent}
+        ratioLabel={`${expenseToIncomePercent}% expense to income ratio`}
+      />
+
+      <ErrorBanner message={error} />
 
       <div className={styles.chartsGrid}>
-        <CashFlowChartCard />
-        <ExpenditureDistributionCard />
+        <CashFlowChartCard trend={cashFlowTrend} />
+        <ExpenditureDistributionCard
+          totalExpense={expenseTotal}
+          segments={expenseBreakdown}
+        />
       </div>
 
       <div className={styles.miniStatsGrid}>
         <MiniStatCard
-          title="Liquid Assets"
-          value="$85,420.00"
+          title="Total Account Balance"
+          value={formatCurrency(totalAccountBalance, "AZN")}
           accent="primary"
         />
-        <MiniStatCard title="Investments" value="$45,210.00" badge="+12.4%" />
-        <MiniStatCard title="Emergency Reserve" value="$12,220.00" />
+        <MiniStatCard
+          title="Top Income Category"
+          value={incomeBreakdown[0]?.category_name || "N/A"}
+          badge={
+            incomeBreakdown[0]
+              ? `${Math.round(incomeBreakdown[0].percentage)}%`
+              : undefined
+          }
+        />
+        <MiniStatCard
+          title="Top Expense Category"
+          value={expenseBreakdown[0]?.category_name || "N/A"}
+          badge={
+            expenseBreakdown[0]
+              ? `${Math.round(expenseBreakdown[0].percentage)}%`
+              : undefined
+          }
+        />
       </div>
 
       <HistoricalDeltaTable rows={deltaRows} />

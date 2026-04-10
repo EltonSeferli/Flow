@@ -5,9 +5,11 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const { sequelize } = require("./models");
+const { runMigrations } = require("./migrations");
 const authRoutes = require("./routes/auth.routes");
 const accountRoutes = require("./routes/accounts.routes");
 const transactionRoutes = require("./routes/transactions.routes");
+const categoriesRoutes = require("./routes/categories.routes");
 const recurringRoutes = require("./routes/recurring.routes");
 const statisticsRoutes = require("./routes/statistics.routes");
 
@@ -24,6 +26,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/accounts", accountRoutes);
 app.use("/api/transactions", transactionRoutes);
+app.use("/api/categories", categoriesRoutes);
 app.use("/api/recurring", recurringRoutes);
 app.use("/api/stats", statisticsRoutes);
 
@@ -36,14 +39,21 @@ app.get("/", (req, res) => {
 
 const startServer = async () => {
   try {
+    console.log("🚀 Starting FinanceX server...");
+
     await sequelize.authenticate();
+    console.log("✓ Database connected");
+
     await sequelize.sync();
+    console.log("✓ Models synced");
+
+    await runMigrations(sequelize);
 
     app.listen(PORT, () => {
-      console.log(`server is running on port ${PORT}`);
+      console.log(`\n✓ Server is running on http://localhost:${PORT}\n`);
     });
   } catch (error) {
-    console.error("Server startup error:", error.message);
+    console.error("\n❌ Server startup error:", error.message);
     process.exit(1);
   }
 };

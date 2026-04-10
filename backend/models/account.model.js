@@ -30,6 +30,11 @@ const Account = sequelize.define(
       allowNull: false,
       defaultValue: "AZN",
     },
+    deleted: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     tableName: "accounts",

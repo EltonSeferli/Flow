@@ -39,6 +39,26 @@ const createTransactionSchema = Joi.object({
     "any.custom": "{{#message}}",
   });
 
+const getTransactionsQuerySchema = Joi.object({
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(20),
+  type: Joi.string().valid("INCOME", "EXPENSE", "TRANSFER").optional(),
+  category_id: Joi.string()
+    .guid({ version: ["uuidv4", "uuidv5"] })
+    .optional(),
+  account_id: Joi.number().integer().positive().optional(),
+});
+
+const exportTransactionsQuerySchema = Joi.object({
+  type: Joi.string().valid("INCOME", "EXPENSE", "TRANSFER").optional(),
+  category_id: Joi.string()
+    .guid({ version: ["uuidv4", "uuidv5"] })
+    .optional(),
+  account_id: Joi.number().integer().positive().optional(),
+});
+
 module.exports = {
   createTransactionSchema,
+  getTransactionsQuerySchema,
+  exportTransactionsQuerySchema,
 };

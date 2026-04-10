@@ -3,14 +3,24 @@ import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneR
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import styles from "./Header.module.css";
 import { useSidebar } from "../../../context/SidebarContext";
+import { useAuth } from "../../../context/AuthContext";
 
 function Header({
   title = "Dashboard Overview",
   searchPlaceholder = "Search accounts or data...",
-  userName = "Anar Mammadov",
+  userName,
   userRole = "Premium User",
 }) {
   const { toggleSidebar } = useSidebar();
+  const { user } = useAuth();
+  const resolvedName = userName || user?.full_name || "FinanceX User";
+  const initials = resolvedName
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <header className={styles.header}>
@@ -40,10 +50,10 @@ function Header({
 
       <div className={styles.profile}>
         <div className={styles.profileText}>
-          <strong>{userName}</strong>
+          <strong>{resolvedName}</strong>
           <span>{userRole}</span>
         </div>
-        <span className={styles.avatar}>AM</span>
+        <span className={styles.avatar}>{initials || "FX"}</span>
       </div>
     </header>
   );

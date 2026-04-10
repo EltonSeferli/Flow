@@ -2,16 +2,30 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { User } = require("../models");
 
+const getJwtConfig = () => {
+  const secret = process.env.JWT_SECRET || process.env.JWT_SECURITY;
+  const expiresIn =
+    process.env.JWT_EXPIRES_IN || process.env.JWT_EXPIRE || "7d";
+
+  if (!secret) {
+    throw new Error(
+      "Server auth config is missing. Set JWT_SECRET in backend .env and restart server.",
+    );
+  }
+
+  return { secret, expiresIn };
+};
+
 const buildAuthResponse = (user) => {
+  const { secret, expiresIn } = getJwtConfig();
+
   const payload = {
     id: user.id,
     email: user.email,
     role: user.role,
   };
 
-  const token = jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
-  });
+  const token = jwt.sign(payload, secret, { expiresIn });
 
   return {
     token,
@@ -56,7 +70,11 @@ const register = async (req, res) => {
       data: auth,
     });
   } catch (error) {
-    return res.status(400).json({
+    const status = error.message.includes("Server auth config is missing")
+      ? 500
+      : 400;
+
+    return res.status(status).json({
       ok: false,
       message: error.message,
     });
@@ -94,7 +112,11 @@ const login = async (req, res) => {
       data: auth,
     });
   } catch (error) {
-    return res.status(400).json({
+    const status = error.message.includes("Server auth config is missing")
+      ? 500
+      : 400;
+
+    return res.status(status).json({
       ok: false,
       message: error.message,
     });

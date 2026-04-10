@@ -8,14 +8,22 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .card h3 {
   color: #fff;
-  font-size: 44px;
-  max-width: 420px;
-  line-height: 1.12;
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  max-width: 560px;
+  line-height: 1.14;
+}
+
+.card p {
+  margin: 0;
+  max-width: 620px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: clamp(0.95rem, 1.2vw, 1.2rem);
+  line-height: 1.45;
 }
 
 .planBtn {

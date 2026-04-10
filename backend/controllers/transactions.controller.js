@@ -1,4 +1,5 @@
 const { Op } = require("sequelize");
+const ExcelJS = require("exceljs");
 const { sequelize, Transaction, Account, Category } = require("../models");
 
 const parseAmount = (value) => {
@@ -8,6 +9,47 @@ const parseAmount = (value) => {
   }
   return Number(number.toFixed(2));
 };
+
+const buildTransactionWhere = (query = {}) => {
+  const where = {};
+
+  if (query.type) {
+    where.type = query.type;
+  }
+
+  if (query.category_id) {
+    where.category_id = query.category_id;
+  }
+
+  if (query.account_id) {
+    const accountId = Number(query.account_id);
+    where[Op.or] = [
+      { from_account_id: accountId },
+      { to_account_id: accountId },
+    ];
+  }
+
+  return where;
+};
+
+const buildTransactionExportRows = (transactions = []) =>
+  transactions.map((item) => {
+    const currency =
+      item.fromAccount?.currency || item.toAccount?.currency || "AZN";
+    const amount = Number(item.amount || 0);
+    const signedAmount = item.type === "EXPENSE" ? -amount : amount;
+
+    return {
+      date: item.transaction_date,
+      description: item.description || item.type,
+      type: item.type,
+      fromAccount: item.fromAccount?.name || "-",
+      toAccount: item.toAccount?.name || "-",
+      category: item.category?.name || item.type,
+      amount: Number(signedAmount.toFixed(2)),
+      currency,
+    };
+  });
 
 const createTransactionEntry = async (payload, options = {}) => {
   const amount = parseAmount(payload.amount);
@@ -137,7 +179,54 @@ const createTransactionEntry = async (payload, options = {}) => {
 
 const getTransactions = async (req, res) => {
   try {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 20;
+    const offset = (page - 1) * limit;
+    const where = buildTransactionWhere(req.query);
+
+    const { rows: transactions, count: totalItems } =
+      await Transaction.findAndCountAll({
+        where,
+        include: [
+          { model: Category, as: "category" },
+          { model: Account, as: "fromAccount" },
+          { model: Account, as: "toAccount" },
+        ],
+        order: [["transaction_date", "DESC"]],
+        limit,
+        offset,
+      });
+
+    const totalPages = Math.max(1, Math.ceil(totalItems / limit));
+
+    return res.status(200).json({
+      ok: true,
+      data: {
+        items: transactions,
+        pagination: {
+          page,
+          limit,
+          totalItems,
+          totalPages,
+          hasPrevPage: page > 1,
+          hasNextPage: page < totalPages,
+        },
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const exportTransactions = async (req, res) => {
+  try {
+    const where = buildTransactionWhere(req.query);
+
     const transactions = await Transaction.findAll({
+      where,
       include: [
         { model: Category, as: "category" },
         { model: Account, as: "fromAccount" },
@@ -146,10 +235,80 @@ const getTransactions = async (req, res) => {
       order: [["transaction_date", "DESC"]],
     });
 
-    return res.status(200).json({
-      ok: true,
-      data: transactions,
+    const exportRows = buildTransactionExportRows(transactions);
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "FinanceX";
+    workbook.created = new Date();
+    workbook.modified = new Date();
+
+    const worksheet = workbook.addWorksheet("Transactions", {
+      views: [{ state: "frozen", ySplit: 1 }],
     });
+
+    worksheet.columns = [
+      { header: "Date", key: "date", width: 15 },
+      { header: "Description", key: "description", width: 32 },
+      { header: "Type", key: "type", width: 14 },
+      { header: "From Account", key: "fromAccount", width: 22 },
+      { header: "To Account", key: "toAccount", width: 22 },
+      { header: "Category", key: "category", width: 22 },
+      { header: "Amount", key: "amount", width: 16 },
+      { header: "Currency", key: "currency", width: 12 },
+    ];
+
+    worksheet.addRows(
+      exportRows.map((row) => ({
+        ...row,
+        date: new Date(row.date),
+      })),
+    );
+
+    worksheet.getRow(1).eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FF1F2C8B" },
+      };
+      cell.alignment = { vertical: "middle", horizontal: "center" };
+    });
+
+    worksheet.getColumn("date").numFmt = "dd mmm yyyy";
+    worksheet.getColumn("amount").numFmt = "#,##0.00;[Red]-#,##0.00";
+
+    worksheet.eachRow((row, rowNumber) => {
+      row.height = rowNumber === 1 ? 22 : 20;
+      if (rowNumber > 1) {
+        row.eachCell((cell, colNumber) => {
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: colNumber === 7 ? "right" : "left",
+          };
+          if (rowNumber % 2 === 0) {
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "FFF8FAFF" },
+            };
+          }
+        });
+      }
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename=transactions-export-${stamp}.xlsx`,
+    );
+
+    return res.status(200).send(Buffer.from(buffer));
   } catch (error) {
     return res.status(500).json({
       ok: false,
@@ -184,6 +343,7 @@ const createTransaction = async (req, res) => {
 
 module.exports = {
   getTransactions,
+  exportTransactions,
   createTransaction,
   createTransactionEntry,
 };

@@ -20,7 +20,7 @@ function HistoricalDeltaTable({ rows }) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.period}>
+            <tr key={row.id || row.period}>
               <td>{row.period}</td>
               <td>{row.revenue}</td>
               <td>{row.cost}</td>

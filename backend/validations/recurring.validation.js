@@ -10,7 +10,25 @@ const recurringStatusBodySchema = Joi.object({
   status: Joi.string().valid("COMPLETED", "CANCELLED").required(),
 });
 
+const createRecurringPaymentSchema = Joi.object({
+  title: Joi.string().trim().min(2).max(120).required(),
+  amount: Joi.number().positive().precision(2).required(),
+  due_date: Joi.date().iso().required(),
+  account_id: Joi.number().integer().positive().required(),
+  frequency: Joi.string().valid("MONTHLY", "ONE_TIME").required(),
+});
+
+const updateRecurringPaymentSchema = Joi.object({
+  title: Joi.string().trim().min(2).max(120),
+  amount: Joi.number().positive().precision(2),
+  due_date: Joi.date().iso(),
+  account_id: Joi.number().integer().positive(),
+  frequency: Joi.string().valid("MONTHLY", "ONE_TIME"),
+}).min(1);
+
 module.exports = {
   recurringIdParamsSchema,
   recurringStatusBodySchema,
+  createRecurringPaymentSchema,
+  updateRecurringPaymentSchema,
 };

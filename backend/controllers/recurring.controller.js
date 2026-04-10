@@ -1,5 +1,59 @@
 const { sequelize, RecurringPayment, Account } = require("../models");
+const ExcelJS = require("exceljs");
 const { createTransactionEntry } = require("./transactions.controller");
+
+const getNextMonthlyDueDate = (dateValue) => {
+  const current = new Date(`${dateValue}T00:00:00.000Z`);
+  const year = current.getUTCFullYear();
+  const month = current.getUTCMonth();
+  const day = current.getUTCDate();
+
+  const nextMonthLastDay = new Date(Date.UTC(year, month + 2, 0)).getUTCDate();
+  const safeDay = Math.min(day, nextMonthLastDay);
+  const nextDueDate = new Date(Date.UTC(year, month + 1, safeDay));
+
+  return nextDueDate.toISOString().slice(0, 10);
+};
+
+const createRecurringPayment = async (req, res) => {
+  try {
+    const { title, amount, due_date, account_id, frequency } = req.body;
+
+    const account = await Account.findByPk(account_id);
+    if (!account) {
+      return res.status(404).json({
+        ok: false,
+        message: "account not found",
+      });
+    }
+
+    const recurringPayment = await RecurringPayment.create({
+      title,
+      amount: Number(Number(amount).toFixed(2)),
+      due_date,
+      account_id,
+      frequency,
+      status: "PENDING",
+    });
+
+    const recurringPaymentWithAccount = await RecurringPayment.findByPk(
+      recurringPayment.id,
+      {
+        include: [{ model: Account, as: "account" }],
+      },
+    );
+
+    return res.status(201).json({
+      ok: true,
+      data: recurringPaymentWithAccount,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
 
 const getRecurringPayments = async (req, res) => {
   try {
@@ -12,6 +66,97 @@ const getRecurringPayments = async (req, res) => {
       ok: true,
       data: recurringPayments,
     });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const exportRecurringPayments = async (req, res) => {
+  try {
+    const recurringPayments = await RecurringPayment.findAll({
+      include: [{ model: Account, as: "account" }],
+      order: [["due_date", "ASC"]],
+    });
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "FinanceX";
+    workbook.created = new Date();
+    workbook.modified = new Date();
+
+    const worksheet = workbook.addWorksheet("Recurring Payments", {
+      views: [{ state: "frozen", ySplit: 1 }],
+    });
+
+    worksheet.columns = [
+      { header: "Title", key: "title", width: 32 },
+      { header: "Amount", key: "amount", width: 16 },
+      { header: "Currency", key: "currency", width: 12 },
+      { header: "Due Date", key: "dueDate", width: 15 },
+      { header: "Frequency", key: "frequency", width: 14 },
+      { header: "Status", key: "status", width: 14 },
+      { header: "Account", key: "account", width: 24 },
+    ];
+
+    worksheet.addRows(
+      recurringPayments.map((item) => ({
+        title: item.title,
+        amount: Number(item.amount || 0),
+        currency: item.account?.currency || "AZN",
+        dueDate: new Date(item.due_date),
+        frequency: item.frequency,
+        status: item.status,
+        account: item.account?.name || "-",
+      })),
+    );
+
+    worksheet.getRow(1).eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FF1F2C8B" },
+      };
+      cell.alignment = { vertical: "middle", horizontal: "center" };
+    });
+
+    worksheet.getColumn("amount").numFmt = "#,##0.00;[Red]-#,##0.00";
+    worksheet.getColumn("dueDate").numFmt = "dd mmm yyyy";
+
+    worksheet.eachRow((row, rowNumber) => {
+      row.height = rowNumber === 1 ? 22 : 20;
+      if (rowNumber > 1) {
+        row.eachCell((cell, colNumber) => {
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: colNumber === 2 ? "right" : "left",
+          };
+          if (rowNumber % 2 === 0) {
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "FFF8FAFF" },
+            };
+          }
+        });
+      }
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename=recurring-payments-${stamp}.xlsx`,
+    );
+
+    return res.status(200).send(Buffer.from(buffer));
   } catch (error) {
     return res.status(500).json({
       ok: false,
@@ -60,6 +205,20 @@ const updateRecurringStatus = async (req, res) => {
         },
         { dbTransaction },
       );
+
+      if (recurringPayment.frequency === "MONTHLY") {
+        await RecurringPayment.create(
+          {
+            title: recurringPayment.title,
+            amount: recurringPayment.amount,
+            due_date: getNextMonthlyDueDate(recurringPayment.due_date),
+            account_id: recurringPayment.account_id,
+            frequency: recurringPayment.frequency,
+            status: "PENDING",
+          },
+          { transaction: dbTransaction },
+        );
+      }
     }
 
     recurringPayment.status = status;
@@ -84,7 +243,97 @@ const updateRecurringStatus = async (req, res) => {
   }
 };
 
+const updateRecurringPayment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, amount, due_date, account_id, frequency } = req.body;
+
+    const recurringPayment = await RecurringPayment.findByPk(id);
+
+    if (!recurringPayment) {
+      return res.status(404).json({
+        ok: false,
+        message: "recurring payment not found",
+      });
+    }
+
+    if (account_id !== undefined) {
+      const account = await Account.findByPk(account_id);
+      if (!account) {
+        return res.status(404).json({
+          ok: false,
+          message: "account not found",
+        });
+      }
+      recurringPayment.account_id = account_id;
+    }
+
+    if (title !== undefined) {
+      recurringPayment.title = title;
+    }
+
+    if (amount !== undefined) {
+      recurringPayment.amount = Number(Number(amount).toFixed(2));
+    }
+
+    if (due_date !== undefined) {
+      recurringPayment.due_date = due_date;
+    }
+
+    if (frequency !== undefined) {
+      recurringPayment.frequency = frequency;
+    }
+
+    await recurringPayment.save();
+
+    const refreshedRecurringPayment = await RecurringPayment.findByPk(id, {
+      include: [{ model: Account, as: "account" }],
+    });
+
+    return res.status(200).json({
+      ok: true,
+      data: refreshedRecurringPayment,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const deleteRecurringPayment = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const recurringPayment = await RecurringPayment.findByPk(id);
+
+    if (!recurringPayment) {
+      return res.status(404).json({
+        ok: false,
+        message: "recurring payment not found",
+      });
+    }
+
+    await recurringPayment.destroy();
+
+    return res.status(200).json({
+      ok: true,
+      data: { id },
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
+  createRecurringPayment,
   getRecurringPayments,
+  exportRecurringPayments,
   updateRecurringStatus,
+  updateRecurringPayment,
+  deleteRecurringPayment,
 };

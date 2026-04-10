@@ -1,76 +1,85 @@
 import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
 import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
 import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
+import { useEffect, useMemo, useState } from "react";
 import Header from "../../components/layouts/header/Header";
 import Button from "../../components/ui/button/Button";
-import PromoCard from "../../components/ui/promoCard/PromoCard";
+import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import TransactionsTable from "../../components/ui/transactionsTable/TransactionsTable";
 import WalletCard from "../../components/ui/walletCard/WalletCard";
+import { financexApi } from "../../api/financexApi";
+import { formatCurrency, formatDate } from "../../utils/format";
 import styles from "./DashboardPage.module.css";
 
-const walletCards = [
-  {
-    id: "cash",
-    icon: <AccountBalanceWalletRoundedIcon sx={{ fontSize: 18 }} />,
-    title: "Cash",
-    amount: "1,500.00 AZN",
-    note: "+12% from last month",
-    tone: "neutral",
-  },
-  {
-    id: "bank1",
-    icon: <AccountBalanceRoundedIcon sx={{ fontSize: 18 }} />,
-    title: "Bank-1 (International)",
-    amount: "12,840.50 AZN",
-    note: "Last sync 2 hours ago",
-    tone: "info",
-  },
-  {
-    id: "bank2",
-    icon: <SavingsRoundedIcon sx={{ fontSize: 18 }} />,
-    title: "Bank-2 (Savings)",
-    amount: "45,000.00 AZN",
-    note: "Fixed-term deposit",
-    tone: "primary",
-  },
-];
-
-const transactions = [
-  {
-    id: 1,
-    description: "Supermarket Bravo",
-    account: "Bank-1",
-    date: "Oct 24, 2023",
-    category: "Groceries",
-    amount: "-42.50 AZN",
-  },
-  {
-    id: 2,
-    description: "Monthly Salary",
-    account: "Bank-1",
-    date: "Oct 22, 2023",
-    category: "Income",
-    amount: "+3,200.00 AZN",
-  },
-  {
-    id: 3,
-    description: "Gas Station (SOCAR)",
-    account: "Cash",
-    date: "Oct 21, 2023",
-    category: "Transport",
-    amount: "-25.00 AZN",
-  },
-  {
-    id: 4,
-    description: "Netflix Subscription",
-    account: "Bank-1",
-    date: "Oct 20, 2023",
-    category: "Media",
-    amount: "-18.99 AZN",
-  },
-];
-
 function DashboardPage() {
+  const [accounts, setAccounts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [summary, setSummary] = useState({ income: 0, expense: 0 });
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const loadDashboardData = async () => {
+      try {
+        setError("");
+
+        const [accountsData, transactionsData, monthlySummary] =
+          await Promise.all([
+            financexApi.getAccounts(),
+            financexApi.getTransactions({ page: 1, limit: 6 }),
+            financexApi.getMonthlySummary(),
+          ]);
+
+        const transactionItems =
+          transactionsData?.items ||
+          (Array.isArray(transactionsData) ? transactionsData : []);
+
+        setAccounts(accountsData || []);
+        setTransactions(transactionItems.slice(0, 6));
+        setSummary(monthlySummary || { income: 0, expense: 0 });
+      } catch (loadError) {
+        setError(loadError.message || "Dashboard datasi yuklenmedi.");
+      }
+    };
+
+    void loadDashboardData();
+  }, []);
+
+  const walletCards = useMemo(() => {
+    const iconByType = {
+      CASH: <AccountBalanceWalletRoundedIcon sx={{ fontSize: 18 }} />,
+      BANK: <AccountBalanceRoundedIcon sx={{ fontSize: 18 }} />,
+      CREDIT: <SavingsRoundedIcon sx={{ fontSize: 18 }} />,
+    };
+
+    return (accounts || []).slice(0, 3).map((account, index) => ({
+      id: account.id,
+      icon: iconByType[account.type] || iconByType.CASH,
+      title: account.name,
+      amount: `${formatCurrency(account.balance, account.currency)} ${account.currency}`,
+      note: `${account.type} account`,
+      tone: ["neutral", "info", "primary"][index % 3],
+    }));
+  }, [accounts]);
+
+  const transactionRows = useMemo(
+    () =>
+      (transactions || []).map((item) => {
+        const currency =
+          item.fromAccount?.currency || item.toAccount?.currency || "AZN";
+        const sign = item.type === "EXPENSE" ? "-" : "+";
+
+        return {
+          id: item.id,
+          description: item.description || item.type,
+          account: item.fromAccount?.name || item.toAccount?.name || "-",
+          date: formatDate(item.transaction_date),
+          category: item.category?.name || item.type,
+          amount: `${sign}${formatCurrency(item.amount, currency)}`,
+        };
+      }),
+    [transactions],
+  );
+
   return (
     <section className={styles.page}>
       <Header />
@@ -81,10 +90,14 @@ function DashboardPage() {
           <p>Here is what&apos;s happening with your finances today.</p>
         </div>
         <div className={styles.heroActions}>
-          <Button variant="secondary">Reports</Button>
-          <Button>+ New Transaction</Button>
+          <Button variant="secondary">
+            Income: {formatCurrency(summary.income, "AZN")}
+          </Button>
+          <Button>Expense: {formatCurrency(summary.expense, "AZN")}</Button>
         </div>
       </div>
+
+      <ErrorBanner message={error} />
 
       <div>
         <p className={styles.sectionTitle}>Wallet Overview</p>
@@ -102,18 +115,7 @@ function DashboardPage() {
             View All
           </button>
         </div>
-        <TransactionsTable rows={transactions} />
-      </div>
-
-      <div className={styles.bottomGrid}>
-        <PromoCard />
-        <article className={styles.insightCard}>
-          <h4>Smart Budgeting</h4>
-          <p>You have 2 budgets at risk this week.</p>
-          <button type="button" className={styles.insightLink}>
-            Review Now
-          </button>
-        </article>
+        <TransactionsTable rows={transactionRows} />
       </div>
 
       <footer className={styles.footer}>

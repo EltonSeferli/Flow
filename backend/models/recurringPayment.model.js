@@ -25,6 +25,11 @@ const RecurringPayment = sequelize.define(
       allowNull: false,
       defaultValue: "PENDING",
     },
+    frequency: {
+      type: DataTypes.ENUM("MONTHLY", "ONE_TIME"),
+      allowNull: false,
+      defaultValue: "MONTHLY",
+    },
     due_date: {
       type: DataTypes.DATEONLY,
       allowNull: false,

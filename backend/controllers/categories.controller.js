@@ -1,0 +1,34 @@
+const { Category } = require("../models");
+
+const getCategories = async (req, res) => {
+  try {
+    const type = req.query.type; // Optional: filter by INCOME or EXPENSE
+
+    const where = {};
+    if (type) {
+      where.type = type;
+    }
+
+    const categories = await Category.findAll({
+      where,
+      order: [
+        ["is_system", "DESC"],
+        ["name", "ASC"],
+      ],
+    });
+
+    return res.status(200).json({
+      ok: true,
+      data: categories,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+module.exports = {
+  getCategories,
+};

@@ -1,16 +1,29 @@
 import styles from "./CashFlowChartCard.module.css";
 
-const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN"];
-const incomeBars = [72, 86, 62, 92, 78, 98];
-const expenseBars = [46, 52, 56, 41, 50, 37];
+const minBarHeight = 6;
 
-function CashFlowChartCard() {
+function CashFlowChartCard({ trend = [] }) {
+  const maxValue = Math.max(
+    1,
+    ...trend.map((item) => Number(item.income || 0)),
+    ...trend.map((item) => Number(item.expense || 0)),
+  );
+
+  const getBarHeight = (value) => {
+    const numeric = Number(value || 0);
+    if (numeric <= 0) {
+      return 0;
+    }
+
+    return Math.max(minBarHeight, (numeric / maxValue) * 100);
+  };
+
   return (
     <article className={styles.card}>
       <div className={styles.head}>
         <div>
           <h3>Monthly Cash Flow</h3>
-          <p>Performance comparison: H1 2024</p>
+          <p>Last 6 months performance</p>
         </div>
         <div className={styles.legend}>
           <span>
@@ -25,19 +38,19 @@ function CashFlowChartCard() {
       </div>
 
       <div className={styles.chart}>
-        {months.map((month, index) => (
-          <div key={month} className={styles.group}>
+        {trend.map((item) => (
+          <div key={item.month_key} className={styles.group}>
             <div className={styles.bars}>
               <span
                 className={styles.incomeBar}
-                style={{ height: `${incomeBars[index]}%` }}
+                style={{ height: `${getBarHeight(item.income)}%` }}
               />
               <span
                 className={styles.expenseBar}
-                style={{ height: `${expenseBars[index]}%` }}
+                style={{ height: `${getBarHeight(item.expense)}%` }}
               />
             </div>
-            <small>{month}</small>
+            <small>{item.month_label}</small>
           </div>
         ))}
       </div>

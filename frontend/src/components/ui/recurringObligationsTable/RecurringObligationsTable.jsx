@@ -1,8 +1,28 @@
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
-import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import { useEffect, useRef, useState } from "react";
 import styles from "./RecurringObligationsTable.module.css";
 
-function RecurringObligationsTable({ rows }) {
+function RecurringObligationsTable({ rows, onChangeStatus, onEditPayment }) {
+  const [openMenuRowId, setOpenMenuRowId] = useState(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleDocumentClick = (event) => {
+      if (!menuRef.current) {
+        return;
+      }
+
+      if (!menuRef.current.contains(event.target)) {
+        setOpenMenuRowId(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleDocumentClick);
+    return () => {
+      document.removeEventListener("mousedown", handleDocumentClick);
+    };
+  }, []);
+
   return (
     <div className={styles.tableCard}>
       <table className={styles.table}>
@@ -16,7 +36,7 @@ function RecurringObligationsTable({ rows }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <tr
               key={row.id}
               className={row.status === "Cancelled" ? styles.fadedRow : ""}
@@ -40,15 +60,49 @@ function RecurringObligationsTable({ rows }) {
                 </span>
               </td>
               <td>
-                {row.status === "Cancelled" ? (
-                  <button type="button" className={styles.actionBtn}>
-                    <ReplayRoundedIcon sx={{ fontSize: 16 }} />
-                  </button>
-                ) : (
-                  <button type="button" className={styles.actionBtn}>
+                <div
+                  className={styles.menuWrap}
+                  ref={openMenuRowId === row.id ? menuRef : null}
+                >
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    onClick={() =>
+                      setOpenMenuRowId((current) =>
+                        current === row.id ? null : row.id,
+                      )
+                    }
+                  >
                     <MoreVertRoundedIcon sx={{ fontSize: 16 }} />
                   </button>
-                )}
+
+                  {openMenuRowId === row.id ? (
+                    <div
+                      className={`${styles.dropdown} ${index === rows.length - 1 ? styles.dropdownUp : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className={styles.menuItem}
+                        onClick={() => {
+                          setOpenMenuRowId(null);
+                          onChangeStatus?.(row);
+                        }}
+                      >
+                        Change Status
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.menuItem}
+                        onClick={() => {
+                          setOpenMenuRowId(null);
+                          onEditPayment?.(row);
+                        }}
+                      >
+                        Edit Payment
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
               </td>
             </tr>
           ))}

@@ -16,6 +16,22 @@
   font-weight: var(--font-weight-medium);
 }
 
+.select {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-md);
+  height: 32px;
+  padding: 0 var(--space-3);
+  min-width: 140px;
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
 .pill {
   border: 0;
   background: transparent;

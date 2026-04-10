@@ -8,6 +8,7 @@ import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import { useSidebar } from "../../../context/SidebarContext";
+import { useAuth } from "../../../context/AuthContext";
 
 const navItems = [
   { label: "Dashboard", to: "/dashboard", icon: DashboardRoundedIcon },
@@ -23,6 +24,7 @@ const navItems = [
 
 function Sidebar() {
   const { isOpen, closeSidebar } = useSidebar();
+  const { logout } = useAuth();
 
   return (
     <>
@@ -50,7 +52,14 @@ function Sidebar() {
           ))}
         </nav>
 
-        <button type="button" className={styles.logoutBtn}>
+        <button
+          type="button"
+          className={styles.logoutBtn}
+          onClick={() => {
+            closeSidebar();
+            logout();
+          }}
+        >
           <span className={styles.icon}>
             <LogoutRoundedIcon fontSize="small" />
           </span>

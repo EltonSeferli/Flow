@@ -52,9 +52,14 @@
   justify-content: center;
 }
 
+.blankDay {
+  visibility: hidden;
+}
+
 .activeDay {
   background: var(--color-primary);
   color: #fff !important;
+  font-weight: var(--font-weight-semibold);
 }
 
 .alertBox {

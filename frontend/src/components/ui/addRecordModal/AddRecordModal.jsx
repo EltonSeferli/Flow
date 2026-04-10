@@ -1,0 +1,269 @@
+import { useMemo, useState } from "react";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import Button from "../button/Button";
+import ErrorBanner from "../errorBanner/ErrorBanner";
+import styles from "./AddRecordModal.module.css";
+
+const initialForm = {
+  type: "EXPENSE",
+  amount: "",
+  from_account_id: "",
+  to_account_id: "",
+  category_id: "",
+  description: "",
+};
+
+function AddRecordModal({
+  isOpen,
+  accounts,
+  categories,
+  onClose,
+  onCreate,
+  isSubmitting,
+  error,
+}) {
+  const [formState, setFormState] = useState(initialForm);
+
+  const availableFromAccounts = accounts || [];
+  const availableToAccounts = useMemo(() => {
+    if (!formState.from_account_id) {
+      return accounts || [];
+    }
+
+    return (accounts || []).filter(
+      (account) => String(account.id) !== String(formState.from_account_id),
+    );
+  }, [accounts, formState.from_account_id]);
+
+  const filteredCategories = useMemo(() => {
+    const categoryList = Array.isArray(categories) ? categories : [];
+    const filtered = categoryList.filter(
+      (category) => category && category.type === formState.type,
+    );
+    console.log(
+      `Categories for ${formState.type}:`,
+      categoryList,
+      "Filtered:",
+      filtered,
+    );
+    return filtered;
+  }, [categories, formState.type]);
+
+  const resetAndClose = () => {
+    setFormState(initialForm);
+    onClose();
+  };
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormState((prev) => {
+      const next = { ...prev, [name]: value };
+
+      if (name === "type") {
+        if (value === "INCOME") {
+          next.from_account_id = "";
+        }
+
+        if (value === "EXPENSE") {
+          next.to_account_id = "";
+        }
+      }
+
+      if (
+        name === "from_account_id" &&
+        String(value) === String(prev.to_account_id)
+      ) {
+        next.to_account_id = "";
+      }
+
+      return next;
+    });
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const payload = {
+      type: formState.type,
+      amount: Number(formState.amount),
+      description: formState.description || "Manual entry",
+    };
+
+    if (formState.from_account_id) {
+      payload.from_account_id = Number(formState.from_account_id);
+    }
+
+    if (formState.to_account_id) {
+      payload.to_account_id = Number(formState.to_account_id);
+    }
+
+    if (formState.category_id) {
+      payload.category_id = formState.category_id;
+    }
+
+    onCreate(payload, () => {
+      setFormState(initialForm);
+    });
+  };
+
+  if (!isOpen) {
+    return null;
+  }
+
+  const isIncome = formState.type === "INCOME";
+  const isExpense = formState.type === "EXPENSE";
+
+  return (
+    <div className={styles.backdrop} role="presentation">
+      <div className={styles.modal} role="dialog" aria-modal="true">
+        <div className={styles.head}>
+          <div>
+            <h2>Add New Record</h2>
+            <p>Create a new transaction with precise account mapping.</p>
+          </div>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={resetAndClose}
+          >
+            <CloseRoundedIcon sx={{ fontSize: 24 }} />
+          </button>
+        </div>
+
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <label className={styles.label} htmlFor="type">
+            Transaction Type
+          </label>
+          <select
+            id="type"
+            name="type"
+            className={styles.input}
+            value={formState.type}
+            onChange={handleChange}
+          >
+            <option value="EXPENSE">Expense</option>
+            <option value="INCOME">Income</option>
+            <option value="TRANSFER">Transfer</option>
+          </select>
+
+          <label className={styles.label} htmlFor="category_id">
+            Category
+          </label>
+          <select
+            id="category_id"
+            name="category_id"
+            className={styles.input}
+            value={formState.category_id}
+            onChange={handleChange}
+          >
+            <option value="">Select category (optional)</option>
+            {filteredCategories.length > 0 ? (
+              filteredCategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))
+            ) : (
+              <option disabled>No categories available</option>
+            )}
+          </select>
+
+          <div className={styles.twoCol}>
+            <div>
+              <label className={styles.label} htmlFor="from_account_id">
+                From Account
+              </label>
+              <select
+                id="from_account_id"
+                name="from_account_id"
+                className={styles.input}
+                value={formState.from_account_id}
+                onChange={handleChange}
+                disabled={isIncome}
+              >
+                <option value="">Select source</option>
+                {availableFromAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className={styles.label} htmlFor="to_account_id">
+                To Account
+              </label>
+              <select
+                id="to_account_id"
+                name="to_account_id"
+                className={styles.input}
+                value={formState.to_account_id}
+                onChange={handleChange}
+                disabled={isExpense}
+              >
+                <option value="">Select destination</option>
+                {availableToAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <label className={styles.label} htmlFor="amount">
+            Amount
+          </label>
+          <div className={styles.balanceWrap}>
+            <input
+              id="amount"
+              name="amount"
+              className={styles.balanceInput}
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              value={formState.amount}
+              onChange={handleChange}
+              required
+            />
+            <span className={styles.balanceSuffix}>AZN</span>
+          </div>
+
+          <label className={styles.label} htmlFor="description">
+            Description
+          </label>
+          <textarea
+            id="description"
+            name="description"
+            className={styles.textarea}
+            placeholder="Payment details..."
+            value={formState.description}
+            onChange={handleChange}
+            rows={4}
+          />
+
+          <ErrorBanner message={error} />
+
+          <div className={styles.actions}>
+            <Button
+              type="button"
+              variant="secondary"
+              className={styles.cancelBtn}
+              onClick={resetAndClose}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Creating..." : "Create Record"}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default AddRecordModal;

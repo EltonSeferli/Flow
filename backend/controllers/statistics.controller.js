@@ -8,6 +8,22 @@ const getMonthRange = () => {
   return { start, end };
 };
 
+const getLastMonths = (count = 6) => {
+  const now = new Date();
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(
+      now.getFullYear(),
+      now.getMonth() - (count - 1 - index),
+      1,
+    );
+    return {
+      date,
+      key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+      label: date.toLocaleString("en-US", { month: "short" }).toUpperCase(),
+    };
+  });
+};
+
 const getMonthlySummary = async (req, res) => {
   try {
     const { start, end } = getMonthRange();
@@ -119,7 +135,85 @@ const getCategoryBreakdown = async (req, res) => {
   }
 };
 
+const getCashFlowTrend = async (req, res) => {
+  try {
+    const months = getLastMonths(6);
+    const firstMonth = months[0].date;
+    const now = new Date();
+    const monthEnd = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      1,
+      0,
+      0,
+      0,
+      0,
+    );
+
+    const rows = await Transaction.findAll({
+      attributes: ["type", "amount", "transaction_date"],
+      where: {
+        type: { [Op.in]: ["INCOME", "EXPENSE"] },
+        transaction_date: {
+          [Op.gte]: firstMonth,
+          [Op.lt]: monthEnd,
+        },
+      },
+      raw: true,
+    });
+
+    const totalsByMonth = new Map(
+      months.map((month) => [
+        month.key,
+        {
+          month_key: month.key,
+          month_label: month.label,
+          income: 0,
+          expense: 0,
+        },
+      ]),
+    );
+
+    for (const row of rows) {
+      const date = new Date(row.transaction_date);
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      const bucket = totalsByMonth.get(monthKey);
+
+      if (!bucket) {
+        continue;
+      }
+
+      if (row.type === "INCOME") {
+        bucket.income += Number(row.amount);
+      }
+
+      if (row.type === "EXPENSE") {
+        bucket.expense += Number(row.amount);
+      }
+    }
+
+    const trend = Array.from(totalsByMonth.values()).map((item) => ({
+      ...item,
+      income: Number(item.income.toFixed(2)),
+      expense: Number(item.expense.toFixed(2)),
+    }));
+
+    return res.status(200).json({
+      ok: true,
+      data: {
+        trend,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   getMonthlySummary,
   getCategoryBreakdown,
+  getCashFlowTrend,
 };

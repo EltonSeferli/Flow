@@ -6,6 +6,16 @@ const Transaction = require("./transaction.model");
 const RecurringPayment = require("./recurringPayment.model");
 const User = require("./user.model");
 
+// User to Category relationship
+User.hasMany(Category, {
+  foreignKey: "user_id",
+  as: "customCategories",
+});
+Category.belongsTo(User, {
+  foreignKey: "user_id",
+  as: "user",
+});
+
 Category.hasMany(Transaction, {
   foreignKey: "category_id",
   as: "transactions",

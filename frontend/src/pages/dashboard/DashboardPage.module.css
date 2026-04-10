@@ -56,37 +56,6 @@
   cursor: pointer;
 }
 
-.bottomGrid {
-  display: grid;
-  grid-template-columns: 1fr 260px;
-  gap: var(--space-4);
-}
-
-.insightCard {
-  background: #dcecff;
-  border-radius: var(--radius-sm);
-  padding: var(--space-5);
-}
-
-.insightCard h4 {
-  color: var(--color-primary);
-  margin-bottom: var(--space-2);
-}
-
-.insightCard p {
-  color: var(--color-text-secondary);
-}
-
-.insightLink {
-  margin-top: var(--space-4);
-  border: 0;
-  background: transparent;
-  color: var(--color-primary);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  padding: 0;
-}
-
 .footer {
   margin-top: var(--space-4);
   color: var(--color-text-tertiary);
@@ -106,10 +75,6 @@
   }
 
   .walletGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .bottomGrid {
     grid-template-columns: 1fr;
   }
 }

@@ -4,6 +4,7 @@ const { Account, Transaction, Category } = require("../models");
 const getAccounts = async (req, res) => {
   try {
     const accounts = await Account.findAll({
+      where: { deleted: false },
       order: [["created_at", "DESC"]],
     });
 
@@ -65,11 +66,111 @@ const createAccount = async (req, res) => {
   }
 };
 
+const updateAccount = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, type, balance, currency } = req.body;
+
+    const account = await Account.findOne({
+      where: {
+        id,
+        deleted: false,
+      },
+    });
+    if (!account) {
+      return res.status(404).json({
+        ok: false,
+        message: "account not found",
+      });
+    }
+
+    const payload = {};
+
+    if (name != null) {
+      payload.name = String(name).trim();
+    }
+
+    if (type != null) {
+      const validTypes = ["CASH", "BANK", "CREDIT"];
+      if (!validTypes.includes(type)) {
+        return res.status(400).json({
+          ok: false,
+          message: "type must be CASH, BANK or CREDIT",
+        });
+      }
+      payload.type = type;
+    }
+
+    if (balance != null) {
+      const parsedBalance = Number(balance);
+      if (!Number.isFinite(parsedBalance)) {
+        return res.status(400).json({
+          ok: false,
+          message: "balance must be a number",
+        });
+      }
+      payload.balance = Number(parsedBalance.toFixed(2));
+    }
+
+    if (currency != null) {
+      payload.currency = String(currency).trim().toUpperCase();
+    }
+
+    await account.update(payload);
+
+    return res.status(200).json({
+      ok: true,
+      data: account,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const deleteAccount = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const account = await Account.findOne({
+      where: {
+        id,
+        deleted: false,
+      },
+    });
+    if (!account) {
+      return res.status(404).json({
+        ok: false,
+        message: "account not found",
+      });
+    }
+
+    await account.update({ deleted: true });
+
+    return res.status(200).json({
+      ok: true,
+      message: "Account archived successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
 const getAccountById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const account = await Account.findByPk(id);
+    const account = await Account.findOne({
+      where: {
+        id,
+        deleted: false,
+      },
+    });
     if (!account) {
       return res.status(404).json({
         ok: false,
@@ -104,5 +205,7 @@ const getAccountById = async (req, res) => {
 module.exports = {
   getAccounts,
   createAccount,
+  updateAccount,
+  deleteAccount,
   getAccountById,
 };

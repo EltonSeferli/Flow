@@ -1,8 +1,50 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
+import { financexApi } from "../../../api/financexApi";
+import { useAuth } from "../../../context/AuthContext";
+import ErrorBanner from "../../../components/ui/errorBanner/ErrorBanner";
 import styles from "./Login.module.css";
 
 function Login() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [formState, setFormState] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleChange = (event) => {
+    const { id, value } = event.target;
+    setFormState((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+
+    if (!formState.email || !formState.password) {
+      setError("Email ve sifre mutleqdir.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const authData = await financexApi.login({
+        email: formState.email,
+        password: formState.password,
+      });
+
+      login(authData);
+      navigate("/dashboard", { replace: true });
+    } catch (submitError) {
+      setError(submitError.message || "Daxil olma ugursuz oldu.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <section className={styles.authWrapper}>
       <div className={styles.header}>
@@ -13,7 +55,7 @@ function Login() {
         </p>
       </div>
 
-      <form className={styles.card}>
+      <form className={styles.card} onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor="email">
           Email Address
         </label>
@@ -22,6 +64,9 @@ function Login() {
           className={styles.input}
           type="email"
           placeholder="name@company.com"
+          value={formState.email}
+          onChange={handleChange}
+          required
         />
 
         <div className={styles.passwordRow}>
@@ -37,10 +82,19 @@ function Login() {
           className={styles.input}
           type="password"
           placeholder="••••••••"
+          value={formState.password}
+          onChange={handleChange}
+          required
         />
 
-        <button className={styles.submitBtn} type="submit">
-          Sign In
+        <ErrorBanner message={error} />
+
+        <button
+          className={styles.submitBtn}
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Signing In..." : "Sign In"}
         </button>
 
         <p className={styles.footerText}>
