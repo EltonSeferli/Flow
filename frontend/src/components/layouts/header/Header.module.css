@@ -1,11 +1,18 @@
 .header {
   display: grid;
-  grid-template-columns: auto auto minmax(260px, 1fr) auto auto;
+  grid-template-columns: auto auto minmax(260px, 1fr) auto;
   align-items: center;
   gap: var(--space-4);
   border-bottom: 1px solid var(--color-border-light);
   padding-bottom: var(--space-4);
   margin-bottom: var(--space-6);
+}
+
+.accountActions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--space-3);
 }
 
 .menuToggle {
@@ -68,6 +75,22 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+.profileButton {
+  border: 0;
+  background: transparent;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  transition: background-color var(--transition-base);
+}
+
+.profileButton:hover {
+  background: var(--color-surface-muted);
 }
 
 .profileText {

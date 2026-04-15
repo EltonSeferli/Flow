@@ -8,6 +8,7 @@ import LedgerTable from "../../components/ui/ledgerTable/LedgerTable";
 import QuickActionsCard from "../../components/ui/quickActionsCard/QuickActionsCard";
 import ReconciliationCard from "../../components/ui/reconciliationCard/ReconciliationCard";
 import SpendByCategoryCard from "../../components/ui/spendByCategoryCard/SpendByCategoryCard";
+import TransactionReceiptModal from "../../components/ui/transactionReceiptModal/TransactionReceiptModal";
 import TransactionFilterBar from "../../components/ui/transactionFilterBar/TransactionFilterBar";
 import TransactionStatCard from "../../components/ui/transactionStatCard/TransactionStatCard";
 import { financexApi } from "../../api/financexApi";
@@ -29,6 +30,8 @@ function TransactionsPage() {
   const [isTransactionsLoading, setIsTransactionsLoading] = useState(false);
   const [accounts, setAccounts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [goals, setGoals] = useState([]);
+  const [recurringPayments, setRecurringPayments] = useState([]);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [spendItems, setSpendItems] = useState([]);
   const [error, setError] = useState("");
@@ -37,6 +40,8 @@ function TransactionsPage() {
   const [isAddingRecord, setIsAddingRecord] = useState(false);
   const [filters, setFilters] = useState(initialFilters);
   const [isExporting, setIsExporting] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState(null);
+  const [isReceiptOpen, setIsReceiptOpen] = useState(false);
 
   const loadTransactionsData = useCallback(
     async (page = 1, activeFilters = initialFilters) => {
@@ -48,6 +53,8 @@ function TransactionsPage() {
           transactionsResponse,
           accountsData,
           categoriesData,
+          goalsData,
+          recurringData,
           monthlySummary,
           breakdown,
         ] = await Promise.all([
@@ -60,6 +67,8 @@ function TransactionsPage() {
           }),
           financexApi.getAccounts(),
           financexApi.getCategories(),
+          financexApi.getGoals(),
+          financexApi.getRecurringPayments(),
           financexApi.getMonthlySummary(),
           financexApi.getCategoryBreakdown("EXPENSE"),
         ]);
@@ -75,6 +84,8 @@ function TransactionsPage() {
         setTotalPages(Number(pagination.totalPages) || 1);
         setAccounts(accountsData || []);
         setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+        setGoals(Array.isArray(goalsData) ? goalsData : []);
+        setRecurringPayments(Array.isArray(recurringData) ? recurringData : []);
         console.log("Categories loaded:", categoriesData);
         setSummary(monthlySummary || { income: 0, expense: 0 });
         setSpendItems(
@@ -254,6 +265,10 @@ function TransactionsPage() {
           totalItems={totalItems}
           pageSize={TRANSACTIONS_PAGE_SIZE}
           isLoading={isTransactionsLoading}
+          onRowClick={(row) => {
+            setSelectedTransaction(row);
+            setIsReceiptOpen(true);
+          }}
           onPageChange={(nextPage) => {
             if (
               nextPage === currentPage ||
@@ -270,13 +285,14 @@ function TransactionsPage() {
 
       <div className={styles.bottomGrid}>
         <SpendByCategoryCard items={spendItems} />
-        <ReconciliationCard />
+        <ReconciliationCard payments={recurringPayments} />
       </div>
 
       <AddRecordModal
         isOpen={isAddRecordOpen}
         accounts={accounts}
         categories={categories}
+        goals={goals}
         onClose={() => {
           setIsAddRecordOpen(false);
           setAddRecordError("");
@@ -284,6 +300,15 @@ function TransactionsPage() {
         onCreate={handleCreateTransaction}
         isSubmitting={isAddingRecord}
         error={addRecordError}
+      />
+
+      <TransactionReceiptModal
+        isOpen={isReceiptOpen}
+        transaction={selectedTransaction}
+        onClose={() => {
+          setIsReceiptOpen(false);
+          setSelectedTransaction(null);
+        }}
       />
     </section>
   );

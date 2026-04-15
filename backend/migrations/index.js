@@ -70,6 +70,7 @@ const migrations = [
         { name: "Healthcare", type: "EXPENSE", is_system: true },
         { name: "Education", type: "EXPENSE", is_system: true },
         { name: "Travel", type: "EXPENSE", is_system: true },
+        { name: "Goal", type: "EXPENSE", is_system: true },
         { name: "Other Expense", type: "EXPENSE", is_system: true },
       ];
 
@@ -107,6 +108,457 @@ const migrations = [
         console.log(
           "✓ Migration 004: Added 'frequency' column to recurring_payments",
         );
+      }
+    },
+  },
+
+  {
+    id: "005_add_transaction_goal_column",
+    description: "Add goal_id column to transactions",
+    async up(queryInterface) {
+      const table = await queryInterface.describeTable("transactions");
+
+      if (!table.goal_id) {
+        await queryInterface.addColumn("transactions", "goal_id", {
+          type: DataTypes.UUID,
+          allowNull: true,
+        });
+        console.log("✓ Migration 005: Added 'goal_id' column to transactions");
+      }
+    },
+  },
+
+  {
+    id: "006_add_recurring_goal_column",
+    description: "Add goal_id column to recurring_payments",
+    async up(queryInterface) {
+      const table = await queryInterface.describeTable("recurring_payments");
+
+      if (!table.goal_id) {
+        await queryInterface.addColumn("recurring_payments", "goal_id", {
+          type: DataTypes.UUID,
+          allowNull: true,
+        });
+        console.log(
+          "✓ Migration 006: Added 'goal_id' column to recurring_payments",
+        );
+      }
+    },
+  },
+
+  {
+    id: "007_create_monthly_financial_summaries_table",
+    description:
+      "Create monthly_financial_summaries table for per-user monthly totals",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("monthly_financial_summaries")) {
+        await queryInterface.createTable("monthly_financial_summaries", {
+          id: {
+            type: DataTypes.INTEGER.UNSIGNED,
+            autoIncrement: true,
+            primaryKey: true,
+            allowNull: false,
+          },
+          user_id: {
+            type: DataTypes.INTEGER.UNSIGNED,
+            allowNull: false,
+          },
+          month_year: {
+            type: DataTypes.STRING(7),
+            allowNull: false,
+          },
+          total_income: {
+            type: DataTypes.DECIMAL(18, 2),
+            allowNull: false,
+            defaultValue: 0,
+          },
+          total_expense: {
+            type: DataTypes.DECIMAL(18, 2),
+            allowNull: false,
+            defaultValue: 0,
+          },
+          net_savings: {
+            type: DataTypes.DECIMAL(18, 2),
+            allowNull: false,
+            defaultValue: 0,
+          },
+          createdAt: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+          updatedAt: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+        });
+
+        await queryInterface.addIndex(
+          "monthly_financial_summaries",
+          ["user_id", "month_year"],
+          {
+            unique: true,
+            name: "uq_monthly_financial_summaries_user_month",
+          },
+        );
+
+        console.log(
+          "✓ Migration 007: Created 'monthly_financial_summaries' table",
+        );
+      }
+    },
+  },
+
+  {
+    id: "008_create_notifications_table",
+    description: "Create notifications table for persistent user alerts",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("notifications")) {
+        await queryInterface.createTable("notifications", {
+          id: {
+            type: DataTypes.UUID,
+            defaultValue: DataTypes.UUIDV4,
+            primaryKey: true,
+            allowNull: false,
+          },
+          user_id: {
+            type: DataTypes.INTEGER.UNSIGNED,
+            allowNull: false,
+          },
+          notification_key: {
+            type: DataTypes.STRING(191),
+            allowNull: false,
+          },
+          type: {
+            type: DataTypes.STRING(64),
+            allowNull: false,
+          },
+          title: {
+            type: DataTypes.STRING(191),
+            allowNull: false,
+          },
+          message: {
+            type: DataTypes.TEXT,
+            allowNull: false,
+          },
+          severity: {
+            type: DataTypes.STRING(32),
+            allowNull: false,
+            defaultValue: "INFO",
+          },
+          is_read: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false,
+          },
+          read_at: {
+            type: DataTypes.DATE,
+            allowNull: true,
+          },
+          email_sent_at: {
+            type: DataTypes.DATE,
+            allowNull: true,
+          },
+          telegram_sent_at: {
+            type: DataTypes.DATE,
+            allowNull: true,
+          },
+          metadata: {
+            type: DataTypes.JSON,
+            allowNull: true,
+          },
+          createdAt: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+          updatedAt: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+        });
+
+        await queryInterface.addIndex(
+          "notifications",
+          ["user_id", "notification_key"],
+          {
+            unique: true,
+            name: "uq_notifications_user_key",
+          },
+        );
+
+        await queryInterface.addIndex("notifications", ["user_id", "is_read"], {
+          name: "idx_notifications_user_read",
+        });
+
+        console.log("✓ Migration 008: Created 'notifications' table");
+      }
+    },
+  },
+
+  {
+    id: "009_add_notification_delivery_columns",
+    description: "Add delivery tracking columns to notifications if missing",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("notifications")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("notifications");
+
+      if (!table.email_sent_at) {
+        await queryInterface.addColumn("notifications", "email_sent_at", {
+          type: DataTypes.DATE,
+          allowNull: true,
+        });
+        console.log("✓ Migration 009a: Added 'email_sent_at' to notifications");
+      }
+
+      if (!table.telegram_sent_at) {
+        await queryInterface.addColumn("notifications", "telegram_sent_at", {
+          type: DataTypes.DATE,
+          allowNull: true,
+        });
+        console.log(
+          "✓ Migration 009b: Added 'telegram_sent_at' to notifications",
+        );
+      }
+    },
+  },
+  {
+    id: "010_add_user_telegram_configuration",
+    description: "Add telegram settings columns to users table",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("users")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("users");
+
+      if (!table.telegram_chat_id) {
+        await queryInterface.addColumn("users", "telegram_chat_id", {
+          type: DataTypes.STRING(64),
+          allowNull: true,
+        });
+        console.log("✓ Migration 010a: Added 'telegram_chat_id' to users");
+      }
+
+      if (!table.telegram_enabled) {
+        await queryInterface.addColumn("users", "telegram_enabled", {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        });
+        console.log("✓ Migration 010b: Added 'telegram_enabled' to users");
+      }
+    },
+  },
+  {
+    id: "011_add_user_telegram_connect_columns",
+    description: "Add persistent telegram connect code columns to users",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("users")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("users");
+
+      if (!table.telegram_connect_code) {
+        await queryInterface.addColumn("users", "telegram_connect_code", {
+          type: DataTypes.STRING(64),
+          allowNull: true,
+        });
+        console.log("✓ Migration 011a: Added 'telegram_connect_code' to users");
+      }
+
+      if (!table.telegram_connect_expires_at) {
+        await queryInterface.addColumn("users", "telegram_connect_expires_at", {
+          type: DataTypes.DATE,
+          allowNull: true,
+        });
+        console.log(
+          "✓ Migration 011b: Added 'telegram_connect_expires_at' to users",
+        );
+      }
+    },
+  },
+  {
+    id: "012_add_user_ownership_columns",
+    description:
+      "Add user_id to accounts, recurring_payments and transactions; backfill where possible",
+    async up(queryInterface, sequelize) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (normalizedTableNames.includes("accounts")) {
+        const accountTable = await queryInterface.describeTable("accounts");
+
+        if (!accountTable.user_id) {
+          await queryInterface.addColumn("accounts", "user_id", {
+            type: DataTypes.INTEGER.UNSIGNED,
+            allowNull: true,
+          });
+          console.log("✓ Migration 012a: Added 'user_id' to accounts");
+        }
+      }
+
+      if (normalizedTableNames.includes("recurring_payments")) {
+        const recurringTable =
+          await queryInterface.describeTable("recurring_payments");
+
+        if (!recurringTable.user_id) {
+          await queryInterface.addColumn("recurring_payments", "user_id", {
+            type: DataTypes.INTEGER.UNSIGNED,
+            allowNull: true,
+          });
+          console.log(
+            "✓ Migration 012b: Added 'user_id' to recurring_payments",
+          );
+        }
+      }
+
+      if (normalizedTableNames.includes("transactions")) {
+        const transactionTable =
+          await queryInterface.describeTable("transactions");
+
+        if (!transactionTable.user_id) {
+          await queryInterface.addColumn("transactions", "user_id", {
+            type: DataTypes.INTEGER.UNSIGNED,
+            allowNull: true,
+          });
+          console.log("✓ Migration 012c: Added 'user_id' to transactions");
+        }
+      }
+
+      // Backfill ownership where account links make it deterministic.
+      try {
+        await sequelize.query(`
+          UPDATE recurring_payments rp
+          JOIN accounts a ON a.id = rp.account_id
+          SET rp.user_id = a.user_id
+          WHERE rp.user_id IS NULL AND a.user_id IS NOT NULL
+        `);
+
+        await sequelize.query(`
+          UPDATE transactions t
+          LEFT JOIN accounts af ON af.id = t.from_account_id
+          LEFT JOIN accounts at ON at.id = t.to_account_id
+          SET t.user_id = COALESCE(af.user_id, at.user_id)
+          WHERE t.user_id IS NULL AND COALESCE(af.user_id, at.user_id) IS NOT NULL
+        `);
+
+        const [userRows] = await sequelize.query(
+          "SELECT id FROM users ORDER BY id ASC LIMIT 2",
+        );
+
+        if (Array.isArray(userRows) && userRows.length === 1) {
+          const onlyUserId = Number(userRows[0].id);
+          if (Number.isInteger(onlyUserId) && onlyUserId > 0) {
+            await sequelize.query(
+              `UPDATE accounts SET user_id = :userId WHERE user_id IS NULL`,
+              {
+                replacements: { userId: onlyUserId },
+              },
+            );
+
+            await sequelize.query(
+              `UPDATE recurring_payments SET user_id = :userId WHERE user_id IS NULL`,
+              {
+                replacements: { userId: onlyUserId },
+              },
+            );
+
+            await sequelize.query(
+              `UPDATE transactions SET user_id = :userId WHERE user_id IS NULL`,
+              {
+                replacements: { userId: onlyUserId },
+              },
+            );
+          }
+        }
+
+        console.log(
+          "✓ Migration 012d: Backfilled user ownership where possible",
+        );
+      } catch (error) {
+        console.warn("⚠ Migration 012 backfill warning:", error.message);
       }
     },
   },

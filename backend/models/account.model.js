@@ -30,6 +30,10 @@ const Account = sequelize.define(
       allowNull: false,
       defaultValue: "AZN",
     },
+    user_id: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: true,
+    },
     deleted: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

@@ -1,11 +1,26 @@
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import styles from "./HistoricalDeltaTable.module.css";
 
-function HistoricalDeltaTable({ rows }) {
+function HistoricalDeltaTable({ rows, onDownload, isDownloading = false }) {
   return (
     <section className={styles.card}>
       <div className={styles.head}>
         <h3>Historical Delta Analysis</h3>
-        <button type="button">Download CSV</button>
+        <button
+          type="button"
+          onClick={onDownload}
+          disabled={isDownloading}
+          aria-label="Download Excel"
+        >
+          {isDownloading ? (
+            "Exporting..."
+          ) : (
+            <>
+              <DownloadRoundedIcon sx={{ fontSize: 18 }} />
+              <span>Download Excel</span>
+            </>
+          )}
+        </button>
       </div>
 
       <table className={styles.table}>

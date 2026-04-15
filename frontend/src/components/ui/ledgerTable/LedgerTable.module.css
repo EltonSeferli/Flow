@@ -27,6 +27,14 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.clickableRow {
+  cursor: pointer;
+}
+
+.clickableRow:hover {
+  background: #f8faff;
+}
+
 .dateCell,
 .descCell {
   color: var(--color-text);

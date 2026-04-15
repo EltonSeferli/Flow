@@ -33,6 +33,23 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: "USER",
     },
+    telegram_chat_id: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    telegram_enabled: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    telegram_connect_code: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    telegram_connect_expires_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     tableName: "users",

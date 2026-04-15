@@ -1,10 +1,13 @@
+const { Op } = require("sequelize");
 const { Category } = require("../models");
 
 const getCategories = async (req, res) => {
   try {
     const type = req.query.type; // Optional: filter by INCOME or EXPENSE
 
-    const where = {};
+    const where = {
+      [Op.or]: [{ is_system: true }, { user_id: req.user.id }],
+    };
     if (type) {
       where.type = type;
     }

@@ -17,7 +17,15 @@ const Transaction = sequelize.define(
       type: DataTypes.ENUM("INCOME", "EXPENSE", "TRANSFER"),
       allowNull: false,
     },
+    user_id: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: true,
+    },
     category_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
+    },
+    goal_id: {
       type: DataTypes.UUID,
       allowNull: true,
     },

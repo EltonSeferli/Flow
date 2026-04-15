@@ -8,9 +8,82 @@ const getStartOfMonth = (date) =>
 const getEndOfMonth = (date) =>
   new Date(date.getFullYear(), date.getMonth() + 1, 0);
 
+const parseDateOnly = (value) => {
+  if (!value) {
+    return null;
+  }
+
+  const text = String(value);
+  const parts = text.slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3 || parts.some((part) => Number.isNaN(part))) {
+    return null;
+  }
+
+  const [year, month, day] = parts;
+  return new Date(year, month - 1, day);
+};
+
+const startOfDay = (date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+const resolveCurrentMonthDay = (payment, now) => {
+  const sourceDate = parseDateOnly(payment?.due_date);
+  if (!sourceDate) {
+    return null;
+  }
+
+  if (payment?.frequency === "MONTHLY") {
+    const day = sourceDate.getDate();
+    const maxDay = getEndOfMonth(now).getDate();
+    return Math.min(day, maxDay);
+  }
+
+  if (
+    sourceDate.getFullYear() === now.getFullYear() &&
+    sourceDate.getMonth() === now.getMonth()
+  ) {
+    return sourceDate.getDate();
+  }
+
+  return null;
+};
+
+const resolveNextDueDate = (payment, now) => {
+  const sourceDate = parseDateOnly(payment?.due_date);
+  if (!sourceDate) {
+    return null;
+  }
+
+  const today = startOfDay(now);
+
+  if (payment?.frequency === "MONTHLY") {
+    const day = sourceDate.getDate();
+
+    const candidateThisMonth = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      Math.min(day, getEndOfMonth(now).getDate()),
+    );
+
+    if (candidateThisMonth >= today) {
+      return candidateThisMonth;
+    }
+
+    const nextMonthBase = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    return new Date(
+      nextMonthBase.getFullYear(),
+      nextMonthBase.getMonth(),
+      Math.min(day, getEndOfMonth(nextMonthBase).getDate()),
+    );
+  }
+
+  return sourceDate >= today ? sourceDate : null;
+};
+
 function CalendarPreviewCard({ payments = [] }) {
   const calendarData = useMemo(() => {
     const today = new Date();
+    const todayDayNumber = today.getDate();
     const monthStart = getStartOfMonth(today);
     const monthEnd = getEndOfMonth(today);
     const weekdayOffset = (monthStart.getDay() + 6) % 7;
@@ -19,19 +92,15 @@ function CalendarPreviewCard({ payments = [] }) {
     const dueMap = new Map();
 
     for (const payment of payments) {
-      const dueDate = new Date(payment.due_date);
-      if (Number.isNaN(dueDate.getTime())) {
+      if (payment?.status && payment.status !== "PENDING") {
         continue;
       }
 
-      if (
-        dueDate.getFullYear() !== today.getFullYear() ||
-        dueDate.getMonth() !== today.getMonth()
-      ) {
+      const day = resolveCurrentMonthDay(payment, today);
+      if (!day) {
         continue;
       }
 
-      const day = dueDate.getDate();
       const existing = dueMap.get(day) || [];
       dueMap.set(day, [...existing, payment]);
     }
@@ -53,6 +122,7 @@ function CalendarPreviewCard({ payments = [] }) {
         day,
         label: String(day),
         isBlank: false,
+        isToday: day === todayDayNumber,
         hasDue: dueMap.has(day),
         dueItems: dueMap.get(day) || [],
       });
@@ -61,10 +131,10 @@ function CalendarPreviewCard({ payments = [] }) {
     const upcomingPayment = payments
       .map((payment) => ({
         ...payment,
-        dueDate: new Date(payment.due_date),
+        dueDate: resolveNextDueDate(payment, today),
       }))
+      .filter((payment) => payment.dueDate)
       .filter((payment) => !Number.isNaN(payment.dueDate.getTime()))
-      .filter((payment) => payment.dueDate >= today)
       .sort((a, b) => a.dueDate - b.dueDate)[0];
 
     return {
@@ -85,8 +155,8 @@ function CalendarPreviewCard({ payments = [] }) {
       </div>
 
       <div className={styles.weekDays}>
-        {WEEKDAY_LABELS.map((label) => (
-          <span key={label}>{label}</span>
+        {WEEKDAY_LABELS.map((label, index) => (
+          <span key={`${label}-${index}`}>{label}</span>
         ))}
       </div>
 
@@ -96,12 +166,17 @@ function CalendarPreviewCard({ payments = [] }) {
             return <span key={cell.key} className={styles.blankDay} />;
           }
 
-          const activeClass = cell.hasDue ? styles.activeDay : "";
+          const classes = [
+            cell.isToday ? styles.todayDay : "",
+            cell.hasDue ? styles.dueDay : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
 
           return (
             <span
               key={cell.key}
-              className={activeClass}
+              className={classes}
               title={cell.dueItems[0]?.title || "Recurring payment due"}
             >
               {cell.label}

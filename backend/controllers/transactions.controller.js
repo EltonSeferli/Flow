@@ -1,6 +1,13 @@
 const { Op } = require("sequelize");
 const ExcelJS = require("exceljs");
-const { sequelize, Transaction, Account, Category } = require("../models");
+const {
+  sequelize,
+  Transaction,
+  Account,
+  Category,
+  Goal,
+  MonthlyFinancialSummary,
+} = require("../models");
 
 const parseAmount = (value) => {
   const number = Number(value);
@@ -10,8 +17,10 @@ const parseAmount = (value) => {
   return Number(number.toFixed(2));
 };
 
-const buildTransactionWhere = (query = {}) => {
-  const where = {};
+const buildTransactionWhere = (query = {}, userId) => {
+  const where = {
+    user_id: userId,
+  };
 
   if (query.type) {
     where.type = query.type;
@@ -51,6 +60,73 @@ const buildTransactionExportRows = (transactions = []) =>
     };
   });
 
+const resolveMonthYear = (value) => {
+  const date = value ? new Date(value) : new Date();
+
+  if (Number.isNaN(date.getTime())) {
+    throw new Error("transaction_date is invalid");
+  }
+
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+
+  return `${year}-${month}`;
+};
+
+const applyMonthlySummaryChange = async ({
+  userId,
+  transactionType,
+  amount,
+  monthYear,
+  dbTransaction,
+}) => {
+  if (!userId || !["INCOME", "EXPENSE"].includes(transactionType)) {
+    return;
+  }
+
+  const summary = await MonthlyFinancialSummary.findOne({
+    where: {
+      user_id: userId,
+      month_year: monthYear,
+    },
+    transaction: dbTransaction,
+    lock: dbTransaction.LOCK.UPDATE,
+  });
+
+  if (!summary) {
+    const totalIncome = transactionType === "INCOME" ? amount : 0;
+    const totalExpense = transactionType === "EXPENSE" ? amount : 0;
+
+    await MonthlyFinancialSummary.create(
+      {
+        user_id: userId,
+        month_year: monthYear,
+        total_income: Number(totalIncome.toFixed(2)),
+        total_expense: Number(totalExpense.toFixed(2)),
+        net_savings: Number((totalIncome - totalExpense).toFixed(2)),
+      },
+      { transaction: dbTransaction },
+    );
+
+    return;
+  }
+
+  const nextIncome =
+    Number(summary.total_income) + (transactionType === "INCOME" ? amount : 0);
+  const nextExpense =
+    Number(summary.total_expense) +
+    (transactionType === "EXPENSE" ? amount : 0);
+
+  await summary.update(
+    {
+      total_income: Number(nextIncome.toFixed(2)),
+      total_expense: Number(nextExpense.toFixed(2)),
+      net_savings: Number((nextIncome - nextExpense).toFixed(2)),
+    },
+    { transaction: dbTransaction },
+  );
+};
+
 const createTransactionEntry = async (payload, options = {}) => {
   const amount = parseAmount(payload.amount);
   if (!amount) {
@@ -75,6 +151,30 @@ const createTransactionEntry = async (payload, options = {}) => {
       if (!category) {
         throw new Error("category not found");
       }
+
+      if (
+        options.userId &&
+        !category.is_system &&
+        Number(category.user_id) !== Number(options.userId)
+      ) {
+        throw new Error("category not found");
+      }
+    }
+
+    let goal = null;
+    if (payload.goal_id) {
+      goal = await Goal.findOne({
+        where: {
+          id: payload.goal_id,
+          ...(options.userId ? { user_id: options.userId } : {}),
+        },
+        transaction: dbTransaction,
+        lock: dbTransaction.LOCK.UPDATE,
+      });
+
+      if (!goal) {
+        throw new Error("goal not found");
+      }
     }
 
     let fromAccount = null;
@@ -88,6 +188,13 @@ const createTransactionEntry = async (payload, options = {}) => {
       if (!fromAccount) {
         throw new Error("from account not found");
       }
+
+      if (
+        options.userId &&
+        Number(fromAccount.user_id) !== Number(options.userId)
+      ) {
+        throw new Error("from account not found");
+      }
     }
 
     if (payload.to_account_id) {
@@ -96,6 +203,13 @@ const createTransactionEntry = async (payload, options = {}) => {
         lock: dbTransaction.LOCK.UPDATE,
       });
       if (!toAccount) {
+        throw new Error("to account not found");
+      }
+
+      if (
+        options.userId &&
+        Number(toAccount.user_id) !== Number(options.userId)
+      ) {
         throw new Error("to account not found");
       }
     }
@@ -121,11 +235,28 @@ const createTransactionEntry = async (payload, options = {}) => {
       if (category && category.type !== "EXPENSE") {
         throw new Error("category type must be EXPENSE");
       }
+
+      if (category && category.name === "Goal" && !goal) {
+        throw new Error("goal_id is required for Goal category");
+      }
+
       const nextBalance = Number(fromAccount.balance) - amount;
       await fromAccount.update(
         { balance: Number(nextBalance.toFixed(2)) },
         { transaction: dbTransaction },
       );
+
+      if (goal) {
+        const nextGoalAmount = Number(goal.current_amount) + amount;
+        if (nextGoalAmount > Number(goal.target_amount)) {
+          throw new Error("goal progress cannot exceed target amount");
+        }
+
+        await goal.update(
+          { current_amount: Number(nextGoalAmount.toFixed(2)) },
+          { transaction: dbTransaction },
+        );
+      }
     }
 
     if (payload.type === "TRANSFER") {
@@ -155,7 +286,9 @@ const createTransactionEntry = async (payload, options = {}) => {
       {
         amount,
         type: payload.type,
+        user_id: options.userId || null,
         category_id: payload.category_id || null,
+        goal_id: payload.goal_id || null,
         from_account_id: payload.from_account_id || null,
         to_account_id: payload.to_account_id || null,
         description: payload.description || null,
@@ -163,6 +296,16 @@ const createTransactionEntry = async (payload, options = {}) => {
       },
       { transaction: dbTransaction },
     );
+
+    if (options.userId && ["INCOME", "EXPENSE"].includes(payload.type)) {
+      await applyMonthlySummaryChange({
+        userId: options.userId,
+        transactionType: payload.type,
+        amount,
+        monthYear: resolveMonthYear(payload.transaction_date),
+        dbTransaction,
+      });
+    }
 
     if (startedHere) {
       await dbTransaction.commit();
@@ -182,13 +325,14 @@ const getTransactions = async (req, res) => {
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 20;
     const offset = (page - 1) * limit;
-    const where = buildTransactionWhere(req.query);
+    const where = buildTransactionWhere(req.query, req.user.id);
 
     const { rows: transactions, count: totalItems } =
       await Transaction.findAndCountAll({
         where,
         include: [
           { model: Category, as: "category" },
+          { model: Goal, as: "goal" },
           { model: Account, as: "fromAccount" },
           { model: Account, as: "toAccount" },
         ],
@@ -223,12 +367,13 @@ const getTransactions = async (req, res) => {
 
 const exportTransactions = async (req, res) => {
   try {
-    const where = buildTransactionWhere(req.query);
+    const where = buildTransactionWhere(req.query, req.user.id);
 
     const transactions = await Transaction.findAll({
       where,
       include: [
         { model: Category, as: "category" },
+        { model: Goal, as: "goal" },
         { model: Account, as: "fromAccount" },
         { model: Account, as: "toAccount" },
       ],
@@ -319,11 +464,14 @@ const exportTransactions = async (req, res) => {
 
 const createTransaction = async (req, res) => {
   try {
-    const createdTransaction = await createTransactionEntry(req.body);
+    const createdTransaction = await createTransactionEntry(req.body, {
+      userId: req.user.id,
+    });
 
     const fullTransaction = await Transaction.findByPk(createdTransaction.id, {
       include: [
         { model: Category, as: "category" },
+        { model: Goal, as: "goal" },
         { model: Account, as: "fromAccount" },
         { model: Account, as: "toAccount" },
       ],

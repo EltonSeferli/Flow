@@ -1,0 +1,424 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.pageHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.kicker {
+  font-size: var(--text-sm);
+  letter-spacing: 0.18em;
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.title {
+  margin-top: var(--space-1);
+  font-size: 48px;
+  color: var(--color-primary);
+  line-height: 1.05;
+}
+
+.totalGoals {
+  text-align: right;
+}
+
+.totalGoals p {
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+  font-weight: var(--font-weight-medium);
+}
+
+.totalGoals strong {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 42px;
+  color: #1f2438;
+  line-height: 1.05;
+}
+
+.sliderSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sliderTitle {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-text-tertiary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sliderControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sliderNavBtn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sliderNavBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sliderCounter {
+  min-width: 36px;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.slideGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.bottomRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+}
+
+.goalCard {
+  background: var(--color-card);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  min-height: 272px;
+  display: flex;
+  flex-direction: column;
+}
+
+.goalTopRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.goalIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  background: var(--color-surface-muted);
+}
+
+.goalTag {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+}
+
+.blue {
+  color: #44617b;
+  background: #dbeaf5;
+}
+
+.peach {
+  color: #935a40;
+  background: #f8dfd3;
+}
+
+.goalTitle {
+  margin-top: var(--space-4);
+  font-size: 28px;
+  color: #2a2f3c;
+  line-height: 1.12;
+}
+
+.goalSubtitle {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+}
+
+.progressSection {
+  margin-top: auto;
+}
+
+.progressLabel {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+}
+
+.progressValues {
+  margin-top: var(--space-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.progressPercent {
+  font-size: 32px;
+  line-height: 1;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.progressAmount {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.progressTrack {
+  margin-top: var(--space-3);
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: #ebeff5;
+  overflow: hidden;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.detailsBtn {
+  margin-top: var(--space-5);
+  border: 0;
+  background: transparent;
+  align-self: center;
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.addGoalCard {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  min-height: 272px;
+  color: #2a2f3c;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  text-align: center;
+  cursor: pointer;
+}
+
+.addGoalCard strong {
+  font-size: 28px;
+  line-height: 1.12;
+}
+
+.addGoalCard p {
+  max-width: 320px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+}
+
+.emptyCard {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+  min-height: 272px;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.emptyCard strong {
+  font-size: 28px;
+  color: #2a2f3c;
+}
+
+.emptyCard p {
+  color: var(--color-text-secondary);
+  font-size: var(--text-lg);
+  max-width: 320px;
+}
+
+.addIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf0f6;
+  color: var(--color-primary);
+}
+
+.projectionCard {
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+  background:
+    linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.04),
+      rgba(255, 255, 255, 0)
+    ),
+    #090f86;
+  color: #ffffff;
+  min-height: 272px;
+  display: flex;
+  flex-direction: column;
+}
+
+.projectionKicker {
+  font-size: var(--text-sm);
+  letter-spacing: 0.14em;
+  font-weight: var(--font-weight-semibold);
+  opacity: 0.9;
+}
+
+.projectionTitle {
+  margin-top: var(--space-3);
+  font-size: 40px;
+  line-height: 1.06;
+  color: #ffffff;
+}
+
+.projectionText {
+  margin-top: var(--space-2);
+  max-width: 720px;
+  font-size: var(--text-lg);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.projectionStats {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+}
+
+.projectionStatLabel {
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.66);
+  font-weight: var(--font-weight-semibold);
+}
+
+.projectionStatValue {
+  margin-top: var(--space-1);
+  font-size: 32px;
+  color: #ffffff;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.projectionStatNote {
+  margin-top: var(--space-1);
+  color: rgba(255, 255, 255, 0.74);
+  font-size: var(--text-md);
+}
+
+@media (max-width: 1320px) {
+  .title {
+    font-size: 40px;
+  }
+
+  .totalGoals strong {
+    font-size: 34px;
+  }
+
+  .goalTitle,
+  .addGoalCard strong {
+    font-size: 30px;
+  }
+
+  .progressPercent {
+    font-size: 34px;
+  }
+
+  .projectionTitle {
+    font-size: 42px;
+  }
+
+  .projectionStatValue {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .pageHead {
+    flex-direction: column;
+  }
+
+  .totalGoals {
+    text-align: left;
+  }
+
+  .slideGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bottomRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .slideGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sliderHeader {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 34px;
+  }
+
+  .totalGoals strong {
+    font-size: 30px;
+  }
+
+  .projectionStats {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}

@@ -77,6 +77,29 @@
   gap: 18px;
 }
 
+.emptyGoalState {
+  min-height: 52px;
+  border: 1px dashed #d6dbea;
+  background: #f8faff;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.emptyGoalState p {
+  margin: 0;
+  color: #2a3240;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.emptyGoalState span {
+  color: #7b8794;
+  font-size: 12px;
+}
+
 .balanceWrap {
   height: 54px;
   border: 1px solid #e4e7ee;

@@ -10,6 +10,7 @@ const initialForm = {
   from_account_id: "",
   to_account_id: "",
   category_id: "",
+  goal_id: "",
   description: "",
 };
 
@@ -21,6 +22,7 @@ function AddRecordModal({
   onCreate,
   isSubmitting,
   error,
+  goals = [],
 }) {
   const [formState, setFormState] = useState(initialForm);
 
@@ -49,6 +51,14 @@ function AddRecordModal({
     return filtered;
   }, [categories, formState.type]);
 
+  const selectedCategory = useMemo(() => {
+    return filteredCategories.find(
+      (category) => String(category.id) === String(formState.category_id),
+    );
+  }, [filteredCategories, formState.category_id]);
+
+  const isGoalCategory = selectedCategory?.name === "Goal";
+
   const resetAndClose = () => {
     setFormState(initialForm);
     onClose();
@@ -68,6 +78,13 @@ function AddRecordModal({
         if (value === "EXPENSE") {
           next.to_account_id = "";
         }
+
+        next.goal_id = "";
+        next.category_id = "";
+      }
+
+      if (name === "category_id") {
+        next.goal_id = "";
       }
 
       if (
@@ -100,6 +117,10 @@ function AddRecordModal({
 
     if (formState.category_id) {
       payload.category_id = formState.category_id;
+    }
+
+    if (formState.goal_id) {
+      payload.goal_id = formState.goal_id;
     }
 
     onCreate(payload, () => {
@@ -168,6 +189,33 @@ function AddRecordModal({
               <option disabled>No categories available</option>
             )}
           </select>
+
+          {isGoalCategory ? (
+            <>
+              <label className={styles.label} htmlFor="goal_id">
+                Goal
+              </label>
+              <select
+                id="goal_id"
+                name="goal_id"
+                className={styles.input}
+                value={formState.goal_id}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select goal</option>
+                {goals.length > 0 ? (
+                  goals.map((goal) => (
+                    <option key={goal.id} value={goal.id}>
+                      {goal.title}
+                    </option>
+                  ))
+                ) : (
+                  <option disabled>No goals available</option>
+                )}
+              </select>
+            </>
+          ) : null}
 
           <div className={styles.twoCol}>
             <div>

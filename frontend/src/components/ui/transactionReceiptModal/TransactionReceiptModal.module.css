@@ -1,0 +1,131 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.42);
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal {
+  width: min(560px, calc(100vw - 32px));
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 22px 56px rgba(15, 23, 42, 0.24);
+  overflow: hidden;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 10px 0;
+}
+
+.iconButton {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #dde3ef;
+  border-radius: 999px;
+  background: #f8faff;
+  color: #1f2c8b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.iconButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.receipt {
+  margin: 8px 12px 14px;
+  border: 1px solid #e4e9f2;
+  border-radius: 12px;
+  background: #fff;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #6d7a88;
+  font-weight: 700;
+}
+
+.receipt h2 {
+  margin: 0;
+  color: #16213e;
+  font-size: 28px;
+}
+
+.totalCard {
+  border: 1px solid #dbe2ef;
+  background: linear-gradient(180deg, #f9fbff 0%, #f2f6ff 100%);
+  border-radius: 10px;
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.totalCard span {
+  font-size: 12px;
+  color: #6d7a88;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.totalCard strong {
+  font-size: 30px;
+  color: #1f2c8b;
+  line-height: 1.1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grid div {
+  border: 1px solid #eef2f8;
+  border-radius: 10px;
+  padding: 12px;
+  background: #fbfcff;
+  display: grid;
+  gap: 6px;
+}
+
+.grid span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8391a5;
+}
+
+.grid strong {
+  font-size: 15px;
+  color: #2a3341;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt h2 {
+    font-size: 24px;
+  }
+
+  .totalCard strong {
+    font-size: 26px;
+  }
+}

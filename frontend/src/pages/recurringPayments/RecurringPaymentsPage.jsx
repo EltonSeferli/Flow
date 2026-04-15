@@ -31,6 +31,7 @@ const ICON_BY_INDEX = [
 function RecurringPaymentsPage() {
   const [recurringPayments, setRecurringPayments] = useState([]);
   const [accounts, setAccounts] = useState([]);
+  const [goals, setGoals] = useState([]);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [error, setError] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -50,15 +51,18 @@ function RecurringPaymentsPage() {
   const loadRecurringPayments = async () => {
     try {
       setError("");
-      const [paymentsData, accountsData, monthlySummary] = await Promise.all([
-        financexApi.getRecurringPayments(),
-        financexApi.getAccounts(),
-        financexApi.getMonthlySummary(),
-      ]);
+      const [paymentsData, accountsData, goalsData, monthlySummary] =
+        await Promise.all([
+          financexApi.getRecurringPayments(),
+          financexApi.getAccounts(),
+          financexApi.getGoals(),
+          financexApi.getMonthlySummary(),
+        ]);
 
       const data = paymentsData;
       setRecurringPayments(data || []);
       setAccounts(accountsData || []);
+      setGoals(Array.isArray(goalsData) ? goalsData : []);
       setSummary(monthlySummary || { income: 0, expense: 0 });
     } catch (loadError) {
       setError(loadError.message || "Recurring odenisler yuklenmedi.");
@@ -125,7 +129,7 @@ function RecurringPaymentsPage() {
           id: item.id,
           icon: ICON_BY_INDEX[index % ICON_BY_INDEX.length],
           name: item.title,
-          description: `${item.account?.name || "Unknown account"} • Due ${formatDate(item.due_date)}`,
+          description: `${item.account?.name || "Unknown account"} • Due ${formatDate(item.due_date)}${item.goal?.title ? ` • Goal ${item.goal.title}` : ""}`,
           cycle: item.frequency === "ONE_TIME" ? "One Time" : "Monthly",
           amount: formatCurrency(item.amount, item.account?.currency || "AZN"),
           status: formatStatusLabel(item.status),
@@ -134,6 +138,8 @@ function RecurringPaymentsPage() {
           amountRaw: Number(item.amount),
           dueDateRaw: item.due_date,
           accountIdRaw: item.account_id,
+          goalIdRaw: item.goal_id || "",
+          goalTitleRaw: item.goal?.title || "",
           frequencyRaw: item.frequency || "MONTHLY",
         })),
     [recurringPayments],
@@ -184,6 +190,17 @@ function RecurringPaymentsPage() {
     if (!payload.account_id) {
       setAddError("Account secimi mutleqdir.");
       return;
+    }
+
+    if (payload.goal_id) {
+      const goalExists = (goals || []).some(
+        (goal) => String(goal.id) === String(payload.goal_id),
+      );
+
+      if (!goalExists) {
+        setAddError("Secilen goal movcud deyil.");
+        return;
+      }
     }
 
     const accountExists = (accounts || []).some(
@@ -257,6 +274,17 @@ function RecurringPaymentsPage() {
     if (!payload.account_id) {
       setEditError("Account secimi mutleqdir.");
       return;
+    }
+
+    if (payload.goal_id) {
+      const goalExists = (goals || []).some(
+        (goal) => String(goal.id) === String(payload.goal_id),
+      );
+
+      if (!goalExists) {
+        setEditError("Secilen goal movcud deyil.");
+        return;
+      }
     }
 
     if (!payload.due_date) {
@@ -419,6 +447,7 @@ function RecurringPaymentsPage() {
         key={`add-recurring-${isAddOpen ? "open" : "closed"}`}
         isOpen={isAddOpen}
         accounts={accounts}
+        goals={goals}
         error={addError}
         isSubmitting={isAdding}
         onClose={() => {
@@ -435,11 +464,13 @@ function RecurringPaymentsPage() {
         description="Update recurring payment details and due date."
         submitLabel="Save Changes"
         accounts={accounts}
+        goals={goals}
         initialValues={{
           title: editingRecurring?.titleRaw || "",
           amount: editingRecurring?.amountRaw ?? "",
           due_date: editingRecurring?.dueDateRaw || "",
           account_id: editingRecurring?.accountIdRaw || "",
+          goal_id: editingRecurring?.goalIdRaw || "",
           frequency: editingRecurring?.frequencyRaw || "MONTHLY",
         }}
         error={editError}

@@ -1,9 +1,10 @@
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import { useNavigate } from "react-router-dom";
 import styles from "./Header.module.css";
 import { useSidebar } from "../../../context/SidebarContext";
 import { useAuth } from "../../../context/AuthContext";
+import NotificationCenter from "./NotificationCenter";
 
 function Header({
   title = "Dashboard Overview",
@@ -13,7 +14,9 @@ function Header({
 }) {
   const { toggleSidebar } = useSidebar();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const resolvedName = userName || user?.full_name || "FinanceX User";
+  const resolvedRole = user?.role || userRole;
   const initials = resolvedName
     .split(" ")
     .filter(Boolean)
@@ -44,16 +47,21 @@ function Header({
         />
       </label>
 
-      <button type="button" className={styles.notificationBtn}>
-        <NotificationsNoneRoundedIcon sx={{ fontSize: 20 }} />
-      </button>
+      <div className={styles.accountActions}>
+        <NotificationCenter />
 
-      <div className={styles.profile}>
-        <div className={styles.profileText}>
-          <strong>{resolvedName}</strong>
-          <span>{userRole}</span>
-        </div>
-        <span className={styles.avatar}>{initials || "FX"}</span>
+        <button
+          type="button"
+          className={styles.profileButton}
+          onClick={() => navigate("/profile")}
+          aria-label="Open profile page"
+        >
+          <div className={styles.profileText}>
+            <strong>{resolvedName}</strong>
+            <span>{resolvedRole}</span>
+          </div>
+          <span className={styles.avatar}>{initials || "FX"}</span>
+        </button>
       </div>
     </header>
   );

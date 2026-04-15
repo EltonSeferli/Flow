@@ -17,6 +17,7 @@ function StatisticsPage() {
   const [incomeBreakdown, setIncomeBreakdown] = useState([]);
   const [cashFlowTrend, setCashFlowTrend] = useState([]);
   const [expenseTotal, setExpenseTotal] = useState(0);
+  const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -93,6 +94,28 @@ function StatisticsPage() {
       ? 0
       : Math.round((Number(summary.expense) / Number(summary.income)) * 100);
 
+  const handleExportStatistics = async () => {
+    try {
+      setError("");
+      setIsExporting(true);
+
+      const { blob, filename } = await financexApi.exportStatistics();
+
+      const downloadUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = downloadUrl;
+      anchor.download = filename || "statistics-export.xlsx";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(downloadUrl);
+    } catch (exportError) {
+      setError(exportError.message || "Excel export ugursuz oldu.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <section className={styles.page}>
       <Header
@@ -145,7 +168,11 @@ function StatisticsPage() {
         />
       </div>
 
-      <HistoricalDeltaTable rows={deltaRows} />
+      <HistoricalDeltaTable
+        rows={deltaRows}
+        onDownload={handleExportStatistics}
+        isDownloading={isExporting}
+      />
     </section>
   );
 }

@@ -15,6 +15,21 @@ export const financexApi = {
       withAuth: false,
     }),
 
+  getMyProfile: () => apiRequest("/auth/me"),
+
+  getTelegramConnectStatus: () => apiRequest("/auth/telegram/connect-status"),
+
+  getTelegramConnectLink: () =>
+    apiRequest("/auth/telegram/connect-link", {
+      method: "POST",
+    }),
+
+  updateMyProfile: (payload) =>
+    apiRequest("/auth/me", {
+      method: "PATCH",
+      body: payload,
+    }),
+
   getAccounts: () => apiRequest("/accounts"),
 
   createAccount: (payload) =>
@@ -88,6 +103,27 @@ export const financexApi = {
       method: "DELETE",
     }),
 
+  getGoals: () => apiRequest("/goals"),
+
+  getGoal: (id) => apiRequest(`/goals/${id}`),
+
+  createGoal: (payload) =>
+    apiRequest("/goals", {
+      method: "POST",
+      body: payload,
+    }),
+
+  updateGoal: (id, payload) =>
+    apiRequest(`/goals/${id}`, {
+      method: "PATCH",
+      body: payload,
+    }),
+
+  deleteGoal: (id) =>
+    apiRequest(`/goals/${id}`, {
+      method: "DELETE",
+    }),
+
   updateRecurringStatus: (id, status) =>
     apiRequest(`/recurring/${id}/status`, {
       method: "PATCH",
@@ -116,6 +152,20 @@ export const financexApi = {
   getMonthlySummary: () => apiRequest("/stats/monthly-summary"),
 
   getCashFlowTrend: () => apiRequest("/stats/cash-flow-trend"),
+
+  getNotifications: () => apiRequest("/stats/notifications"),
+
+  markNotificationAsRead: (id) =>
+    apiRequest(`/stats/notifications/${id}/read`, {
+      method: "PATCH",
+    }),
+
+  markAllNotificationsAsRead: () =>
+    apiRequest("/stats/notifications/read-all", {
+      method: "PATCH",
+    }),
+
+  exportStatistics: () => apiDownload("/stats/export"),
 
   getCategoryBreakdown: (type = "EXPENSE") =>
     apiRequest(`/stats/category-breakdown?type=${type}`),

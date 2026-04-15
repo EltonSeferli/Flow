@@ -9,6 +9,7 @@ const initialForm = {
   amount: "",
   due_date: "",
   account_id: "",
+  goal_id: "",
   frequency: "MONTHLY",
 };
 
@@ -23,6 +24,10 @@ const buildInitialForm = (initialValues) => ({
     initialValues?.account_id !== undefined &&
     initialValues?.account_id !== null
       ? String(initialValues.account_id)
+      : "",
+  goal_id:
+    initialValues?.goal_id !== undefined && initialValues?.goal_id !== null
+      ? String(initialValues.goal_id)
       : "",
   frequency: initialValues?.frequency || "MONTHLY",
 });
@@ -53,6 +58,7 @@ function AddRecurringPaymentModal({
   submitLabel = "Add Payment",
   deleteLabel = "Delete Payment",
   initialValues,
+  goals,
   onClose,
   onCreate,
   onDelete,
@@ -62,6 +68,8 @@ function AddRecurringPaymentModal({
   );
 
   const accountOptions = useMemo(() => accounts || [], [accounts]);
+  const goalOptions = useMemo(() => goals || [], [goals]);
+  const hasGoalOptions = goalOptions.length > 0 || Boolean(formState.goal_id);
 
   if (!isOpen) {
     return null;
@@ -82,6 +90,10 @@ function AddRecurringPaymentModal({
       account_id: Number(formState.account_id),
       frequency: formState.frequency,
     };
+
+    if (formState.goal_id) {
+      payload.goal_id = formState.goal_id;
+    }
 
     onCreate(payload, () => {
       setFormState(initialForm);
@@ -147,20 +159,45 @@ function AddRecurringPaymentModal({
             </div>
 
             <div>
-              <label className={styles.label} htmlFor="due_date">
-                Due Date
+              <label className={styles.label} htmlFor="goal_id">
+                Goal
               </label>
-              <input
-                id="due_date"
-                name="due_date"
-                className={styles.input}
-                type="date"
-                value={formState.due_date}
-                onChange={handleChange}
-                required
-              />
+              {hasGoalOptions ? (
+                <select
+                  id="goal_id"
+                  name="goal_id"
+                  className={styles.input}
+                  value={formState.goal_id}
+                  onChange={handleChange}
+                >
+                  <option value="">No goal</option>
+                  {goalOptions.map((goal) => (
+                    <option key={goal.id} value={goal.id}>
+                      {goal.title}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className={styles.emptyGoalState}>
+                  <p>No goals available yet.</p>
+                  <span>Create a goal first to link this payment.</span>
+                </div>
+              )}
             </div>
           </div>
+
+          <label className={styles.label} htmlFor="due_date">
+            Due Date
+          </label>
+          <input
+            id="due_date"
+            name="due_date"
+            className={styles.input}
+            type="date"
+            value={formState.due_date}
+            onChange={handleChange}
+            required
+          />
 
           <label className={styles.label} htmlFor="amount">
             Amount

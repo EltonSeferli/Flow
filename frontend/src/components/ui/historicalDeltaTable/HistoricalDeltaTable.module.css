@@ -21,7 +21,15 @@
   background: transparent;
   color: var(--color-primary);
   font-weight: var(--font-weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   cursor: pointer;
+}
+
+.head button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .table {

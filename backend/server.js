@@ -10,8 +10,15 @@ const authRoutes = require("./routes/auth.routes");
 const accountRoutes = require("./routes/accounts.routes");
 const transactionRoutes = require("./routes/transactions.routes");
 const categoriesRoutes = require("./routes/categories.routes");
+const goalsRoutes = require("./routes/goals.routes");
 const recurringRoutes = require("./routes/recurring.routes");
 const statisticsRoutes = require("./routes/statistics.routes");
+const {
+  dispatchTelegramForAllUsers,
+} = require("./services/telegramNotifications.service");
+const {
+  startTelegramConnectPolling,
+} = require("./services/telegramConnect.service");
 
 const PORT = process.env.PORT;
 const app = express();
@@ -27,6 +34,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/accounts", accountRoutes);
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/categories", categoriesRoutes);
+app.use("/api/goals", goalsRoutes);
 app.use("/api/recurring", recurringRoutes);
 app.use("/api/stats", statisticsRoutes);
 
@@ -36,6 +44,28 @@ app.get("/", (req, res) => {
     message: "server is working",
   });
 });
+
+let isTelegramDispatchRunning = false;
+
+const runTelegramDispatchJob = async () => {
+  if (isTelegramDispatchRunning) {
+    return;
+  }
+
+  try {
+    isTelegramDispatchRunning = true;
+    const result = await dispatchTelegramForAllUsers();
+    if (result.totalSent > 0) {
+      console.log(
+        `✓ Telegram notifications sent: ${result.totalSent} (users: ${result.userCount})`,
+      );
+    }
+  } catch (error) {
+    console.error("Telegram dispatch job failed:", error.message);
+  } finally {
+    isTelegramDispatchRunning = false;
+  }
+};
 
 const startServer = async () => {
   try {
@@ -48,6 +78,12 @@ const startServer = async () => {
     console.log("✓ Models synced");
 
     await runMigrations(sequelize);
+
+    startTelegramConnectPolling();
+
+    // Telegram delivery runs independently from notification fetch endpoint.
+    await runTelegramDispatchJob();
+    setInterval(runTelegramDispatchJob, 60 * 1000);
 
     app.listen(PORT, () => {
       console.log(`\n✓ Server is running on http://localhost:${PORT}\n`);

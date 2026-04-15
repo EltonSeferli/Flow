@@ -6,6 +6,9 @@ const createTransactionSchema = Joi.object({
   category_id: Joi.string()
     .guid({ version: ["uuidv4", "uuidv5"] })
     .optional(),
+  goal_id: Joi.string()
+    .guid({ version: ["uuidv4", "uuidv5"] })
+    .optional(),
   from_account_id: Joi.number().integer().positive().optional(),
   to_account_id: Joi.number().integer().positive().optional(),
   description: Joi.string().allow("", null).optional(),
@@ -30,6 +33,12 @@ const createTransactionSchema = Joi.object({
     ) {
       return helpers.error("any.custom", {
         message: "from_account_id and to_account_id are required for TRANSFER",
+      });
+    }
+
+    if (value.type !== "EXPENSE" && value.goal_id) {
+      return helpers.error("any.custom", {
+        message: "goal_id is only allowed for EXPENSE transactions",
       });
     }
 

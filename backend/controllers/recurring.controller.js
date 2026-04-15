@@ -1,4 +1,10 @@
-const { sequelize, RecurringPayment, Account } = require("../models");
+const {
+  sequelize,
+  RecurringPayment,
+  Account,
+  Goal,
+  Category,
+} = require("../models");
 const ExcelJS = require("exceljs");
 const { createTransactionEntry } = require("./transactions.controller");
 
@@ -17,9 +23,16 @@ const getNextMonthlyDueDate = (dateValue) => {
 
 const createRecurringPayment = async (req, res) => {
   try {
-    const { title, amount, due_date, account_id, frequency } = req.body;
+    const { title, amount, due_date, account_id, goal_id, frequency } =
+      req.body;
 
-    const account = await Account.findByPk(account_id);
+    const account = await Account.findOne({
+      where: {
+        id: account_id,
+        user_id: req.user.id,
+        deleted: false,
+      },
+    });
     if (!account) {
       return res.status(404).json({
         ok: false,
@@ -27,11 +40,27 @@ const createRecurringPayment = async (req, res) => {
       });
     }
 
+    let goal = null;
+    if (goal_id) {
+      goal = await Goal.findOne({
+        where: { id: goal_id, user_id: req.user.id },
+      });
+
+      if (!goal) {
+        return res.status(404).json({
+          ok: false,
+          message: "goal not found",
+        });
+      }
+    }
+
     const recurringPayment = await RecurringPayment.create({
       title,
       amount: Number(Number(amount).toFixed(2)),
       due_date,
+      user_id: req.user.id,
       account_id,
+      goal_id: goal?.id || null,
       frequency,
       status: "PENDING",
     });
@@ -39,7 +68,10 @@ const createRecurringPayment = async (req, res) => {
     const recurringPaymentWithAccount = await RecurringPayment.findByPk(
       recurringPayment.id,
       {
-        include: [{ model: Account, as: "account" }],
+        include: [
+          { model: Account, as: "account" },
+          { model: Goal, as: "goal" },
+        ],
       },
     );
 
@@ -58,7 +90,11 @@ const createRecurringPayment = async (req, res) => {
 const getRecurringPayments = async (req, res) => {
   try {
     const recurringPayments = await RecurringPayment.findAll({
-      include: [{ model: Account, as: "account" }],
+      where: { user_id: req.user.id },
+      include: [
+        { model: Account, as: "account" },
+        { model: Goal, as: "goal" },
+      ],
       order: [["due_date", "ASC"]],
     });
 
@@ -77,7 +113,11 @@ const getRecurringPayments = async (req, res) => {
 const exportRecurringPayments = async (req, res) => {
   try {
     const recurringPayments = await RecurringPayment.findAll({
-      include: [{ model: Account, as: "account" }],
+      where: { user_id: req.user.id },
+      include: [
+        { model: Account, as: "account" },
+        { model: Goal, as: "goal" },
+      ],
       order: [["due_date", "ASC"]],
     });
 
@@ -98,6 +138,7 @@ const exportRecurringPayments = async (req, res) => {
       { header: "Frequency", key: "frequency", width: 14 },
       { header: "Status", key: "status", width: 14 },
       { header: "Account", key: "account", width: 24 },
+      { header: "Goal", key: "goal", width: 24 },
     ];
 
     worksheet.addRows(
@@ -109,6 +150,7 @@ const exportRecurringPayments = async (req, res) => {
         frequency: item.frequency,
         status: item.status,
         account: item.account?.name || "-",
+        goal: item.goal?.title || "-",
       })),
     );
 
@@ -181,7 +223,11 @@ const updateRecurringStatus = async (req, res) => {
       });
     }
 
-    const recurringPayment = await RecurringPayment.findByPk(id, {
+    const recurringPayment = await RecurringPayment.findOne({
+      where: {
+        id,
+        user_id: req.user.id,
+      },
       transaction: dbTransaction,
       lock: dbTransaction.LOCK.UPDATE,
     });
@@ -195,15 +241,35 @@ const updateRecurringStatus = async (req, res) => {
     }
 
     if (status === "COMPLETED" && recurringPayment.status !== "COMPLETED") {
+      const linkedGoal = recurringPayment.goal_id
+        ? await Goal.findByPk(recurringPayment.goal_id, {
+            transaction: dbTransaction,
+            lock: dbTransaction.LOCK.UPDATE,
+          })
+        : null;
+
+      if (recurringPayment.goal_id && !linkedGoal) {
+        throw new Error("goal not found");
+      }
+
+      const goalCategory = linkedGoal
+        ? await Category.findOne({
+            where: { name: "Goal", type: "EXPENSE" },
+            transaction: dbTransaction,
+          })
+        : null;
+
       await createTransactionEntry(
         {
           amount: recurringPayment.amount,
           type: "EXPENSE",
           from_account_id: recurringPayment.account_id,
           description: `Recurring payment: ${recurringPayment.title}`,
+          category_id: goalCategory?.id || undefined,
+          goal_id: linkedGoal?.id || undefined,
           transaction_date: new Date(),
         },
-        { dbTransaction },
+        { dbTransaction, userId: req.user.id },
       );
 
       if (recurringPayment.frequency === "MONTHLY") {
@@ -212,7 +278,9 @@ const updateRecurringStatus = async (req, res) => {
             title: recurringPayment.title,
             amount: recurringPayment.amount,
             due_date: getNextMonthlyDueDate(recurringPayment.due_date),
+            user_id: req.user.id,
             account_id: recurringPayment.account_id,
+            goal_id: recurringPayment.goal_id,
             frequency: recurringPayment.frequency,
             status: "PENDING",
           },
@@ -226,8 +294,15 @@ const updateRecurringStatus = async (req, res) => {
 
     await dbTransaction.commit();
 
-    const refreshedRecurringPayment = await RecurringPayment.findByPk(id, {
-      include: [{ model: Account, as: "account" }],
+    const refreshedRecurringPayment = await RecurringPayment.findOne({
+      where: {
+        id,
+        user_id: req.user.id,
+      },
+      include: [
+        { model: Account, as: "account" },
+        { model: Goal, as: "goal" },
+      ],
     });
 
     return res.status(200).json({
@@ -246,9 +321,15 @@ const updateRecurringStatus = async (req, res) => {
 const updateRecurringPayment = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, amount, due_date, account_id, frequency } = req.body;
+    const { title, amount, due_date, account_id, goal_id, frequency } =
+      req.body;
 
-    const recurringPayment = await RecurringPayment.findByPk(id);
+    const recurringPayment = await RecurringPayment.findOne({
+      where: {
+        id,
+        user_id: req.user.id,
+      },
+    });
 
     if (!recurringPayment) {
       return res.status(404).json({
@@ -258,7 +339,13 @@ const updateRecurringPayment = async (req, res) => {
     }
 
     if (account_id !== undefined) {
-      const account = await Account.findByPk(account_id);
+      const account = await Account.findOne({
+        where: {
+          id: account_id,
+          user_id: req.user.id,
+          deleted: false,
+        },
+      });
       if (!account) {
         return res.status(404).json({
           ok: false,
@@ -266,6 +353,25 @@ const updateRecurringPayment = async (req, res) => {
         });
       }
       recurringPayment.account_id = account_id;
+    }
+
+    if (goal_id !== undefined) {
+      if (goal_id === null || goal_id === "") {
+        recurringPayment.goal_id = null;
+      } else {
+        const goal = await Goal.findOne({
+          where: { id: goal_id, user_id: req.user.id },
+        });
+
+        if (!goal) {
+          return res.status(404).json({
+            ok: false,
+            message: "goal not found",
+          });
+        }
+
+        recurringPayment.goal_id = goal_id;
+      }
     }
 
     if (title !== undefined) {
@@ -286,8 +392,15 @@ const updateRecurringPayment = async (req, res) => {
 
     await recurringPayment.save();
 
-    const refreshedRecurringPayment = await RecurringPayment.findByPk(id, {
-      include: [{ model: Account, as: "account" }],
+    const refreshedRecurringPayment = await RecurringPayment.findOne({
+      where: {
+        id,
+        user_id: req.user.id,
+      },
+      include: [
+        { model: Account, as: "account" },
+        { model: Goal, as: "goal" },
+      ],
     });
 
     return res.status(200).json({
@@ -306,7 +419,12 @@ const deleteRecurringPayment = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const recurringPayment = await RecurringPayment.findByPk(id);
+    const recurringPayment = await RecurringPayment.findOne({
+      where: {
+        id,
+        user_id: req.user.id,
+      },
+    });
 
     if (!recurringPayment) {
       return res.status(404).json({

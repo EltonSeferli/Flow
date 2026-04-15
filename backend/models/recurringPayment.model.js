@@ -34,9 +34,17 @@ const RecurringPayment = sequelize.define(
       type: DataTypes.DATEONLY,
       allowNull: false,
     },
+    user_id: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: true,
+    },
     account_id: {
       type: DataTypes.INTEGER.UNSIGNED,
       allowNull: false,
+    },
+    goal_id: {
+      type: DataTypes.UUID,
+      allowNull: true,
     },
   },
   {

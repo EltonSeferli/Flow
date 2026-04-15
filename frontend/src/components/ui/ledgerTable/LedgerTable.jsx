@@ -8,6 +8,7 @@ function LedgerTable({
   pageSize = 10,
   isLoading = false,
   onPageChange,
+  onRowClick,
 }) {
   const hasRows = rows.length > 0;
   const startItem = hasRows ? (currentPage - 1) * pageSize + 1 : 0;
@@ -32,7 +33,11 @@ function LedgerTable({
         <tbody>
           {hasRows ? (
             rows.map((row) => (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                className={styles.clickableRow}
+                onClick={() => onRowClick?.(row)}
+              >
                 <td className={styles.dateCell}>{row.date}</td>
                 <td className={styles.descCell}>{row.description}</td>
                 <td>

@@ -56,9 +56,14 @@
   visibility: hidden;
 }
 
-.activeDay {
+.todayDay {
   background: var(--color-primary);
   color: #fff !important;
+  font-weight: var(--font-weight-semibold);
+}
+
+.dueDay {
+  border: 1px solid #c9d3f2;
   font-weight: var(--font-weight-semibold);
 }
 

@@ -21,6 +21,7 @@
     "joi": "^18.1.2",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.20.0",
+    "nodemailer": "^8.0.5",
     "sequelize": "^6.37.8"
   }
 }

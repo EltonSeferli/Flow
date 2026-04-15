@@ -4,7 +4,10 @@ const { Account, Transaction, Category } = require("../models");
 const getAccounts = async (req, res) => {
   try {
     const accounts = await Account.findAll({
-      where: { deleted: false },
+      where: {
+        deleted: false,
+        user_id: req.user.id,
+      },
       order: [["created_at", "DESC"]],
     });
 
@@ -52,6 +55,7 @@ const createAccount = async (req, res) => {
       type,
       balance: Number(parsedBalance.toFixed(2)),
       currency: (currency || "AZN").toUpperCase(),
+      user_id: req.user.id,
     });
 
     return res.status(201).json({
@@ -75,6 +79,7 @@ const updateAccount = async (req, res) => {
       where: {
         id,
         deleted: false,
+        user_id: req.user.id,
       },
     });
     if (!account) {
@@ -138,6 +143,7 @@ const deleteAccount = async (req, res) => {
       where: {
         id,
         deleted: false,
+        user_id: req.user.id,
       },
     });
     if (!account) {
@@ -169,6 +175,7 @@ const getAccountById = async (req, res) => {
       where: {
         id,
         deleted: false,
+        user_id: req.user.id,
       },
     });
     if (!account) {
@@ -180,6 +187,7 @@ const getAccountById = async (req, res) => {
 
     const recentTransactions = await Transaction.findAll({
       where: {
+        user_id: req.user.id,
         [Op.or]: [{ from_account_id: id }, { to_account_id: id }],
       },
       include: [{ model: Category, as: "category" }],

@@ -6,12 +6,15 @@ import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
+import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import { useSidebar } from "../../../context/SidebarContext";
 import { useAuth } from "../../../context/AuthContext";
 
 const navItems = [
   { label: "Dashboard", to: "/dashboard", icon: DashboardRoundedIcon },
+
   { label: "Accounts", to: "/accounts", icon: AccountBalanceRoundedIcon },
   { label: "Transactions", to: "/transactions", icon: ReceiptLongRoundedIcon },
   {
@@ -19,7 +22,9 @@ const navItems = [
     to: "/recurring-payments",
     icon: AutorenewRoundedIcon,
   },
+  { label: "Goals", to: "/goals", icon: MilitaryTechRoundedIcon },
   { label: "Statistics", to: "/statistics", icon: InsightsRoundedIcon },
+  { label: "Profile", to: "/profile", icon: PersonRoundedIcon },
 ];
 
 function Sidebar() {
