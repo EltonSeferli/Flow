@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./CalendarPreviewCard.module.css";
 
 const WEEKDAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
@@ -81,6 +82,7 @@ const resolveNextDueDate = (payment, now) => {
 };
 
 function CalendarPreviewCard({ payments = [] }) {
+  const { t, language } = useTranslate();
   const calendarData = useMemo(() => {
     const today = new Date();
     const todayDayNumber = today.getDate();
@@ -138,10 +140,13 @@ function CalendarPreviewCard({ payments = [] }) {
       .sort((a, b) => a.dueDate - b.dueDate)[0];
 
     return {
-      monthLabel: today.toLocaleString("en-US", {
-        month: "long",
-        year: "numeric",
-      }),
+      monthLabel: today.toLocaleString(
+        language === "az" ? "az-AZ" : language === "ru" ? "ru-RU" : "en-US",
+        {
+          month: "long",
+          year: "numeric",
+        },
+      ),
       cells,
       upcomingPayment,
     };
@@ -150,7 +155,7 @@ function CalendarPreviewCard({ payments = [] }) {
   return (
     <article className={styles.card}>
       <div className={styles.head}>
-        <h3>Calendar Preview</h3>
+        <h3>{t("components.calendarPreview.title", "Calendar Preview")}</h3>
         <span>{calendarData.monthLabel}</span>
       </div>
 
@@ -177,7 +182,13 @@ function CalendarPreviewCard({ payments = [] }) {
             <span
               key={cell.key}
               className={classes}
-              title={cell.dueItems[0]?.title || "Recurring payment due"}
+              title={
+                cell.dueItems[0]?.title ||
+                t(
+                  "components.calendarPreview.recurringDue",
+                  "Recurring payment due",
+                )
+              }
             >
               {cell.label}
             </span>
@@ -186,11 +197,33 @@ function CalendarPreviewCard({ payments = [] }) {
       </div>
 
       <div className={styles.alertBox}>
-        <p className={styles.alertTitle}>Upcoming Recurring Payment</p>
+        <p className={styles.alertTitle}>
+          {t(
+            "components.calendarPreview.upcomingRecurring",
+            "Upcoming Recurring Payment",
+          )}
+        </p>
         <p className={styles.alertText}>
           {calendarData.upcomingPayment
-            ? `${calendarData.upcomingPayment.title} is due on ${calendarData.upcomingPayment.dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`
-            : "No recurring payments are scheduled for the current month."}
+            ? t(
+                "components.calendarPreview.paymentDueOn",
+                "{title} is due on {date}.",
+                {
+                  title: calendarData.upcomingPayment.title,
+                  date: calendarData.upcomingPayment.dueDate.toLocaleDateString(
+                    language === "az"
+                      ? "az-AZ"
+                      : language === "ru"
+                        ? "ru-RU"
+                        : "en-US",
+                    { month: "short", day: "numeric" },
+                  ),
+                },
+              )
+            : t(
+                "components.calendarPreview.noRecurringThisMonth",
+                "No recurring payments are scheduled for the current month.",
+              )}
         </p>
       </div>
     </article>

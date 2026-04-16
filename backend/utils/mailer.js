@@ -8,12 +8,17 @@ const parsePort = (value, fallback) => {
 };
 
 const getMailerConfig = () => {
-  const host = process.env.SMTP_HOST;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
+  const host = String(process.env.SMTP_HOST || "").trim();
+  const user = String(process.env.SMTP_USER || "").trim();
+  let pass = String(process.env.SMTP_PASS || "").trim();
 
   if (!host || !user || !pass) {
     return null;
+  }
+
+  // Gmail app passwords are commonly copied with spaces every 4 chars.
+  if (host.toLowerCase().includes("gmail")) {
+    pass = pass.replace(/\s+/g, "");
   }
 
   return {

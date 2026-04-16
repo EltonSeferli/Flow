@@ -1,8 +1,10 @@
 import styles from "./CashFlowChartCard.module.css";
+import { useTranslate } from "../../../context/TranslateContext";
 
 const minBarHeight = 6;
 
 function CashFlowChartCard({ trend = [] }) {
+  const { t } = useTranslate();
   const maxValue = Math.max(
     1,
     ...trend.map((item) => Number(item.income || 0)),
@@ -22,17 +24,19 @@ function CashFlowChartCard({ trend = [] }) {
     <article className={styles.card}>
       <div className={styles.head}>
         <div>
-          <h3>Monthly Cash Flow</h3>
-          <p>Last 6 months performance</p>
+          <h3>{t("components.cashFlow.title", "Monthly Cash Flow")}</h3>
+          <p>
+            {t("components.cashFlow.subtitle", "Last 6 months performance")}
+          </p>
         </div>
         <div className={styles.legend}>
           <span>
             <i className={styles.income} />
-            Income
+            {t("transactions.typeIncome", "Income")}
           </span>
           <span>
             <i className={styles.expense} />
-            Expenses
+            {t("transactions.monthlyExpenses", "Expenses")}
           </span>
         </div>
       </div>

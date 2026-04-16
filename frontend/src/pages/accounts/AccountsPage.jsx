@@ -11,14 +11,17 @@ import AccountSummaryCard from "../../components/ui/accountSummaryCard/AccountSu
 import AccountUtilizationCard from "../../components/ui/accountUtilizationCard/AccountUtilizationCard";
 import Button from "../../components/ui/button/Button";
 import EditAccountModal from "../../components/ui/editAccountModal/EditAccountModal";
+import ConfirmModal from "../../components/ui/confirmModal/ConfirmModal";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import QuickTransferPanel from "../../components/ui/quickTransferPanel/QuickTransferPanel";
 import UpgradePlanCard from "../../components/ui/upgradePlanCard/UpgradePlanCard";
 import { financexApi } from "../../api/financexApi";
+import { useTranslate } from "../../context/TranslateContext";
 import styles from "./AccountsPage.module.css";
 
 function AccountsPage() {
   const navigate = useNavigate();
+  const { t } = useTranslate();
   const [accounts, setAccounts] = useState([]);
   const [error, setError] = useState("");
   const [selectedAccount, setSelectedAccount] = useState(null);
@@ -31,6 +34,7 @@ function AccountsPage() {
   });
   const [editError, setEditError] = useState("");
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [sliderIndex, setSliderIndex] = useState(0);
   const [cardsPerView, setCardsPerView] = useState(3);
 
@@ -62,7 +66,10 @@ function AccountsPage() {
       const data = await financexApi.getAccounts();
       setAccounts(data || []);
     } catch (loadError) {
-      setError(loadError.message || "Hesablar yuklenmedi.");
+      setError(
+        loadError.message ||
+          t("accounts.loadFailed", "Accounts failed to load."),
+      );
     }
   };
 
@@ -120,6 +127,7 @@ function AccountsPage() {
     setIsEditOpen(false);
     setSelectedAccount(null);
     setEditError("");
+    setIsDeleteConfirmOpen(false);
   };
 
   const handleEditChange = (event) => {
@@ -134,12 +142,16 @@ function AccountsPage() {
 
     const parsedBalance = Number(editForm.balance);
     if (!Number.isFinite(parsedBalance)) {
-      setEditError("Balance numeric deyer olmalidir.");
+      setEditError(
+        t("accounts.balanceMustBeNumeric", "Balance must be numeric."),
+      );
       return;
     }
 
     if (!editForm.name.trim()) {
-      setEditError("Account name mutleqdir.");
+      setEditError(
+        t("accounts.accountNameRequired", "Account name is required."),
+      );
       return;
     }
 
@@ -157,7 +169,10 @@ function AccountsPage() {
       await loadAccounts();
       closeEditModal();
     } catch (saveError) {
-      setEditError(saveError.message || "Hesab yenilenmedi.");
+      setEditError(
+        saveError.message ||
+          t("accounts.accountUpdateFailed", "Account update failed."),
+      );
     } finally {
       setIsSavingEdit(false);
     }
@@ -168,10 +183,11 @@ function AccountsPage() {
       return;
     }
 
-    const isConfirmed = window.confirm(
-      "Bu hesabi silmek istediyinize eminsiniz?",
-    );
-    if (!isConfirmed) {
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const handleConfirmDeleteAccount = async () => {
+    if (!selectedAccount) {
       return;
     }
 
@@ -183,7 +199,10 @@ function AccountsPage() {
       await loadAccounts();
       closeEditModal();
     } catch (deleteError) {
-      setEditError(deleteError.message || "Hesab silinmedi.");
+      setEditError(
+        deleteError.message ||
+          t("accounts.accountDeleteFailed", "Account deletion failed."),
+      );
     } finally {
       setIsSavingEdit(false);
     }
@@ -212,19 +231,27 @@ function AccountsPage() {
   return (
     <section className={styles.page}>
       <Header
-        title="Financial Accounts"
-        searchPlaceholder="Search accounts or data..."
+        title={t("accounts.title", "Financial Accounts")}
+        searchPlaceholder={t(
+          "accounts.searchPlaceholder",
+          "Search accounts or data...",
+        )}
       />
 
       <div className={styles.hero}>
         <div className={styles.heroText}>
-          <h1>Financial Accounts</h1>
-          <p>Overview of your organizational capital and liquidity assets.</p>
+          <h1>{t("accounts.heroTitle", "Financial Accounts")}</h1>
+          <p>
+            {t(
+              "accounts.heroSubtitle",
+              "Overview of your organizational capital and liquidity assets.",
+            )}
+          </p>
         </div>
 
         <Button onClick={() => navigate("/accounts/new")}>
           <AddCircleRoundedIcon sx={{ fontSize: 16 }} />
-          Add New Account
+          {t("accounts.addNewAccount", "Add New Account")}
         </Button>
       </div>
 
@@ -293,6 +320,26 @@ function AccountsPage() {
         onClose={closeEditModal}
         onSave={handleEditSave}
         onDelete={handleDeleteAccount}
+      />
+
+      <ConfirmModal
+        isOpen={isDeleteConfirmOpen}
+        title={t("accounts.deleteAccountTitle", "Delete Account")}
+        message={t(
+          "accounts.deleteAccountMessage",
+          'Delete "{name}"? This action cannot be undone.',
+          {
+            name:
+              selectedAccount?.name ||
+              t("accounts.accountFallbackName", "this account"),
+          },
+        )}
+        confirmLabel={t("confirm.delete", "Delete")}
+        cancelLabel={t("confirm.cancel", "Cancel")}
+        variant="danger"
+        isLoading={isSavingEdit}
+        onCancel={() => setIsDeleteConfirmOpen(false)}
+        onConfirm={handleConfirmDeleteAccount}
       />
     </section>
   );

@@ -1,16 +1,25 @@
 import Button from "../button/Button";
 import { useNavigate } from "react-router-dom";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./UpgradePlanCard.module.css";
 
 function UpgradePlanCard() {
   const navigate = useNavigate();
+  const { t } = useTranslate();
 
   return (
     <article className={styles.card}>
-      <h3>Open analytics and manage your finances with confidence.</h3>
+      <h3>
+        {t(
+          "components.upgradePlan.title",
+          "Open analytics and manage your finances with confidence.",
+        )}
+      </h3>
       <p>
-        See income and expense trends, category distribution, and account
-        balance movement in one place.
+        {t(
+          "components.upgradePlan.description",
+          "See income and expense trends, category distribution, and account balance movement in one place.",
+        )}
       </p>
       <Button
         variant="secondary"
@@ -18,7 +27,7 @@ function UpgradePlanCard() {
         className={styles.planBtn}
         onClick={() => navigate("/statistics")}
       >
-        Go to Statistics
+        {t("components.upgradePlan.goToStatistics", "Go to Statistics")}
       </Button>
     </article>
   );

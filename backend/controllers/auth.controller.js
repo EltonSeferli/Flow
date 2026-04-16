@@ -1,10 +1,16 @@
 const bcrypt = require("bcrypt");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const { Op } = require("sequelize");
 const { User } = require("../models");
+const { sendMail } = require("../utils/mailer");
 const {
   buildTelegramConnectLink,
 } = require("../services/telegramConnect.service");
+
+const LOGIN_CODE_TTL_MS = 2 * 60 * 1000;
+const PASSWORD_CHANGE_CODE_TTL_MS = 2 * 60 * 1000;
+const REGISTER_CODE_TTL_MS = 2 * 60 * 1000;
 
 const getJwtConfig = () => {
   const secret = process.env.JWT_SECRET || process.env.JWT_SECURITY;
@@ -62,36 +68,164 @@ const normalizeTelegramChatId = (value) => {
   return normalized || null;
 };
 
+const normalizeEmail = (email) =>
+  String(email || "")
+    .trim()
+    .toLowerCase();
+
+const generateSixDigitCode = () =>
+  String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+
+const buildLoginCodeEmailText = (code) =>
+  `Sizin FinanceX giris kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
+
+const buildLoginCodeEmailHtml = (code) => `
+  <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
+    <h2 style="margin: 0 0 12px;">FinanceX giris dogrulamasi</h2>
+    <p style="margin: 0 0 12px;">Hesabiniza daxil olmaq ucun asagidaki 6 reqemli kodu daxil edin:</p>
+    <div style="font-size: 28px; font-weight: 700; letter-spacing: 8px; margin: 12px 0;">${code}</div>
+    <p style="margin: 0; color: #4b5563;">Kod yalniz 2 deqiqe aktivdir.</p>
+  </div>
+`;
+
+const buildPasswordChangeCodeEmailText = (code) =>
+  `Sizin FinanceX sifre deyisiklik kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
+
+const buildPasswordChangeCodeEmailHtml = (code) => `
+  <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
+    <h2 style="margin: 0 0 12px;">FinanceX sifre deyisiklik dogrulamasi</h2>
+    <p style="margin: 0 0 12px;">Sifreni yenilemek ucun asagidaki 6 reqemli kodu daxil edin:</p>
+    <div style="font-size: 28px; font-weight: 700; letter-spacing: 8px; margin: 12px 0;">${code}</div>
+    <p style="margin: 0; color: #4b5563;">Kod yalniz 2 deqiqe aktivdir.</p>
+  </div>
+`;
+
+const buildRegisterCodeEmailText = (code) =>
+  `Sizin FinanceX qeydiyyat kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
+
+const buildRegisterCodeEmailHtml = (code) => `
+  <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
+    <h2 style="margin: 0 0 12px;">FinanceX qeydiyyat dogrulamasi</h2>
+    <p style="margin: 0 0 12px;">Hesab yaratmaq ucun asagidaki 6 reqemli kodu daxil edin:</p>
+    <div style="font-size: 28px; font-weight: 700; letter-spacing: 8px; margin: 12px 0;">${code}</div>
+    <p style="margin: 0; color: #4b5563;">Kod yalniz 2 deqiqe aktivdir.</p>
+  </div>
+`;
+
+const isDevLoginCodeConsoleFallbackEnabled = () =>
+  String(
+    process.env.AUTH_LOGIN_CODE_CONSOLE_FALLBACK || "false",
+  ).toLowerCase() === "true";
+
+const sendVerificationMailWithFallback = async ({
+  userEmail,
+  code,
+  subject,
+  text,
+  html,
+  fallbackLabel,
+}) => {
+  try {
+    const result = await sendMail({
+      to: userEmail,
+      subject,
+      text,
+      html,
+    });
+
+    if (result?.sent === true) {
+      return { sent: true };
+    }
+
+    if (!isDevLoginCodeConsoleFallbackEnabled()) {
+      return { sent: false, reason: result?.reason || "smtp_not_sent" };
+    }
+  } catch (mailError) {
+    console.error(`${fallbackLabel} email send failed:`, mailError.message);
+
+    if (!isDevLoginCodeConsoleFallbackEnabled()) {
+      return { sent: false, reason: "smtp_error" };
+    }
+  }
+
+  console.warn(
+    `[AUTH_LOGIN_CODE_CONSOLE_FALLBACK] ${fallbackLabel} for ${userEmail}: ${code} (expires in 120s)`,
+  );
+
+  return { sent: true, fallback: true };
+};
+
 const register = async (req, res) => {
   try {
     const { full_name, email, password } = req.body;
 
+    const normalizedEmail = normalizeEmail(email);
+
     const existingUser = await User.findOne({
-      where: { email: email.toLowerCase() },
+      where: { email: normalizedEmail },
     });
 
-    if (existingUser) {
+    if (existingUser && existingUser.is_email_verified) {
       return res.status(409).json({
         ok: false,
         message: "User with this email already exists",
       });
     }
 
+    const registerCode = generateSixDigitCode();
     const hashedPassword = await bcrypt.hash(password, 10);
+    const registerCodeHash = await bcrypt.hash(registerCode, 10);
+    const registerCodeExpiresAt = new Date(Date.now() + REGISTER_CODE_TTL_MS);
 
-    const user = await User.create({
-      full_name,
-      email: email.toLowerCase(),
-      password: hashedPassword,
-      role: "USER",
+    let user;
+
+    if (existingUser) {
+      existingUser.full_name = full_name;
+      existingUser.password = hashedPassword;
+      existingUser.role = existingUser.role || "USER";
+      existingUser.is_email_verified = false;
+      existingUser.register_code_hash = registerCodeHash;
+      existingUser.register_code_expires_at = registerCodeExpiresAt;
+      await existingUser.save();
+      user = existingUser;
+    } else {
+      user = await User.create({
+        full_name,
+        email: normalizedEmail,
+        password: hashedPassword,
+        role: "USER",
+        is_email_verified: false,
+        register_code_hash: registerCodeHash,
+        register_code_expires_at: registerCodeExpiresAt,
+      });
+    }
+
+    const emailResult = await sendVerificationMailWithFallback({
+      userEmail: user.email,
+      code: registerCode,
+      subject: "FinanceX registration verification code",
+      text: buildRegisterCodeEmailText(registerCode),
+      html: buildRegisterCodeEmailHtml(registerCode),
+      fallbackLabel: "REGISTER_CODE",
     });
 
-    const auth = buildAuthResponse(user);
+    if (emailResult?.sent !== true) {
+      return res.status(503).json({
+        ok: false,
+        message:
+          "Verification email could not be sent. Check SMTP credentials (for Gmail use App Password) and try again.",
+      });
+    }
 
-    return res.status(201).json({
+    return res.status(200).json({
       ok: true,
-      message: "User registered successfully",
-      data: auth,
+      message: "Verification code sent to your email",
+      data: {
+        requires_verification: true,
+        email: user.email,
+        expires_at: registerCodeExpiresAt.toISOString(),
+        expires_in_seconds: 120,
+      },
     });
   } catch (error) {
     const status = error.message.includes("Server auth config is missing")
@@ -105,12 +239,72 @@ const register = async (req, res) => {
   }
 };
 
+const verifyRegisterCode = async (req, res) => {
+  try {
+    const { email, code } = req.body;
+    const normalizedEmail = normalizeEmail(email);
+
+    const user = await User.findOne({
+      where: { email: normalizedEmail },
+    });
+
+    if (!user || user.is_email_verified) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    const isExpired =
+      !user.register_code_expires_at ||
+      new Date(user.register_code_expires_at).getTime() < Date.now();
+
+    if (!user.register_code_hash || isExpired) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    const isCodeValid = await bcrypt.compare(
+      String(code || "").trim(),
+      user.register_code_hash,
+    );
+
+    if (!isCodeValid) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    user.is_email_verified = true;
+    user.register_code_hash = null;
+    user.register_code_expires_at = null;
+    await user.save();
+
+    const auth = buildAuthResponse(user);
+
+    return res.status(200).json({
+      ok: true,
+      message: "Registration completed successfully",
+      data: auth,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = normalizeEmail(email);
 
     const user = await User.findOne({
-      where: { email: email.toLowerCase() },
+      where: { email: normalizedEmail },
     });
 
     if (!user) {
@@ -127,6 +321,255 @@ const login = async (req, res) => {
         message: "Invalid email or password",
       });
     }
+
+    if (!user.is_email_verified) {
+      return res.status(403).json({
+        ok: false,
+        message:
+          "Email is not verified yet. Please complete registration verification.",
+      });
+    }
+
+    const code = generateSixDigitCode();
+    const codeHash = await bcrypt.hash(code, 10);
+    const expiresAt = new Date(Date.now() + LOGIN_CODE_TTL_MS);
+
+    const emailResult = await sendVerificationMailWithFallback({
+      userEmail: user.email,
+      code,
+      subject: "FinanceX login verification code",
+      text: buildLoginCodeEmailText(code),
+      html: buildLoginCodeEmailHtml(code),
+      fallbackLabel: "OTP",
+    });
+
+    if (emailResult?.sent !== true) {
+      return res.status(503).json({
+        ok: false,
+        message:
+          "Verification email could not be sent. Check SMTP credentials (for Gmail use App Password) and try again.",
+      });
+    }
+
+    user.login_code_hash = codeHash;
+    user.login_code_expires_at = expiresAt;
+    await user.save();
+
+    return res.status(200).json({
+      ok: true,
+      message: "Verification code sent to your email",
+      data: {
+        requires_verification: true,
+        email: user.email,
+        expires_at: expiresAt.toISOString(),
+        expires_in_seconds: 120,
+      },
+    });
+  } catch (error) {
+    const status = error.message.includes("Server auth config is missing")
+      ? 500
+      : 400;
+
+    const safeMessage = String(error.message || "").includes("535-5.7.8")
+      ? "Verification email could not be sent. Check SMTP credentials (for Gmail use App Password) and try again."
+      : error.message;
+
+    return res.status(status).json({
+      ok: false,
+      message: safeMessage,
+    });
+  }
+};
+
+const requestPasswordChangeCode = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    const user = await User.findByPk(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        ok: false,
+        message: "User not found",
+      });
+    }
+
+    const { current_password, new_password, confirm_password } = req.body;
+
+    if (new_password !== confirm_password) {
+      return res.status(400).json({
+        ok: false,
+        message: "confirm_password must match new_password",
+      });
+    }
+
+    const isCurrentPasswordValid = await bcrypt.compare(
+      current_password,
+      user.password,
+    );
+
+    if (!isCurrentPasswordValid) {
+      return res.status(401).json({
+        ok: false,
+        message: "Current password is incorrect",
+      });
+    }
+
+    const code = generateSixDigitCode();
+    user.password_change_code_hash = await bcrypt.hash(code, 10);
+    user.password_change_code_expires_at = new Date(
+      Date.now() + PASSWORD_CHANGE_CODE_TTL_MS,
+    );
+    await user.save();
+
+    const emailResult = await sendVerificationMailWithFallback({
+      userEmail: user.email,
+      code,
+      subject: "FinanceX password change verification code",
+      text: buildPasswordChangeCodeEmailText(code),
+      html: buildPasswordChangeCodeEmailHtml(code),
+      fallbackLabel: "PASSWORD_CHANGE_CODE",
+    });
+
+    if (emailResult?.sent !== true) {
+      return res.status(503).json({
+        ok: false,
+        message:
+          "Verification email could not be sent. Check SMTP credentials (for Gmail use App Password) and try again.",
+      });
+    }
+
+    return res.status(200).json({
+      ok: true,
+      message: "Verification code sent to your email",
+      data: {
+        email: user.email,
+        expires_at: user.password_change_code_expires_at.toISOString(),
+        expires_in_seconds: 120,
+      },
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const confirmPasswordChange = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    const user = await User.findByPk(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        ok: false,
+        message: "User not found",
+      });
+    }
+
+    const { current_password, new_password, confirm_password, code } = req.body;
+
+    if (new_password !== confirm_password) {
+      return res.status(400).json({
+        ok: false,
+        message: "confirm_password must match new_password",
+      });
+    }
+
+    const isCurrentPasswordValid = await bcrypt.compare(
+      current_password,
+      user.password,
+    );
+
+    if (!isCurrentPasswordValid) {
+      return res.status(401).json({
+        ok: false,
+        message: "Current password is incorrect",
+      });
+    }
+
+    const isExpired =
+      !user.password_change_code_expires_at ||
+      new Date(user.password_change_code_expires_at).getTime() < Date.now();
+
+    if (!user.password_change_code_hash || isExpired) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    const isCodeValid = await bcrypt.compare(
+      String(code || "").trim(),
+      user.password_change_code_hash,
+    );
+
+    if (!isCodeValid) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    user.password = await bcrypt.hash(new_password, 10);
+    user.password_change_code_hash = null;
+    user.password_change_code_expires_at = null;
+    await user.save();
+
+    return res.status(200).json({
+      ok: true,
+      message: "Password updated successfully",
+    });
+  } catch (error) {
+    return res.status(400).json({
+      ok: false,
+      message: error.message,
+    });
+  }
+};
+
+const verifyLoginCode = async (req, res) => {
+  try {
+    const { email, code } = req.body;
+    const normalizedEmail = normalizeEmail(email);
+    const normalizedCode = String(code || "").trim();
+
+    const user = await User.findOne({
+      where: { email: normalizedEmail },
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    const isExpired =
+      !user.login_code_expires_at ||
+      new Date(user.login_code_expires_at).getTime() < Date.now();
+
+    if (!user.login_code_hash || isExpired) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    const isCodeValid = await bcrypt.compare(
+      normalizedCode,
+      user.login_code_hash,
+    );
+    if (!isCodeValid) {
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
+    user.login_code_hash = null;
+    user.login_code_expires_at = null;
+    await user.save();
 
     const auth = buildAuthResponse(user);
 
@@ -323,9 +766,13 @@ const getTelegramConnectStatus = async (req, res) => {
 
 module.exports = {
   register,
+  verifyRegisterCode,
   login,
+  verifyLoginCode,
   getMe,
   updateMe,
+  requestPasswordChangeCode,
+  confirmPasswordChange,
   getTelegramConnectLink,
   getTelegramConnectStatus,
 };

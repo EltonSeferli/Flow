@@ -107,6 +107,17 @@
   justify-content: flex-end;
 }
 
+.successMessage {
+  margin: 0;
+  border: 1px solid #9fdfc4;
+  background: #e9f9f1;
+  color: #10633f;
+  border-radius: var(--radius-xs);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}
+
 @media (max-width: 1200px) {
   .formGrid {
     grid-template-columns: 1fr;

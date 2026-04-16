@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./AddRecordModal.module.css";
 
 const initialForm = {
@@ -24,6 +25,7 @@ function AddRecordModal({
   error,
   goals = [],
 }) {
+  const { t } = useTranslate();
   const [formState, setFormState] = useState(initialForm);
 
   const availableFromAccounts = accounts || [];
@@ -41,12 +43,6 @@ function AddRecordModal({
     const categoryList = Array.isArray(categories) ? categories : [];
     const filtered = categoryList.filter(
       (category) => category && category.type === formState.type,
-    );
-    console.log(
-      `Categories for ${formState.type}:`,
-      categoryList,
-      "Filtered:",
-      filtered,
     );
     return filtered;
   }, [categories, formState.type]);
@@ -140,8 +136,13 @@ function AddRecordModal({
       <div className={styles.modal} role="dialog" aria-modal="true">
         <div className={styles.head}>
           <div>
-            <h2>Add New Record</h2>
-            <p>Create a new transaction with precise account mapping.</p>
+            <h2>{t("components.addRecordModal.title", "Add New Record")}</h2>
+            <p>
+              {t(
+                "components.addRecordModal.subtitle",
+                "Create a new transaction with precise account mapping.",
+              )}
+            </p>
           </div>
           <button
             type="button"
@@ -154,7 +155,7 @@ function AddRecordModal({
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <label className={styles.label} htmlFor="type">
-            Transaction Type
+            {t("components.addRecordModal.transactionType", "Transaction Type")}
           </label>
           <select
             id="type"
@@ -163,13 +164,19 @@ function AddRecordModal({
             value={formState.type}
             onChange={handleChange}
           >
-            <option value="EXPENSE">Expense</option>
-            <option value="INCOME">Income</option>
-            <option value="TRANSFER">Transfer</option>
+            <option value="EXPENSE">
+              {t("transactions.typeExpense", "Expense")}
+            </option>
+            <option value="INCOME">
+              {t("transactions.typeIncome", "Income")}
+            </option>
+            <option value="TRANSFER">
+              {t("transactions.typeTransfer", "Transfer")}
+            </option>
           </select>
 
           <label className={styles.label} htmlFor="category_id">
-            Category
+            {t("components.addRecordModal.category", "Category")}
           </label>
           <select
             id="category_id"
@@ -178,7 +185,12 @@ function AddRecordModal({
             value={formState.category_id}
             onChange={handleChange}
           >
-            <option value="">Select category (optional)</option>
+            <option value="">
+              {t(
+                "components.addRecordModal.selectCategoryOptional",
+                "Select category (optional)",
+              )}
+            </option>
             {filteredCategories.length > 0 ? (
               filteredCategories.map((category) => (
                 <option key={category.id} value={category.id}>
@@ -186,14 +198,19 @@ function AddRecordModal({
                 </option>
               ))
             ) : (
-              <option disabled>No categories available</option>
+              <option disabled>
+                {t(
+                  "components.addRecordModal.noCategories",
+                  "No categories available",
+                )}
+              </option>
             )}
           </select>
 
           {isGoalCategory ? (
             <>
               <label className={styles.label} htmlFor="goal_id">
-                Goal
+                {t("components.addRecordModal.goal", "Goal")}
               </label>
               <select
                 id="goal_id"
@@ -203,7 +220,9 @@ function AddRecordModal({
                 onChange={handleChange}
                 required
               >
-                <option value="">Select goal</option>
+                <option value="">
+                  {t("components.addRecordModal.selectGoal", "Select goal")}
+                </option>
                 {goals.length > 0 ? (
                   goals.map((goal) => (
                     <option key={goal.id} value={goal.id}>
@@ -211,7 +230,12 @@ function AddRecordModal({
                     </option>
                   ))
                 ) : (
-                  <option disabled>No goals available</option>
+                  <option disabled>
+                    {t(
+                      "components.addRecordModal.noGoals",
+                      "No goals available",
+                    )}
+                  </option>
                 )}
               </select>
             </>
@@ -220,7 +244,7 @@ function AddRecordModal({
           <div className={styles.twoCol}>
             <div>
               <label className={styles.label} htmlFor="from_account_id">
-                From Account
+                {t("components.addRecordModal.fromAccount", "From Account")}
               </label>
               <select
                 id="from_account_id"
@@ -230,7 +254,9 @@ function AddRecordModal({
                 onChange={handleChange}
                 disabled={isIncome}
               >
-                <option value="">Select source</option>
+                <option value="">
+                  {t("components.addRecordModal.selectSource", "Select source")}
+                </option>
                 {availableFromAccounts.map((account) => (
                   <option key={account.id} value={account.id}>
                     {account.name}
@@ -241,7 +267,7 @@ function AddRecordModal({
 
             <div>
               <label className={styles.label} htmlFor="to_account_id">
-                To Account
+                {t("components.addRecordModal.toAccount", "To Account")}
               </label>
               <select
                 id="to_account_id"
@@ -251,7 +277,12 @@ function AddRecordModal({
                 onChange={handleChange}
                 disabled={isExpense}
               >
-                <option value="">Select destination</option>
+                <option value="">
+                  {t(
+                    "components.addRecordModal.selectDestination",
+                    "Select destination",
+                  )}
+                </option>
                 {availableToAccounts.map((account) => (
                   <option key={account.id} value={account.id}>
                     {account.name}
@@ -262,7 +293,7 @@ function AddRecordModal({
           </div>
 
           <label className={styles.label} htmlFor="amount">
-            Amount
+            {t("components.addRecordModal.amount", "Amount")}
           </label>
           <div className={styles.balanceWrap}>
             <input
@@ -281,13 +312,16 @@ function AddRecordModal({
           </div>
 
           <label className={styles.label} htmlFor="description">
-            Description
+            {t("components.addRecordModal.description", "Description")}
           </label>
           <textarea
             id="description"
             name="description"
             className={styles.textarea}
-            placeholder="Payment details..."
+            placeholder={t(
+              "components.addRecordModal.descriptionPlaceholder",
+              "Payment details...",
+            )}
             value={formState.description}
             onChange={handleChange}
             rows={4}
@@ -302,10 +336,12 @@ function AddRecordModal({
               className={styles.cancelBtn}
               onClick={resetAndClose}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating..." : "Create Record"}
+              {isSubmitting
+                ? t("components.addRecordModal.creating", "Creating...")
+                : t("components.addRecordModal.createRecord", "Create Record")}
             </Button>
           </div>
         </form>

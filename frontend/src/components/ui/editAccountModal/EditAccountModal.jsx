@@ -1,6 +1,7 @@
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./EditAccountModal.module.css";
 
 function EditAccountModal({
@@ -13,6 +14,8 @@ function EditAccountModal({
   onSave,
   onDelete,
 }) {
+  const { t } = useTranslate();
+
   if (!isOpen) {
     return null;
   }
@@ -22,8 +25,15 @@ function EditAccountModal({
       <div className={styles.modal} role="dialog" aria-modal="true">
         <div className={styles.head}>
           <div>
-            <h2>Edit Account Details</h2>
-            <p>Modify account settings and balance information.</p>
+            <h2>
+              {t("components.editAccountModal.title", "Edit Account Details")}
+            </h2>
+            <p>
+              {t(
+                "components.editAccountModal.subtitle",
+                "Modify account settings and balance information.",
+              )}
+            </p>
           </div>
           <button type="button" className={styles.closeBtn} onClick={onClose}>
             <CloseRoundedIcon sx={{ fontSize: 24 }} />
@@ -32,7 +42,7 @@ function EditAccountModal({
 
         <div className={styles.body}>
           <label className={styles.label} htmlFor="edit-name">
-            Account Name
+            {t("addAccount.accountName", "Account Name")}
           </label>
           <input
             id="edit-name"
@@ -45,7 +55,7 @@ function EditAccountModal({
           <div className={styles.twoCol}>
             <div>
               <label className={styles.label} htmlFor="edit-type">
-                Account Type
+                {t("addAccount.accountType", "Account Type")}
               </label>
               <select
                 id="edit-type"
@@ -54,15 +64,17 @@ function EditAccountModal({
                 value={formState.type}
                 onChange={onChange}
               >
-                <option value="BANK">Bank</option>
-                <option value="CASH">Cash</option>
-                <option value="CREDIT">Credit</option>
+                <option value="BANK">{t("addAccount.bank", "Bank")}</option>
+                <option value="CASH">{t("addAccount.cash", "Cash")}</option>
+                <option value="CREDIT">
+                  {t("addAccount.credit", "Credit")}
+                </option>
               </select>
             </div>
 
             <div>
               <label className={styles.label} htmlFor="edit-currency">
-                Currency
+                {t("addAccount.currency", "Currency")}
               </label>
               <select
                 id="edit-currency"
@@ -79,7 +91,7 @@ function EditAccountModal({
           </div>
 
           <label className={styles.label} htmlFor="edit-balance">
-            Current Balance
+            {t("components.editAccountModal.currentBalance", "Current Balance")}
           </label>
           <div className={styles.balanceWrap}>
             <input
@@ -104,7 +116,7 @@ function EditAccountModal({
             className={styles.deleteBtn}
             onClick={onDelete}
           >
-            Delete Account
+            {t("components.editAccountModal.deleteAccount", "Delete Account")}
           </Button>
 
           <div className={styles.rightActions}>
@@ -114,10 +126,12 @@ function EditAccountModal({
               className={styles.cancelBtn}
               onClick={onClose}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
             <Button onClick={onSave} disabled={isSaving}>
-              {isSaving ? "Saving..." : "Save Changes"}
+              {isSaving
+                ? t("common.saving", "Saving...")
+                : t("recurring.saveChanges", "Save Changes")}
             </Button>
           </div>
         </div>

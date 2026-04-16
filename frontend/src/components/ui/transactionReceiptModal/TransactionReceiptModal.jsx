@@ -2,9 +2,11 @@ import { useRef, useState } from "react";
 import html2canvas from "html2canvas";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./TransactionReceiptModal.module.css";
 
 function TransactionReceiptModal({ isOpen, transaction, onClose }) {
+  const { t } = useTranslate();
   const receiptRef = useRef(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -51,8 +53,11 @@ function TransactionReceiptModal({ isOpen, transaction, onClose }) {
             type="button"
             className={styles.iconButton}
             onClick={handleDownload}
-            aria-label="Download receipt as JPEG"
-            title="Download JPEG"
+            aria-label={t(
+              "components.transactionReceipt.downloadAria",
+              "Download receipt as JPEG",
+            )}
+            title={t("components.transactionReceipt.download", "Download JPEG")}
             disabled={isDownloading}
           >
             <DownloadRoundedIcon sx={{ fontSize: 20 }} />
@@ -62,45 +67,58 @@ function TransactionReceiptModal({ isOpen, transaction, onClose }) {
             type="button"
             className={styles.iconButton}
             onClick={onClose}
-            aria-label="Close receipt"
-            title="Close"
+            aria-label={t(
+              "components.transactionReceipt.closeAria",
+              "Close receipt",
+            )}
+            title={t("common.close", "Close")}
           >
             <CloseRoundedIcon sx={{ fontSize: 20 }} />
           </button>
         </div>
 
         <article className={styles.receipt} ref={receiptRef}>
-          <p className={styles.kicker}>FINANCEX RECEIPT</p>
-          <h2 id="transaction-receipt-title">Transaction Summary</h2>
+          <p className={styles.kicker}>
+            {t("components.transactionReceipt.kicker", "FINANCEX RECEIPT")}
+          </p>
+          <h2 id="transaction-receipt-title">
+            {t("components.transactionReceipt.title", "Transaction Summary")}
+          </h2>
 
           <div className={styles.totalCard}>
-            <span>Total</span>
+            <span>{t("components.transactionReceipt.total", "Total")}</span>
             <strong>{transaction.amount}</strong>
           </div>
 
           <div className={styles.grid}>
             <div>
-              <span>Date</span>
+              <span>{t("components.ledgerTable.date", "Date")}</span>
               <strong>{transaction.date}</strong>
             </div>
             <div>
-              <span>Type</span>
+              <span>{t("components.ledgerTable.type", "Type")}</span>
               <strong>{transaction.type}</strong>
             </div>
             <div>
-              <span>Description</span>
+              <span>
+                {t("components.addRecordModal.description", "Description")}
+              </span>
               <strong>{transaction.description}</strong>
             </div>
             <div>
-              <span>Category</span>
+              <span>{t("components.addRecordModal.category", "Category")}</span>
               <strong>{transaction.category}</strong>
             </div>
             <div>
-              <span>From Account</span>
+              <span>
+                {t("components.addRecordModal.fromAccount", "From Account")}
+              </span>
               <strong>{transaction.from}</strong>
             </div>
             <div>
-              <span>To Account</span>
+              <span>
+                {t("components.addRecordModal.toAccount", "To Account")}
+              </span>
               <strong>{transaction.to}</strong>
             </div>
           </div>

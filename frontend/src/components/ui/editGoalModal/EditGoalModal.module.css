@@ -137,6 +137,17 @@
   gap: 14px;
 }
 
+.deleteBtn {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b42318;
+}
+
+.deleteBtn:hover {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 @media (max-width: 640px) {
   .actions button {
     flex: 1 1 140px;

@@ -8,6 +8,7 @@ import AddRecurringPaymentModal from "../../components/ui/addRecurringPaymentMod
 import Button from "../../components/ui/button/Button";
 import CalendarPreviewCard from "../../components/ui/calendarPreviewCard/CalendarPreviewCard";
 import ChangeRecurringStatusModal from "../../components/ui/changeRecurringStatusModal/ChangeRecurringStatusModal";
+import ConfirmModal from "../../components/ui/confirmModal/ConfirmModal";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import OptimizationInsightCard from "../../components/ui/optimizationInsightCard/OptimizationInsightCard";
 import RecurringBurdenInsightCard from "../../components/ui/recurringBurdenInsightCard/RecurringBurdenInsightCard";
@@ -19,6 +20,7 @@ import {
   formatDate,
   formatStatusLabel,
 } from "../../utils/format";
+import { useTranslate } from "../../context/TranslateContext";
 import styles from "./RecurringPaymentsPage.module.css";
 
 const ICON_BY_INDEX = [
@@ -29,6 +31,7 @@ const ICON_BY_INDEX = [
 ];
 
 function RecurringPaymentsPage() {
+  const { t } = useTranslate();
   const [recurringPayments, setRecurringPayments] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [goals, setGoals] = useState([]);
@@ -41,6 +44,7 @@ function RecurringPaymentsPage() {
   const [editError, setEditError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [editingRecurringId, setEditingRecurringId] = useState(null);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [statusError, setStatusError] = useState("");
@@ -65,7 +69,10 @@ function RecurringPaymentsPage() {
       setGoals(Array.isArray(goalsData) ? goalsData : []);
       setSummary(monthlySummary || { income: 0, expense: 0 });
     } catch (loadError) {
-      setError(loadError.message || "Recurring odenisler yuklenmedi.");
+      setError(
+        loadError.message ||
+          t("recurring.loadFailed", "Recurring payments failed to load."),
+      );
     }
   };
 
@@ -102,24 +109,26 @@ function RecurringPaymentsPage() {
     return [
       {
         id: 1,
-        label: "Upcoming Total",
+        label: t("recurring.upcomingTotal", "Upcoming Total"),
         value: formatCurrency(upcomingTotal, "AZN"),
         subText: "/ month",
       },
       {
         id: 2,
-        label: "Active Recurring",
+        label: t("recurring.activeRecurring", "Active Recurring"),
         value: String(pending.length),
-        subText: "schedules",
+        subText: t("recurring.schedules", "schedules"),
       },
       {
         id: 3,
-        label: "Next Due Date",
+        label: t("recurring.nextDueDate", "Next Due Date"),
         value: nearestDue ? formatDate(nearestDue.due_date) : "-",
-        subText: nearestDue ? nearestDue.title : "No pending schedule",
+        subText: nearestDue
+          ? nearestDue.title
+          : t("recurring.noPendingSchedule", "No pending schedule"),
       },
     ];
-  }, [recurringPayments]);
+  }, [recurringPayments, t]);
 
   const recurringRows = useMemo(
     () =>
@@ -129,8 +138,11 @@ function RecurringPaymentsPage() {
           id: item.id,
           icon: ICON_BY_INDEX[index % ICON_BY_INDEX.length],
           name: item.title,
-          description: `${item.account?.name || "Unknown account"} • Due ${formatDate(item.due_date)}${item.goal?.title ? ` • Goal ${item.goal.title}` : ""}`,
-          cycle: item.frequency === "ONE_TIME" ? "One Time" : "Monthly",
+          description: `${item.account?.name || t("recurring.unknownAccount", "Unknown account")} • ${t("recurring.duePrefix", "Due")} ${formatDate(item.due_date)}${item.goal?.title ? ` • ${t("recurring.goalPrefix", "Goal")} ${item.goal.title}` : ""}`,
+          cycle:
+            item.frequency === "ONE_TIME"
+              ? t("recurring.oneTime", "One Time")
+              : t("recurring.monthly", "Monthly"),
           amount: formatCurrency(item.amount, item.account?.currency || "AZN"),
           status: formatStatusLabel(item.status),
           statusRaw: item.status,
@@ -142,7 +154,7 @@ function RecurringPaymentsPage() {
           goalTitleRaw: item.goal?.title || "",
           frequencyRaw: item.frequency || "MONTHLY",
         })),
-    [recurringPayments],
+    [recurringPayments, t],
   );
 
   const handleOpenStatusModal = (row) => {
@@ -155,7 +167,9 @@ function RecurringPaymentsPage() {
     setStatusError("");
 
     if (!statusRecurringId) {
-      setStatusError("Status yenilemek ucun payment tapilmadi.");
+      setStatusError(
+        t("recurring.statusNotFound", "Payment not found for status update."),
+      );
       return;
     }
 
@@ -168,7 +182,10 @@ function RecurringPaymentsPage() {
       setIsStatusModalOpen(false);
       setStatusRecurringId(null);
     } catch (updateStatusError) {
-      setStatusError(updateStatusError.message || "Status yenilenmedi.");
+      setStatusError(
+        updateStatusError.message ||
+          t("recurring.statusUpdateFailed", "Status update failed."),
+      );
     } finally {
       setIsStatusUpdating(false);
     }
@@ -178,17 +195,24 @@ function RecurringPaymentsPage() {
     setAddError("");
 
     if (!payload.title) {
-      setAddError("Payment title mutleqdir.");
+      setAddError(t("recurring.titleRequired", "Payment title is required."));
       return;
     }
 
     if (!Number.isFinite(payload.amount) || payload.amount <= 0) {
-      setAddError("Amount 0-dan boyuk numeric deyer olmalidir.");
+      setAddError(
+        t(
+          "recurring.amountMustBePositive",
+          "Amount must be a positive numeric value.",
+        ),
+      );
       return;
     }
 
     if (!payload.account_id) {
-      setAddError("Account secimi mutleqdir.");
+      setAddError(
+        t("recurring.accountRequired", "Account selection is required."),
+      );
       return;
     }
 
@@ -198,7 +222,9 @@ function RecurringPaymentsPage() {
       );
 
       if (!goalExists) {
-        setAddError("Secilen goal movcud deyil.");
+        setAddError(
+          t("recurring.goalNotFound", "Selected goal does not exist."),
+        );
         return;
       }
     }
@@ -208,18 +234,23 @@ function RecurringPaymentsPage() {
     );
     if (!accountExists) {
       setAddError(
-        "Secilen account movcud deyil. Sehifeni yenileyib yeniden yoxlayin.",
+        t(
+          "recurring.accountNotFound",
+          "Selected account does not exist. Refresh and try again.",
+        ),
       );
       return;
     }
 
     if (!payload.due_date) {
-      setAddError("Due date mutleqdir.");
+      setAddError(t("recurring.dueDateRequired", "Due date is required."));
       return;
     }
 
     if (!["MONTHLY", "ONE_TIME"].includes(payload.frequency)) {
-      setAddError("Payment type mutleqdir.");
+      setAddError(
+        t("recurring.paymentTypeRequired", "Payment type is required."),
+      );
       return;
     }
 
@@ -233,11 +264,14 @@ function RecurringPaymentsPage() {
     } catch (createError) {
       const message =
         createError?.message ||
-        "Recurring payment yaradilarken xeta bas verdi.";
+        t("recurring.createFailed", "Failed to create recurring payment.");
 
       if (message.includes("status: 404")) {
         setAddError(
-          "Recurring payment endpointi tapilmadi. Backend-i yeniden basladin ve tekrar yoxlayin.",
+          t(
+            "recurring.endpointMissingCreate",
+            "Recurring payment endpoint not found. Restart backend and try again.",
+          ),
         );
       } else {
         setAddError(message);
@@ -257,22 +291,34 @@ function RecurringPaymentsPage() {
     setEditError("");
 
     if (!editingRecurringId) {
-      setEditError("Redakte edilecek recurring payment tapilmadi.");
+      setEditError(
+        t(
+          "recurring.updateMissing",
+          "Recurring payment to edit was not found.",
+        ),
+      );
       return;
     }
 
     if (!payload.title) {
-      setEditError("Payment title mutleqdir.");
+      setEditError(t("recurring.titleRequired", "Payment title is required."));
       return;
     }
 
     if (!Number.isFinite(payload.amount) || payload.amount <= 0) {
-      setEditError("Amount 0-dan boyuk numeric deyer olmalidir.");
+      setEditError(
+        t(
+          "recurring.amountMustBePositive",
+          "Amount must be a positive numeric value.",
+        ),
+      );
       return;
     }
 
     if (!payload.account_id) {
-      setEditError("Account secimi mutleqdir.");
+      setEditError(
+        t("recurring.accountRequired", "Account selection is required."),
+      );
       return;
     }
 
@@ -282,18 +328,22 @@ function RecurringPaymentsPage() {
       );
 
       if (!goalExists) {
-        setEditError("Secilen goal movcud deyil.");
+        setEditError(
+          t("recurring.goalNotFound", "Selected goal does not exist."),
+        );
         return;
       }
     }
 
     if (!payload.due_date) {
-      setEditError("Due date mutleqdir.");
+      setEditError(t("recurring.dueDateRequired", "Due date is required."));
       return;
     }
 
     if (!["MONTHLY", "ONE_TIME"].includes(payload.frequency)) {
-      setEditError("Payment type mutleqdir.");
+      setEditError(
+        t("recurring.paymentTypeRequired", "Payment type is required."),
+      );
       return;
     }
 
@@ -308,7 +358,7 @@ function RecurringPaymentsPage() {
     } catch (updateError) {
       setEditError(
         updateError?.message ||
-          "Recurring payment yenilenirken xeta bas verdi.",
+          t("recurring.updateFailed", "Failed to update recurring payment."),
       );
     } finally {
       setIsEditing(false);
@@ -319,15 +369,20 @@ function RecurringPaymentsPage() {
     setEditError("");
 
     if (!editingRecurringId) {
-      setEditError("Silinecek recurring payment tapilmadi.");
+      setEditError(
+        t(
+          "recurring.deleteMissing",
+          "Recurring payment to delete was not found.",
+        ),
+      );
       return;
     }
 
-    const confirmed = window.confirm(
-      "Bu recurring paymenti silmek istediyinizden eminsiniz?",
-    );
+    setIsDeleteConfirmOpen(true);
+  };
 
-    if (!confirmed) {
+  const handleConfirmDeleteRecurringPayment = async () => {
+    if (!editingRecurringId) {
       return;
     }
 
@@ -338,13 +393,18 @@ function RecurringPaymentsPage() {
       await loadRecurringPayments();
       setIsEditOpen(false);
       setEditingRecurringId(null);
+      setIsDeleteConfirmOpen(false);
     } catch (deleteError) {
       const message =
-        deleteError?.message || "Recurring payment silinerken xeta bas verdi.";
+        deleteError?.message ||
+        t("recurring.deleteFailed", "Failed to delete recurring payment.");
 
       if (message.includes("status: 404")) {
         setEditError(
-          "Delete endpoint tapilmadi. Backend serveri yeniden basladin ve tekrar yoxlayin.",
+          t(
+            "recurring.endpointMissingDelete",
+            "Delete endpoint not found. Restart backend and try again.",
+          ),
         );
         return;
       }
@@ -371,7 +431,10 @@ function RecurringPaymentsPage() {
       anchor.remove();
       URL.revokeObjectURL(downloadUrl);
     } catch (exportError) {
-      setError(exportError.message || "Recurring export ugursuz oldu.");
+      setError(
+        exportError.message ||
+          t("recurring.exportFailed", "Recurring export failed."),
+      );
     } finally {
       setIsExporting(false);
     }
@@ -388,16 +451,21 @@ function RecurringPaymentsPage() {
   return (
     <section className={styles.page}>
       <Header
-        title="System / Recurring Payments"
-        searchPlaceholder="Search schedules..."
+        title={t("recurring.pageTitle", "System / Recurring Payments")}
+        searchPlaceholder={t(
+          "recurring.searchPlaceholder",
+          "Search schedules...",
+        )}
       />
 
       <div className={styles.hero}>
         <div className={styles.heroText}>
-          <h1>Scheduled Obligations</h1>
+          <h1>{t("recurring.heroTitle", "Scheduled Obligations")}</h1>
           <p>
-            Review and manage your automated financial commitments. Tonal
-            transitions indicate payment priority and chronological order.
+            {t(
+              "recurring.heroSubtitle",
+              "Review and manage your automated financial commitments.",
+            )}
           </p>
         </div>
 
@@ -407,7 +475,9 @@ function RecurringPaymentsPage() {
             onClick={handleExportRecurringPayments}
             disabled={isExporting}
           >
-            {isExporting ? "Exporting..." : "Export Report"}
+            {isExporting
+              ? t("recurring.exporting", "Exporting...")
+              : t("recurring.exportReport", "Export Report")}
           </Button>
           <Button
             onClick={() => {
@@ -415,7 +485,7 @@ function RecurringPaymentsPage() {
               setIsAddOpen(true);
             }}
           >
-            Add Payment
+            {t("recurring.addPayment", "Add Payment")}
           </Button>
         </div>
       </div>
@@ -460,9 +530,12 @@ function RecurringPaymentsPage() {
       <AddRecurringPaymentModal
         key={`edit-recurring-${editingRecurringId || "none"}-${isEditOpen ? "open" : "closed"}`}
         isOpen={isEditOpen}
-        title="Edit Recurring Payment"
-        description="Update recurring payment details and due date."
-        submitLabel="Save Changes"
+        title={t("recurring.editTitle", "Edit Recurring Payment")}
+        description={t(
+          "recurring.editDescription",
+          "Update recurring payment details and due date.",
+        )}
+        submitLabel={t("recurring.saveChanges", "Save Changes")}
         accounts={accounts}
         goals={goals}
         initialValues={{
@@ -476,14 +549,30 @@ function RecurringPaymentsPage() {
         error={editError}
         isSubmitting={isEditing}
         isDeleting={isDeleting}
-        deleteLabel="Delete Payment"
+        deleteLabel={t("recurring.deletePayment", "Delete Payment")}
         onClose={() => {
           setIsEditOpen(false);
           setEditingRecurringId(null);
           setEditError("");
+          setIsDeleteConfirmOpen(false);
         }}
         onCreate={handleEditRecurringPayment}
         onDelete={handleDeleteRecurringPayment}
+      />
+
+      <ConfirmModal
+        isOpen={isDeleteConfirmOpen}
+        title={t("recurring.confirmDeleteTitle", "Delete Payment")}
+        message={t(
+          "recurring.confirmDeleteMessage",
+          "Delete this recurring payment? This action cannot be undone.",
+        )}
+        confirmLabel={t("confirm.delete", "Delete")}
+        cancelLabel={t("confirm.cancel", "Cancel")}
+        variant="danger"
+        isLoading={isDeleting}
+        onCancel={() => setIsDeleteConfirmOpen(false)}
+        onConfirm={handleConfirmDeleteRecurringPayment}
       />
 
       <ChangeRecurringStatusModal

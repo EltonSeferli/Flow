@@ -14,34 +14,37 @@ import RecurringPaymentsPage from "../pages/recurringPayments/RecurringPaymentsP
 import StatisticsPage from "../pages/statistics/StatisticsPage";
 import TransactionsPage from "../pages/transactions/TransactionsPage";
 import ProfilePage from "../pages/profile/ProfilePage";
+import { useTranslate } from "../context/TranslateContext";
 
-const pageTitleMap = {
-  "/login": "Sign In",
-  "/register": "Register",
-  "/dashboard": "Dashboard",
-  "/goals": "Goals",
-  "/accounts": "Accounts",
-  "/accounts/new": "Add Account",
-  "/transactions": "Transactions",
-  "/recurring-payments": "Recurring Payments",
-  "/statistics": "Statistics",
-  "/profile": "Profile",
-};
+function getDocumentTitle(pathname, t) {
+  const pageTitleMap = {
+    "/login": t("routes.login", "Sign In"),
+    "/register": t("routes.register", "Register"),
+    "/dashboard": t("routes.dashboard", "Dashboard"),
+    "/goals": t("routes.goals", "Goals"),
+    "/accounts": t("routes.accounts", "Accounts"),
+    "/accounts/new": t("routes.addAccount", "Add Account"),
+    "/transactions": t("routes.transactions", "Transactions"),
+    "/recurring-payments": t("routes.recurringPayments", "Recurring Payments"),
+    "/statistics": t("routes.statistics", "Statistics"),
+    "/profile": t("routes.profile", "Profile"),
+  };
 
-function getDocumentTitle(pathname) {
   const normalizedPath =
     pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
-  const pageName = pageTitleMap[normalizedPath] || "Dashboard";
-  return `${pageName} | FinancePro`;
+  const pageName =
+    pageTitleMap[normalizedPath] || t("routes.dashboard", "Dashboard");
+  return `${pageName} | ${t("common.appName", "FinancePro")}`;
 }
 
 function AppRoutes() {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const { t } = useTranslate();
 
   useEffect(() => {
-    document.title = getDocumentTitle(location.pathname);
-  }, [location.pathname]);
+    document.title = getDocumentTitle(location.pathname, t);
+  }, [location.pathname, t]);
 
   const guardedUserLayout = isAuthenticated ? (
     <UserLayout />

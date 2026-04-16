@@ -1,9 +1,12 @@
 import styles from "./AccountUtilizationCard.module.css";
+import { useTranslate } from "../../../context/TranslateContext";
 
 function AccountUtilizationCard({ items }) {
+  const { t } = useTranslate();
+
   return (
     <article className={styles.card}>
-      <h3>Account Utilization</h3>
+      <h3>{t("components.accountUtilization.title", "Account Utilization")}</h3>
       <div className={styles.list}>
         {items.map((item) => (
           <div key={item.label} className={styles.item}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./EditGoalModal.module.css";
 
 const createInitialForm = (goal) => ({
@@ -21,8 +22,11 @@ function EditGoalModal({
   goal,
   onClose,
   onSave,
+  onDelete,
   isSubmitting = false,
+  isDeleting = false,
 }) {
+  const { t } = useTranslate();
   const [formState, setFormState] = useState(createInitialForm(goal));
   const [error, setError] = useState("");
 
@@ -56,22 +60,39 @@ function EditGoalModal({
     const currentAmount = Number(formState.currentAmount);
 
     if (!formState.title.trim()) {
-      setError("Goal title is required.");
+      setError(
+        t("components.goalModal.goalTitleRequired", "Goal title is required."),
+      );
       return;
     }
 
     if (!Number.isFinite(targetAmount) || targetAmount <= 0) {
-      setError("Target amount must be greater than 0.");
+      setError(
+        t(
+          "components.goalModal.targetAmountGreaterThanZero",
+          "Target amount must be greater than 0.",
+        ),
+      );
       return;
     }
 
     if (!Number.isFinite(currentAmount) || currentAmount < 0) {
-      setError("Current amount must be 0 or greater.");
+      setError(
+        t(
+          "components.goalModal.currentAmountMin",
+          "Current amount must be 0 or greater.",
+        ),
+      );
       return;
     }
 
     if (currentAmount > targetAmount) {
-      setError("Current amount cannot exceed target amount.");
+      setError(
+        t(
+          "components.goalModal.currentAmountExceedsTarget",
+          "Current amount cannot exceed target amount.",
+        ),
+      );
       return;
     }
 
@@ -101,16 +122,24 @@ function EditGoalModal({
       >
         <div className={styles.head}>
           <div>
-            <h2 id="edit-goal-title">Edit Goal</h2>
+            <h2 id="edit-goal-title">
+              {t("components.goalModal.editGoal", "Edit Goal")}
+            </h2>
             <p>
-              Update goal details and progress to keep projections accurate.
+              {t(
+                "components.goalModal.editSubtitle",
+                "Update goal details and progress to keep projections accurate.",
+              )}
             </p>
           </div>
           <button
             type="button"
             className={styles.closeBtn}
             onClick={handleClose}
-            aria-label="Close edit goal modal"
+            aria-label={t(
+              "components.goalModal.closeEditAria",
+              "Close edit goal modal",
+            )}
           >
             <CloseRoundedIcon sx={{ fontSize: 24 }} />
           </button>
@@ -118,7 +147,7 @@ function EditGoalModal({
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <label className={styles.label} htmlFor="edit-goal-title-input">
-            Goal Title
+            {t("components.goalModal.goalTitle", "Goal Title")}
           </label>
           <input
             id="edit-goal-title-input"
@@ -130,7 +159,7 @@ function EditGoalModal({
           />
 
           <label className={styles.label} htmlFor="edit-goal-description-input">
-            Description
+            {t("components.goalModal.description", "Description")}
           </label>
           <input
             id="edit-goal-description-input"
@@ -143,7 +172,7 @@ function EditGoalModal({
           <div className={styles.twoCol}>
             <div>
               <label className={styles.label} htmlFor="edit-goal-target-input">
-                Target Amount
+                {t("components.goalModal.targetAmount", "Target Amount")}
               </label>
               <div className={styles.amountWrap}>
                 <input
@@ -163,7 +192,7 @@ function EditGoalModal({
 
             <div>
               <label className={styles.label} htmlFor="edit-goal-current-input">
-                Current Amount
+                {t("components.goalModal.currentAmount", "Current Amount")}
               </label>
               <div className={styles.amountWrap}>
                 <input
@@ -188,13 +217,26 @@ function EditGoalModal({
             <Button
               type="button"
               variant="secondary"
-              onClick={handleClose}
-              disabled={isSubmitting}
+              className={styles.deleteBtn}
+              onClick={() => onDelete?.()}
+              disabled={isSubmitting || isDeleting}
             >
-              Cancel
+              {isDeleting
+                ? t("components.goalModal.deleting", "Deleting...")
+                : t("common.delete", "Delete")}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save Changes"}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleClose}
+              disabled={isSubmitting || isDeleting}
+            >
+              {t("common.cancel", "Cancel")}
+            </Button>
+            <Button type="submit" disabled={isSubmitting || isDeleting}>
+              {isSubmitting
+                ? t("common.saving", "Saving...")
+                : t("recurring.saveChanges", "Save Changes")}
             </Button>
           </div>
         </form>

@@ -1,16 +1,19 @@
 import styles from "./TransactionsTable.module.css";
+import { useTranslate } from "../../../context/TranslateContext";
 
 function TransactionsTable({ rows }) {
+  const { t } = useTranslate();
+
   return (
     <div className={styles.tableCard}>
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Description</th>
-            <th>Account</th>
-            <th>Date</th>
-            <th>Category</th>
-            <th>Amount</th>
+            <th>{t("components.addRecordModal.description", "Description")}</th>
+            <th>{t("accounts.title", "Account")}</th>
+            <th>{t("components.ledgerTable.date", "Date")}</th>
+            <th>{t("components.addRecordModal.category", "Category")}</th>
+            <th>{t("components.addRecordModal.amount", "Amount")}</th>
           </tr>
         </thead>
         <tbody>
@@ -22,7 +25,11 @@ function TransactionsTable({ rows }) {
               <td>
                 <span className={styles.tag}>{row.category}</span>
               </td>
-              <td className={row.amount.startsWith("+") ? styles.positive : styles.negative}>
+              <td
+                className={
+                  row.amount.startsWith("+") ? styles.positive : styles.negative
+                }
+              >
                 {row.amount}
               </td>
             </tr>

@@ -1,4 +1,5 @@
 import React from "react";
+import { useState } from "react";
 import styles from "./Sidebar.module.css";
 import { NavLink } from "react-router-dom";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
@@ -11,32 +12,56 @@ import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import { useSidebar } from "../../../context/SidebarContext";
 import { useAuth } from "../../../context/AuthContext";
-
-const navItems = [
-  { label: "Dashboard", to: "/dashboard", icon: DashboardRoundedIcon },
-
-  { label: "Accounts", to: "/accounts", icon: AccountBalanceRoundedIcon },
-  { label: "Transactions", to: "/transactions", icon: ReceiptLongRoundedIcon },
-  {
-    label: "Recurring Payments",
-    to: "/recurring-payments",
-    icon: AutorenewRoundedIcon,
-  },
-  { label: "Goals", to: "/goals", icon: MilitaryTechRoundedIcon },
-  { label: "Statistics", to: "/statistics", icon: InsightsRoundedIcon },
-  { label: "Profile", to: "/profile", icon: PersonRoundedIcon },
-];
+import { useTranslate } from "../../../context/TranslateContext";
+import ConfirmModal from "../../ui/confirmModal/ConfirmModal";
 
 function Sidebar() {
   const { isOpen, closeSidebar } = useSidebar();
   const { logout } = useAuth();
+  const { t } = useTranslate();
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+
+  const navItems = [
+    {
+      label: t("sidebar.dashboard", "Dashboard"),
+      to: "/dashboard",
+      icon: DashboardRoundedIcon,
+    },
+    {
+      label: t("sidebar.accounts", "Accounts"),
+      to: "/accounts",
+      icon: AccountBalanceRoundedIcon,
+    },
+    {
+      label: t("sidebar.transactions", "Transactions"),
+      to: "/transactions",
+      icon: ReceiptLongRoundedIcon,
+    },
+    {
+      label: t("sidebar.recurringPayments", "Recurring Payments"),
+      to: "/recurring-payments",
+      icon: AutorenewRoundedIcon,
+    },
+    {
+      label: t("sidebar.goals", "Goals"),
+      to: "/goals",
+      icon: MilitaryTechRoundedIcon,
+    },
+    {
+      label: t("sidebar.statistics", "Statistics"),
+      to: "/statistics",
+      icon: InsightsRoundedIcon,
+    },
+  ];
 
   return (
     <>
       <aside className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
         <div className={styles.brandBlock}>
-          <h2 className={styles.brand}>FinanceX</h2>
-          <p className={styles.subtitle}>Management System</p>
+          <h2 className={styles.brand}>{t("common.appName", "FinancePro")}</h2>
+          <p className={styles.subtitle}>
+            {t("sidebar.managementSystem", "Management System")}
+          </p>
         </div>
 
         <nav className={styles.nav}>
@@ -62,17 +87,34 @@ function Sidebar() {
           className={styles.logoutBtn}
           onClick={() => {
             closeSidebar();
-            logout();
+            setIsLogoutConfirmOpen(true);
           }}
         >
           <span className={styles.icon}>
             <LogoutRoundedIcon fontSize="small" />
           </span>
-          <span>Log out</span>
+          <span>{t("sidebar.logout", "Log out")}</span>
         </button>
       </aside>
 
       {isOpen && <div className={styles.backdrop} onClick={closeSidebar} />}
+
+      <ConfirmModal
+        isOpen={isLogoutConfirmOpen}
+        title={t("sidebar.logoutTitle", "Log out")}
+        message={t(
+          "sidebar.logoutMessage",
+          "Are you sure you want to log out?",
+        )}
+        confirmLabel={t("sidebar.logoutConfirm", "Yes, log out")}
+        cancelLabel={t("sidebar.logoutCancel", "Cancel")}
+        variant="danger"
+        onCancel={() => setIsLogoutConfirmOpen(false)}
+        onConfirm={() => {
+          setIsLogoutConfirmOpen(false);
+          logout();
+        }}
+      />
     </>
   );
 }

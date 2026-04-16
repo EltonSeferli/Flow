@@ -1,5 +1,6 @@
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import { formatCurrency } from "../../../utils/format";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./ExpenditureDistributionCard.module.css";
 
 const palette = ["#1b2b98", "#7d8893", "#b4c8d6", "#8a8d96", "#d3dde5"];
@@ -27,6 +28,7 @@ const buildConicGradient = (segments = []) => {
 };
 
 function ExpenditureDistributionCard({ segments = [], totalExpense = 0 }) {
+  const { t } = useTranslate();
   const donutStyle = {
     background: buildConicGradient(segments),
   };
@@ -35,8 +37,18 @@ function ExpenditureDistributionCard({ segments = [], totalExpense = 0 }) {
     <article className={styles.card}>
       <div className={styles.head}>
         <div>
-          <h3>Expenditure Distribution</h3>
-          <p>Categorized by primary cost centers</p>
+          <h3>
+            {t(
+              "components.expenditureDistribution.title",
+              "Expenditure Distribution",
+            )}
+          </h3>
+          <p>
+            {t(
+              "components.expenditureDistribution.subtitle",
+              "Categorized by primary cost centers",
+            )}
+          </p>
         </div>
         <button type="button" className={styles.menuBtn}>
           <MoreVertRoundedIcon sx={{ fontSize: 18 }} />
@@ -48,7 +60,9 @@ function ExpenditureDistributionCard({ segments = [], totalExpense = 0 }) {
           <div className={styles.donut} style={donutStyle}>
             <div className={styles.center}>
               <strong>{formatCurrency(totalExpense, "AZN")}</strong>
-              <span>Total Exp</span>
+              <span>
+                {t("components.expenditureDistribution.totalExp", "Total Exp")}
+              </span>
             </div>
           </div>
         </div>
@@ -56,7 +70,12 @@ function ExpenditureDistributionCard({ segments = [], totalExpense = 0 }) {
         <div className={styles.legend}>
           {segments.length === 0 && (
             <div className={styles.legendRow}>
-              <span>No expense data</span>
+              <span>
+                {t(
+                  "components.expenditureDistribution.noExpenseData",
+                  "No expense data",
+                )}
+              </span>
               <strong>0%</strong>
             </div>
           )}

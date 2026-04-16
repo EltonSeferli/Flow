@@ -12,6 +12,7 @@ import TransactionReceiptModal from "../../components/ui/transactionReceiptModal
 import TransactionFilterBar from "../../components/ui/transactionFilterBar/TransactionFilterBar";
 import TransactionStatCard from "../../components/ui/transactionStatCard/TransactionStatCard";
 import { financexApi } from "../../api/financexApi";
+import { useTranslate } from "../../context/TranslateContext";
 import { formatCurrency, formatDate } from "../../utils/format";
 import styles from "./TransactionsPage.module.css";
 
@@ -23,6 +24,7 @@ const initialFilters = {
 };
 
 function TransactionsPage() {
+  const { t } = useTranslate();
   const [transactions, setTransactions] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -95,13 +97,16 @@ function TransactionsPage() {
           })),
         );
       } catch (loadError) {
-        setError(loadError.message || "Emeliyyatlar siyahisi yuklenmedi.");
+        setError(
+          loadError.message ||
+            t("transactions.loadFailed", "Failed to load transactions list."),
+        );
         console.error("Data loading error:", loadError);
       } finally {
         setIsTransactionsLoading(false);
       }
     },
-    [],
+    [t],
   );
 
   useEffect(() => {
@@ -118,14 +123,19 @@ function TransactionsPage() {
           id: item.id,
           date: formatDate(item.transaction_date),
           description: item.description || item.type,
-          type: item.type.charAt(0) + item.type.slice(1).toLowerCase(),
+          type:
+            item.type === "INCOME"
+              ? t("transactions.typeIncome", "Income")
+              : item.type === "EXPENSE"
+                ? t("transactions.typeExpense", "Expense")
+                : t("transactions.typeTransfer", "Transfer"),
           from: item.fromAccount?.name || "-",
           to: item.toAccount?.name || "-",
           category: item.category?.name || item.type,
           amount: `${item.type === "EXPENSE" ? "-" : "+"}${formatCurrency(item.amount, currency)}`,
         };
       }),
-    [transactions],
+    [transactions, t],
   );
 
   const handleExportTransactions = useCallback(async () => {
@@ -148,11 +158,14 @@ function TransactionsPage() {
       anchor.remove();
       URL.revokeObjectURL(downloadUrl);
     } catch (exportError) {
-      setError(exportError.message || "Excel export ugursuz oldu.");
+      setError(
+        exportError.message ||
+          t("transactions.exportFailed", "Excel export failed."),
+      );
     } finally {
       setIsExporting(false);
     }
-  }, [filters]);
+  }, [filters, t]);
 
   const visibleStartItem = transactionRows.length
     ? (currentPage - 1) * TRANSACTIONS_PAGE_SIZE + 1
@@ -165,17 +178,32 @@ function TransactionsPage() {
     setAddRecordError("");
 
     if (!Number.isFinite(payload.amount) || payload.amount <= 0) {
-      setAddRecordError("Amount 0-dan boyuk numeric deyer olmalidir.");
+      setAddRecordError(
+        t(
+          "transactions.amountMustBePositive",
+          "Amount must be a positive numeric value.",
+        ),
+      );
       return;
     }
 
     if (payload.type === "INCOME" && !payload.to_account_id) {
-      setAddRecordError("INCOME ucun To Account mutleqdir.");
+      setAddRecordError(
+        t(
+          "transactions.incomeToAccountRequired",
+          "To Account is required for INCOME.",
+        ),
+      );
       return;
     }
 
     if (payload.type === "EXPENSE" && !payload.from_account_id) {
-      setAddRecordError("EXPENSE ucun From Account mutleqdir.");
+      setAddRecordError(
+        t(
+          "transactions.expenseFromAccountRequired",
+          "From Account is required for EXPENSE.",
+        ),
+      );
       return;
     }
 
@@ -183,7 +211,12 @@ function TransactionsPage() {
       payload.type === "TRANSFER" &&
       (!payload.from_account_id || !payload.to_account_id)
     ) {
-      setAddRecordError("TRANSFER ucun hem From hem To Account mutleqdir.");
+      setAddRecordError(
+        t(
+          "transactions.transferBothAccountsRequired",
+          "Both From and To Account are required for TRANSFER.",
+        ),
+      );
       return;
     }
 
@@ -191,7 +224,12 @@ function TransactionsPage() {
       payload.type === "TRANSFER" &&
       String(payload.from_account_id) === String(payload.to_account_id)
     ) {
-      setAddRecordError("From ve To Account eyni ola bilmez.");
+      setAddRecordError(
+        t(
+          "transactions.transferAccountsMustDiffer",
+          "From and To Account cannot be the same.",
+        ),
+      );
       return;
     }
 
@@ -204,7 +242,8 @@ function TransactionsPage() {
       setIsAddRecordOpen(false);
     } catch (createError) {
       setAddRecordError(
-        createError.message || "Yeni emeliyyat yaradilarken xeta bas verdi.",
+        createError.message ||
+          t("transactions.createFailed", "Failed to create transaction."),
       );
     } finally {
       setIsAddingRecord(false);
@@ -214,22 +253,25 @@ function TransactionsPage() {
   return (
     <section className={styles.page}>
       <Header
-        title="Transactions Ledger"
-        searchPlaceholder="Search transactions..."
+        title={t("transactions.pageTitle", "Transactions Ledger")}
+        searchPlaceholder={t(
+          "transactions.searchPlaceholder",
+          "Search transactions...",
+        )}
       />
 
       <div className={styles.metricsGrid}>
         <TransactionStatCard
-          title="Monthly Incomes"
+          title={t("transactions.monthlyIncomes", "Monthly Incomes")}
           amount={formatCurrency(summary.income, "AZN")}
-          trend="Current month"
+          trend={t("transactions.currentMonth", "Current month")}
           trendType="positive"
           icon={<AccountBalanceWalletRoundedIcon sx={{ fontSize: 16 }} />}
         />
         <TransactionStatCard
-          title="Monthly Expenses"
+          title={t("transactions.monthlyExpenses", "Monthly Expenses")}
           amount={formatCurrency(summary.expense, "AZN")}
-          trend="Current month"
+          trend={t("transactions.currentMonth", "Current month")}
           trendType="negative"
           icon={<TrendingDownRoundedIcon sx={{ fontSize: 16 }} />}
         />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./AddGoalModal.module.css";
 
 const initialForm = {
@@ -10,6 +11,7 @@ const initialForm = {
 };
 
 function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
+  const { t } = useTranslate();
   const [formState, setFormState] = useState(initialForm);
   const [error, setError] = useState("");
 
@@ -34,12 +36,19 @@ function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
     const targetAmount = Number(formState.targetAmount);
 
     if (!formState.title.trim()) {
-      setError("Goal title is required.");
+      setError(
+        t("components.goalModal.goalTitleRequired", "Goal title is required."),
+      );
       return;
     }
 
     if (!Number.isFinite(targetAmount) || targetAmount <= 0) {
-      setError("Target amount must be greater than 0.");
+      setError(
+        t(
+          "components.goalModal.targetAmountGreaterThanZero",
+          "Target amount must be greater than 0.",
+        ),
+      );
       return;
     }
 
@@ -68,14 +77,24 @@ function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
       >
         <div className={styles.head}>
           <div>
-            <h2 id="add-goal-title">Define a New Goal</h2>
-            <p>Create a target and track your progress from day one.</p>
+            <h2 id="add-goal-title">
+              {t("goals.defineNewGoal", "Define a New Goal")}
+            </h2>
+            <p>
+              {t(
+                "components.goalModal.addSubtitle",
+                "Create a target and track your progress from day one.",
+              )}
+            </p>
           </div>
           <button
             type="button"
             className={styles.closeBtn}
             onClick={handleClose}
-            aria-label="Close add goal modal"
+            aria-label={t(
+              "components.goalModal.closeAddAria",
+              "Close add goal modal",
+            )}
           >
             <CloseRoundedIcon sx={{ fontSize: 24 }} />
           </button>
@@ -83,32 +102,38 @@ function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <label className={styles.label} htmlFor="title">
-            Goal Title
+            {t("components.goalModal.goalTitle", "Goal Title")}
           </label>
           <input
             id="title"
             name="title"
             className={styles.input}
-            placeholder="e.g. New Laptop (MacBook Pro)"
+            placeholder={t(
+              "components.goalModal.goalTitlePlaceholder",
+              "e.g. New Laptop (MacBook Pro)",
+            )}
             value={formState.title}
             onChange={handleChange}
             required
           />
 
           <label className={styles.label} htmlFor="description">
-            Description
+            {t("components.goalModal.description", "Description")}
           </label>
           <input
             id="description"
             name="description"
             className={styles.input}
-            placeholder="e.g. Personal Productivity Upgrade"
+            placeholder={t(
+              "components.goalModal.descriptionPlaceholder",
+              "e.g. Personal Productivity Upgrade",
+            )}
             value={formState.description}
             onChange={handleChange}
           />
 
           <label className={styles.label} htmlFor="targetAmount">
-            Target Amount
+            {t("components.goalModal.targetAmount", "Target Amount")}
           </label>
           <div className={styles.amountWrap}>
             <input
@@ -135,10 +160,12 @@ function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
               onClick={handleClose}
               disabled={isSubmitting}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Create Goal"}
+              {isSubmitting
+                ? t("common.saving", "Saving...")
+                : t("components.goalModal.createGoal", "Create Goal")}
             </Button>
           </div>
         </form>

@@ -8,8 +8,22 @@ export const financexApi = {
       withAuth: false,
     }),
 
+  verifyRegisterCode: (payload) =>
+    apiRequest("/auth/register/verify", {
+      method: "POST",
+      body: payload,
+      withAuth: false,
+    }),
+
   login: (payload) =>
     apiRequest("/auth/login", {
+      method: "POST",
+      body: payload,
+      withAuth: false,
+    }),
+
+  verifyLoginCode: (payload) =>
+    apiRequest("/auth/login/verify", {
       method: "POST",
       body: payload,
       withAuth: false,
@@ -27,6 +41,18 @@ export const financexApi = {
   updateMyProfile: (payload) =>
     apiRequest("/auth/me", {
       method: "PATCH",
+      body: payload,
+    }),
+
+  requestPasswordChangeCode: (payload) =>
+    apiRequest("/auth/me/password/request-code", {
+      method: "POST",
+      body: payload,
+    }),
+
+  confirmPasswordChange: (payload) =>
+    apiRequest("/auth/me/password/confirm", {
+      method: "POST",
       body: payload,
     }),
 

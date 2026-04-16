@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "../../components/ui/button/Button";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import { financexApi } from "../../api/financexApi";
+import { useTranslate } from "../../context/TranslateContext";
 import styles from "./AddAccountPage.module.css";
 
 const initialForm = {
@@ -13,23 +14,27 @@ const initialForm = {
   description: "",
 };
 
-const accountTypeOptions = [
-  { value: "BANK", label: "Bank" },
-  { value: "CASH", label: "Cash" },
-  { value: "CREDIT", label: "Credit" },
-];
-
-const currencyOptions = [
-  { value: "AZN", label: "AZN - Azerbaijani Manat" },
-  { value: "USD", label: "USD - US Dollar" },
-  { value: "EUR", label: "EUR - Euro" },
-];
-
 function AddAccountPage() {
   const navigate = useNavigate();
+  const { t } = useTranslate();
   const [formState, setFormState] = useState(initialForm);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const accountTypeOptions = [
+    { value: "BANK", label: t("addAccount.bank", "Bank") },
+    { value: "CASH", label: t("addAccount.cash", "Cash") },
+    { value: "CREDIT", label: t("addAccount.credit", "Credit") },
+  ];
+
+  const currencyOptions = [
+    {
+      value: "AZN",
+      label: t("addAccount.currencyAzn", "AZN - Azerbaijani Manat"),
+    },
+    { value: "USD", label: t("addAccount.currencyUsd", "USD - US Dollar") },
+    { value: "EUR", label: t("addAccount.currencyEur", "EUR - Euro") },
+  ];
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -41,18 +46,23 @@ function AddAccountPage() {
     setError("");
 
     if (!formState.name.trim()) {
-      setError("Account name mutleqdir.");
+      setError(t("addAccount.nameRequired", "Account name is required."));
       return;
     }
 
     const parsedBalance = Number(formState.balance);
     if (!Number.isFinite(parsedBalance)) {
-      setError("Balance numeric deyer olmalidir.");
+      setError(t("addAccount.balanceNumeric", "Balance must be numeric."));
       return;
     }
 
     if (!formState.currency || formState.currency.trim().length !== 3) {
-      setError("Currency 3 herfli kod olmalidir (meselen: AZN).");
+      setError(
+        t(
+          "addAccount.currencyCode",
+          "Currency must be a 3-letter code (e.g., AZN).",
+        ),
+      );
       return;
     }
 
@@ -68,7 +78,10 @@ function AddAccountPage() {
 
       navigate("/accounts", { replace: true });
     } catch (submitError) {
-      setError(submitError.message || "Hesab yaradilarken xeta bas verdi.");
+      setError(
+        submitError.message ||
+          t("addAccount.createFailed", "Failed to create account."),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -78,20 +91,28 @@ function AddAccountPage() {
     <section className={styles.page}>
       <div className={styles.cardWrap}>
         <div className={styles.card}>
-          <h1 className={styles.title}>Add New Account</h1>
+          <h1 className={styles.title}>
+            {t("addAccount.title", "Add New Account")}
+          </h1>
           <p className={styles.subtitle}>
-            Configure your wealth parameters for precise management.
+            {t(
+              "addAccount.subtitle",
+              "Configure your wealth parameters for precise management.",
+            )}
           </p>
 
           <form className={styles.form} onSubmit={handleSubmit}>
             <label className={styles.label} htmlFor="name">
-              Account Name
+              {t("addAccount.accountName", "Account Name")}
             </label>
             <input
               id="name"
               name="name"
               className={styles.input}
-              placeholder="e.g. Platinum Reserve Savings"
+              placeholder={t(
+                "addAccount.accountNamePlaceholder",
+                "e.g. Platinum Reserve Savings",
+              )}
               value={formState.name}
               onChange={handleChange}
               required
@@ -100,7 +121,7 @@ function AddAccountPage() {
             <div className={styles.twoCol}>
               <div>
                 <label className={styles.label} htmlFor="type">
-                  Account Type
+                  {t("addAccount.accountType", "Account Type")}
                 </label>
                 <select
                   id="type"
@@ -119,7 +140,7 @@ function AddAccountPage() {
 
               <div>
                 <label className={styles.label} htmlFor="currency">
-                  Currency
+                  {t("addAccount.currency", "Currency")}
                 </label>
                 <select
                   id="currency"
@@ -138,7 +159,7 @@ function AddAccountPage() {
             </div>
 
             <label className={styles.label} htmlFor="balance">
-              Initial Balance
+              {t("addAccount.initialBalance", "Initial Balance")}
             </label>
             <div className={styles.balanceWrap}>
               <input
@@ -156,13 +177,16 @@ function AddAccountPage() {
             </div>
 
             <label className={styles.label} htmlFor="description">
-              Description
+              {t("addAccount.description", "Description")}
             </label>
             <textarea
               id="description"
               name="description"
               className={styles.textarea}
-              placeholder="Additional details or account purpose..."
+              placeholder={t(
+                "addAccount.descriptionPlaceholder",
+                "Additional details or account purpose...",
+              )}
               value={formState.description}
               onChange={handleChange}
               rows={4}
@@ -177,10 +201,12 @@ function AddAccountPage() {
                 className={styles.cancelBtn}
                 onClick={() => navigate("/accounts")}
               >
-                Cancel
+                {t("addAccount.cancel", "Cancel")}
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Creating..." : "Create Account"}
+                {isSubmitting
+                  ? t("addAccount.creating", "Creating...")
+                  : t("addAccount.create", "Create Account")}
               </Button>
             </div>
           </form>

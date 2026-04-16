@@ -1,8 +1,10 @@
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import { useEffect, useRef, useState } from "react";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./RecurringObligationsTable.module.css";
 
 function RecurringObligationsTable({ rows, onChangeStatus, onEditPayment }) {
+  const { t } = useTranslate();
   const [openMenuRowId, setOpenMenuRowId] = useState(null);
   const menuRef = useRef(null);
 
@@ -28,11 +30,16 @@ function RecurringObligationsTable({ rows, onChangeStatus, onEditPayment }) {
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Beneficiary & Category</th>
-            <th>Cycle</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th>
+              {t(
+                "components.recurringObligations.beneficiaryAndCategory",
+                "Beneficiary & Category",
+              )}
+            </th>
+            <th>{t("components.recurringObligations.cycle", "Cycle")}</th>
+            <th>{t("components.addRecordModal.amount", "Amount")}</th>
+            <th>{t("components.recurringObligations.status", "Status")}</th>
+            <th>{t("components.recurringObligations.actions", "Actions")}</th>
           </tr>
         </thead>
         <tbody>
@@ -88,7 +95,10 @@ function RecurringObligationsTable({ rows, onChangeStatus, onEditPayment }) {
                           onChangeStatus?.(row);
                         }}
                       >
-                        Change Status
+                        {t(
+                          "components.recurringObligations.changeStatus",
+                          "Change Status",
+                        )}
                       </button>
                       <button
                         type="button"
@@ -98,7 +108,10 @@ function RecurringObligationsTable({ rows, onChangeStatus, onEditPayment }) {
                           onEditPayment?.(row);
                         }}
                       >
-                        Edit Payment
+                        {t(
+                          "components.recurringObligations.editPayment",
+                          "Edit Payment",
+                        )}
                       </button>
                     </div>
                   ) : null}

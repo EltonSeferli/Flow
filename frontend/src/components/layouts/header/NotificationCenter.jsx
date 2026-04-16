@@ -13,6 +13,7 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import MarkEmailReadRoundedIcon from "@mui/icons-material/MarkEmailReadRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useNotifications } from "../../../context/NotificationContext";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./NotificationCenter.module.css";
 
 const ICON_BY_TYPE = {
@@ -27,6 +28,7 @@ const ICON_BY_TYPE = {
 };
 
 function NotificationCenter() {
+  const { t } = useTranslate();
   const {
     notifications,
     unreadCount,
@@ -84,7 +86,16 @@ function NotificationCenter() {
         type="button"
         className={styles.trigger}
         onClick={handleOpenChange}
-        aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
+        aria-label={t(
+          "components.notificationCenter.triggerLabel",
+          "Notifications{suffix}",
+          {
+            suffix:
+              unreadCount > 0
+                ? ` (${unreadCount} ${t("components.notificationCenter.unread", "unread")})`
+                : "",
+          },
+        )}
         aria-expanded={isOpen}
       >
         <NotificationsNoneRoundedIcon sx={{ fontSize: 20 }} />
@@ -96,11 +107,23 @@ function NotificationCenter() {
       </button>
 
       {isOpen ? (
-        <div className={styles.panel} role="dialog" aria-label="Notifications">
+        <div
+          className={styles.panel}
+          role="dialog"
+          aria-label={t("components.notificationCenter.title", "Notifications")}
+        >
           <div className={styles.panelHead}>
             <div>
-              <p>Notifications</p>
-              <span>{unreadCount} unread</span>
+              <p>{t("components.notificationCenter.title", "Notifications")}</p>
+              <span>
+                {t(
+                  "components.notificationCenter.unreadCount",
+                  "{count} unread",
+                  {
+                    count: unreadCount,
+                  },
+                )}
+              </span>
             </div>
 
             <div className={styles.panelActions}>
@@ -108,8 +131,11 @@ function NotificationCenter() {
                 type="button"
                 className={styles.iconAction}
                 onClick={refreshNotifications}
-                aria-label="Refresh notifications"
-                title="Refresh"
+                aria-label={t(
+                  "components.notificationCenter.refreshAria",
+                  "Refresh notifications",
+                )}
+                title={t("components.notificationCenter.refresh", "Refresh")}
               >
                 <RefreshRoundedIcon sx={{ fontSize: 18 }} />
               </button>
@@ -118,8 +144,14 @@ function NotificationCenter() {
                 type="button"
                 className={styles.iconAction}
                 onClick={markAllAsRead}
-                aria-label="Mark all notifications as read"
-                title="Mark all as read"
+                aria-label={t(
+                  "components.notificationCenter.markAllAria",
+                  "Mark all notifications as read",
+                )}
+                title={t(
+                  "components.notificationCenter.markAll",
+                  "Mark all as read",
+                )}
               >
                 <MarkEmailReadRoundedIcon sx={{ fontSize: 18 }} />
               </button>
@@ -128,8 +160,11 @@ function NotificationCenter() {
                 type="button"
                 className={styles.iconAction}
                 onClick={() => setIsOpen(false)}
-                aria-label="Close notifications"
-                title="Close"
+                aria-label={t(
+                  "components.notificationCenter.closeAria",
+                  "Close notifications",
+                )}
+                title={t("components.notificationCenter.close", "Close")}
               >
                 <CloseRoundedIcon sx={{ fontSize: 18 }} />
               </button>
@@ -138,7 +173,12 @@ function NotificationCenter() {
 
           <div className={styles.panelBody}>
             {isLoading ? (
-              <div className={styles.emptyState}>Loading notifications...</div>
+              <div className={styles.emptyState}>
+                {t(
+                  "components.notificationCenter.loading",
+                  "Loading notifications...",
+                )}
+              </div>
             ) : error ? (
               <div className={styles.emptyState}>{error}</div>
             ) : visibleNotifications.length > 0 ? (
@@ -169,7 +209,12 @@ function NotificationCenter() {
                 );
               })
             ) : (
-              <div className={styles.emptyState}>Aktiv bildiriş yoxdur.</div>
+              <div className={styles.emptyState}>
+                {t(
+                  "components.notificationCenter.empty",
+                  "No active notifications.",
+                )}
+              </div>
             )}
           </div>
         </div>

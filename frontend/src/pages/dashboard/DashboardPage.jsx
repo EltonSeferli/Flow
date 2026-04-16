@@ -1,21 +1,39 @@
 import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
 import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
 import SavingsRoundedIcon from "@mui/icons-material/SavingsRounded";
+import VerifiedUserRoundedIcon from "@mui/icons-material/VerifiedUserRounded";
+import QueryStatsRoundedIcon from "@mui/icons-material/QueryStatsRounded";
+import AutoGraphRoundedIcon from "@mui/icons-material/AutoGraphRounded";
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "../../components/layouts/header/Header";
 import Button from "../../components/ui/button/Button";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import TransactionsTable from "../../components/ui/transactionsTable/TransactionsTable";
 import WalletCard from "../../components/ui/walletCard/WalletCard";
 import { financexApi } from "../../api/financexApi";
+import { useAuth } from "../../context/AuthContext";
+import { useTranslate } from "../../context/TranslateContext";
 import { formatCurrency, formatDate } from "../../utils/format";
 import styles from "./DashboardPage.module.css";
 
 function DashboardPage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { t } = useTranslate();
   const [accounts, setAccounts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [error, setError] = useState("");
+
+  const displayName = useMemo(() => {
+    const rawName = String(user?.full_name || "").trim();
+    if (!rawName) {
+      return t("dashboard.fallbackUser", "user");
+    }
+
+    return rawName.split(" ").filter(Boolean)[0] || rawName;
+  }, [t, user?.full_name]);
 
   useEffect(() => {
     const loadDashboardData = async () => {
@@ -37,7 +55,10 @@ function DashboardPage() {
         setTransactions(transactionItems.slice(0, 6));
         setSummary(monthlySummary || { income: 0, expense: 0 });
       } catch (loadError) {
-        setError(loadError.message || "Dashboard datasi yuklenmedi.");
+        setError(
+          loadError.message ||
+            t("dashboard.loadFailed", "Dashboard data failed to load."),
+        );
       }
     };
 
@@ -56,10 +77,12 @@ function DashboardPage() {
       icon: iconByType[account.type] || iconByType.CASH,
       title: account.name,
       amount: `${formatCurrency(account.balance, account.currency)} ${account.currency}`,
-      note: `${account.type} account`,
+      note: t("dashboard.accountNote", "{type} account", {
+        type: account.type,
+      }),
       tone: ["neutral", "info", "primary"][index % 3],
     }));
-  }, [accounts]);
+  }, [accounts, t]);
 
   const transactionRows = useMemo(
     () =>
@@ -80,50 +103,141 @@ function DashboardPage() {
     [transactions],
   );
 
+  const isDashboardEmpty =
+    walletCards.length === 0 && transactionRows.length === 0;
+
   return (
     <section className={styles.page}>
       <Header />
 
-      <div className={styles.heroRow}>
-        <div className={styles.heroText}>
-          <h1>Good morning, Anar.</h1>
-          <p>Here is what&apos;s happening with your finances today.</p>
+      {!isDashboardEmpty ? (
+        <div className={styles.heroRow}>
+          <div className={styles.heroText}>
+            <h1>
+              {t("dashboard.welcome", "Welcome, {name}.", {
+                name: displayName,
+              })}
+            </h1>
+            <p>
+              {t(
+                "dashboard.heroSubtitle",
+                "Your most important financial indicators are here today.",
+              )}
+            </p>
+          </div>
+          <div className={styles.heroActions}>
+            <div className={styles.metricPill}>
+              <span>{t("dashboard.income", "Income")}</span>
+              <strong>{formatCurrency(summary.income, "AZN")}</strong>
+            </div>
+            <div className={`${styles.metricPill} ${styles.metricPillPrimary}`}>
+              <span>{t("dashboard.expense", "Expense")}</span>
+              <strong>{formatCurrency(summary.expense, "AZN")}</strong>
+            </div>
+          </div>
         </div>
-        <div className={styles.heroActions}>
-          <Button variant="secondary">
-            Income: {formatCurrency(summary.income, "AZN")}
-          </Button>
-          <Button>Expense: {formatCurrency(summary.expense, "AZN")}</Button>
-        </div>
-      </div>
+      ) : null}
 
       <ErrorBanner message={error} />
 
-      <div>
-        <p className={styles.sectionTitle}>Wallet Overview</p>
-        <div className={styles.walletGrid}>
-          {walletCards.map((card) => (
-            <WalletCard key={card.id} {...card} />
-          ))}
-        </div>
-      </div>
+      {isDashboardEmpty ? (
+        <section className={styles.emptyCenterWrap}>
+          <div className={styles.emptyIllustration} aria-hidden="true">
+            <span className={styles.emptyIllustrationBack} />
+            <span className={styles.emptyIllustrationFront}>
+              <AccountBalanceWalletRoundedIcon sx={{ fontSize: 44 }} />
+            </span>
+          </div>
 
-      <div>
-        <div className={styles.transactionsHead}>
-          <p className={styles.sectionTitle}>Recent Transactions</p>
-          <button type="button" className={styles.linkBtn}>
-            View All
-          </button>
-        </div>
-        <TransactionsTable rows={transactionRows} />
-      </div>
+          <article className={styles.emptyStateCard}>
+            <h2>
+              {t("dashboard.emptyTitle", "Welcome to your finance world!")}
+            </h2>
+            <p>
+              {t(
+                "dashboard.emptyDescription",
+                "There is no data to show yet. Add accounts or create transactions to start managing your finances.",
+              )}
+            </p>
+
+            <div className={styles.emptyStateActions}>
+              <Button onClick={() => navigate("/accounts/new")}>
+                {t("dashboard.createFirstAccount", "+ Create First Account")}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => navigate("/transactions")}
+              >
+                {t("dashboard.followGuide", "View guide")}
+              </Button>
+            </div>
+
+            <div className={styles.emptyHighlights}>
+              <div className={styles.emptyHighlightItem}>
+                <span>
+                  <VerifiedUserRoundedIcon sx={{ fontSize: 18 }} />
+                </span>
+                <p>{t("dashboard.secureBanking", "Secure banking")}</p>
+              </div>
+              <div className={styles.emptyHighlightItem}>
+                <span>
+                  <QueryStatsRoundedIcon sx={{ fontSize: 18 }} />
+                </span>
+                <p>{t("dashboard.preciseReporting", "Accurate reporting")}</p>
+              </div>
+              <div className={styles.emptyHighlightItem}>
+                <span>
+                  <AutoGraphRoundedIcon sx={{ fontSize: 18 }} />
+                </span>
+                <p>{t("dashboard.futurePlanning", "Future planning")}</p>
+              </div>
+            </div>
+          </article>
+        </section>
+      ) : null}
+
+      {!isDashboardEmpty ? (
+        <>
+          <div>
+            <p className={styles.sectionTitle}>
+              {t("dashboard.walletOverview", "Wallet Overview")}
+            </p>
+            <div className={styles.walletGrid}>
+              {walletCards.map((card) => (
+                <WalletCard key={card.id} {...card} />
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className={styles.transactionsHead}>
+              <p className={styles.sectionTitle}>
+                {t("dashboard.recentTransactions", "Recent Transactions")}
+              </p>
+              <button
+                type="button"
+                className={styles.linkBtn}
+                onClick={() => navigate("/transactions")}
+              >
+                {t("dashboard.viewAll", "View All")}
+              </button>
+            </div>
+            <TransactionsTable rows={transactionRows} />
+          </div>
+        </>
+      ) : null}
 
       <footer className={styles.footer}>
-        <span>© 2023 Project: FinancePro. All rights reserved.</span>
+        <span>
+          {t(
+            "dashboard.footerRights",
+            "© 2023 Project: FinancePro. All rights reserved.",
+          )}
+        </span>
         <div className={styles.footerLinks}>
-          <span>Support</span>
-          <span>Privacy Policy</span>
-          <span>API Status</span>
+          <span>{t("dashboard.support", "Support")}</span>
+          <span>{t("dashboard.privacy", "Privacy Policy")}</span>
+          <span>{t("dashboard.apiStatus", "API Status")}</span>
         </div>
       </footer>
     </section>

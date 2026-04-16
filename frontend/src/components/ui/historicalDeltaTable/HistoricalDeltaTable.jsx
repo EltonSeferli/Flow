@@ -1,23 +1,36 @@
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./HistoricalDeltaTable.module.css";
 
 function HistoricalDeltaTable({ rows, onDownload, isDownloading = false }) {
+  const { t } = useTranslate();
+
   return (
     <section className={styles.card}>
       <div className={styles.head}>
-        <h3>Historical Delta Analysis</h3>
+        <h3>
+          {t("components.historicalDelta.title", "Historical Delta Analysis")}
+        </h3>
         <button
           type="button"
           onClick={onDownload}
           disabled={isDownloading}
-          aria-label="Download Excel"
+          aria-label={t(
+            "components.historicalDelta.downloadExcel",
+            "Download Excel",
+          )}
         >
           {isDownloading ? (
-            "Exporting..."
+            t("recurring.exporting", "Exporting...")
           ) : (
             <>
               <DownloadRoundedIcon sx={{ fontSize: 18 }} />
-              <span>Download Excel</span>
+              <span>
+                {t(
+                  "components.historicalDelta.downloadExcel",
+                  "Download Excel",
+                )}
+              </span>
             </>
           )}
         </button>
@@ -26,11 +39,20 @@ function HistoricalDeltaTable({ rows, onDownload, isDownloading = false }) {
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Reporting Period</th>
-            <th>Gross Revenue</th>
-            <th>Operating Cost</th>
-            <th>Net Margin</th>
-            <th>Status</th>
+            <th>
+              {t(
+                "components.historicalDelta.reportingPeriod",
+                "Reporting Period",
+              )}
+            </th>
+            <th>
+              {t("components.historicalDelta.grossRevenue", "Gross Revenue")}
+            </th>
+            <th>
+              {t("components.historicalDelta.operatingCost", "Operating Cost")}
+            </th>
+            <th>{t("components.historicalDelta.netMargin", "Net Margin")}</th>
+            <th>{t("components.historicalDelta.status", "Status")}</th>
           </tr>
         </thead>
         <tbody>

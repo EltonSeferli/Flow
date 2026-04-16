@@ -11,6 +11,65 @@ const loginSchema = Joi.object({
   password: Joi.string().required(),
 });
 
+const verifyLoginCodeSchema = Joi.object({
+  email: Joi.string().trim().email().required(),
+  code: Joi.string()
+    .trim()
+    .length(6)
+    .pattern(/^\d{6}$/)
+    .required(),
+});
+
+const verifyRegisterCodeSchema = Joi.object({
+  email: Joi.string().trim().email().required(),
+  code: Joi.string()
+    .trim()
+    .length(6)
+    .pattern(/^\d{6}$/)
+    .required(),
+});
+
+const requestPasswordChangeCodeSchema = Joi.object({
+  current_password: Joi.string().min(6).max(64).required(),
+  new_password: Joi.string().min(6).max(64).required(),
+  confirm_password: Joi.string().min(6).max(64).required(),
+})
+  .custom((value, helpers) => {
+    if (value.new_password !== value.confirm_password) {
+      return helpers.error("any.custom", {
+        message: "confirm_password must match new_password",
+      });
+    }
+
+    return value;
+  })
+  .messages({
+    "any.custom": "{{#message}}",
+  });
+
+const confirmPasswordChangeSchema = Joi.object({
+  current_password: Joi.string().min(6).max(64).required(),
+  new_password: Joi.string().min(6).max(64).required(),
+  confirm_password: Joi.string().min(6).max(64).required(),
+  code: Joi.string()
+    .trim()
+    .length(6)
+    .pattern(/^\d{6}$/)
+    .required(),
+})
+  .custom((value, helpers) => {
+    if (value.new_password !== value.confirm_password) {
+      return helpers.error("any.custom", {
+        message: "confirm_password must match new_password",
+      });
+    }
+
+    return value;
+  })
+  .messages({
+    "any.custom": "{{#message}}",
+  });
+
 const updateProfileSchema = Joi.object({
   full_name: Joi.string().trim().min(2).max(100),
   email: Joi.string().trim().email(),
@@ -39,5 +98,9 @@ const updateProfileSchema = Joi.object({
 module.exports = {
   registerSchema,
   loginSchema,
+  verifyLoginCodeSchema,
+  verifyRegisterCodeSchema,
+  requestPasswordChangeCodeSchema,
+  confirmPasswordChangeSchema,
   updateProfileSchema,
 };

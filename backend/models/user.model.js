@@ -50,6 +50,35 @@ const User = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    login_code_hash: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    login_code_expires_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    password_change_code_hash: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    password_change_code_expires_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    register_code_hash: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
+    register_code_expires_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    is_email_verified: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
   },
   {
     tableName: "users",

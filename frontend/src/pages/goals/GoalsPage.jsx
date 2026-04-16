@@ -8,9 +8,12 @@ import SecurityRoundedIcon from "@mui/icons-material/SecurityRounded";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import { financexApi } from "../../api/financexApi";
 import { useEffect, useMemo, useState } from "react";
+import Header from "../../components/layouts/header/Header";
 import AddGoalModal from "../../components/ui/addGoalModal/AddGoalModal";
 import EditGoalModal from "../../components/ui/editGoalModal/EditGoalModal";
+import ConfirmModal from "../../components/ui/confirmModal/ConfirmModal";
 import GoalDetailsModal from "../../components/ui/goalDetailsModal/GoalDetailsModal";
+import { useTranslate } from "../../context/TranslateContext";
 import styles from "./GoalsPage.module.css";
 
 const goalIcons = [
@@ -38,7 +41,7 @@ const mapGoalsWithVisuals = (goals) =>
     tagTone: goalTones[index % goalTones.length],
   }));
 
-function GoalCard({ goal, onDetails }) {
+function GoalCard({ goal, onDetails, t }) {
   const targetAmount = Number(goal.target_amount) || 0;
   const currentAmount = Number(goal.current_amount) || 0;
   const percent =
@@ -52,16 +55,20 @@ function GoalCard({ goal, onDetails }) {
     <article className={styles.goalCard}>
       <div className={styles.goalTopRow}>
         <span className={styles.goalIcon}>{goal.icon}</span>
-        <span className={`${styles.goalTag} ${styles.blue}`}>GOAL</span>
+        <span className={`${styles.goalTag} ${styles.blue}`}>
+          {t("goals.goalLabel", "GOAL")}
+        </span>
       </div>
 
       <h3 className={styles.goalTitle}>{goal.title}</h3>
       <p className={styles.goalSubtitle}>
-        {goal.description || "Personal goal"}
+        {goal.description || t("goals.personalGoal", "Personal goal")}
       </p>
 
       <div className={styles.progressSection}>
-        <p className={styles.progressLabel}>PROGRESS</p>
+        <p className={styles.progressLabel}>
+          {t("goals.progress", "PROGRESS")}
+        </p>
         <div className={styles.progressValues}>
           <span className={styles.progressPercent}>{percent}%</span>
           <span className={styles.progressAmount}>
@@ -78,13 +85,15 @@ function GoalCard({ goal, onDetails }) {
       </div>
 
       <button type="button" className={styles.detailsBtn} onClick={onDetails}>
-        DETAILS <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} />
+        {t("goals.details", "DETAILS")}{" "}
+        <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} />
       </button>
     </article>
   );
 }
 
 function GoalsPage() {
+  const { t, language } = useTranslate();
   const [goals, setGoals] = useState([]);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isAddGoalOpen, setIsAddGoalOpen] = useState(false);
@@ -93,6 +102,8 @@ function GoalsPage() {
   const [isGoalDetailsLoading, setIsGoalDetailsLoading] = useState(false);
   const [isEditGoalOpen, setIsEditGoalOpen] = useState(false);
   const [isUpdatingGoal, setIsUpdatingGoal] = useState(false);
+  const [isDeletingGoal, setIsDeletingGoal] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [selectedGoal, setSelectedGoal] = useState(null);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [trend, setTrend] = useState([]);
@@ -118,7 +129,9 @@ function GoalsPage() {
           Array.isArray(cashFlowTrend?.trend) ? cashFlowTrend.trend : [],
         );
       } catch (loadError) {
-        setError(loadError.message || "Goals yuklenmedi.");
+        setError(
+          loadError.message || t("goals.loadFailed", "Goals failed to load."),
+        );
       } finally {
         setIsLoading(false);
       }
@@ -234,7 +247,10 @@ function GoalsPage() {
       onSuccess?.();
       setIsAddGoalOpen(false);
     } catch (createError) {
-      setError(createError.message || "Goal yaradilarken xeta bas verdi.");
+      setError(
+        createError.message ||
+          t("goals.createFailed", "Failed to create goal."),
+      );
     } finally {
       setIsCreatingGoal(false);
     }
@@ -250,7 +266,10 @@ function GoalsPage() {
       const goalDetails = await financexApi.getGoal(goal.id);
       setSelectedGoal(goalDetails);
     } catch (goalDetailsError) {
-      setError(goalDetailsError.message || "Goal details yuklenmedi.");
+      setError(
+        goalDetailsError.message ||
+          t("goals.detailsLoadFailed", "Failed to load goal details."),
+      );
       setIsGoalDetailsOpen(false);
       setSelectedGoal(null);
     } finally {
@@ -283,22 +302,67 @@ function GoalsPage() {
       onSuccess?.();
       setIsEditGoalOpen(false);
     } catch (updateError) {
-      setError(updateError.message || "Goal yenilenmedi.");
+      setError(
+        updateError.message ||
+          t("goals.updateFailed", "Failed to update goal."),
+      );
     } finally {
       setIsUpdatingGoal(false);
     }
   };
 
+  const handleDeleteGoal = async () => {
+    if (!selectedGoal?.id) {
+      return;
+    }
+
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const handleConfirmDeleteGoal = async () => {
+    if (!selectedGoal?.id) {
+      return;
+    }
+
+    setIsDeletingGoal(true);
+
+    try {
+      setError("");
+      await financexApi.deleteGoal(selectedGoal.id);
+      setGoals((prev) => prev.filter((goal) => goal.id !== selectedGoal.id));
+      setSelectedGoal(null);
+      setIsEditGoalOpen(false);
+      setIsDeleteConfirmOpen(false);
+    } catch (deleteError) {
+      setError(
+        deleteError.message ||
+          t("goals.deleteFailed", "Failed to delete goal."),
+      );
+    } finally {
+      setIsDeletingGoal(false);
+    }
+  };
+
   return (
     <section className={styles.page}>
-      <div className={styles.pageHead}>
-        <div>
-          <p className={styles.kicker}>EXECUTIVE PORTFOLIO</p>
-          <h1 className={styles.title}>Financial Goals</h1>
+      <Header
+        title={t("goals.pageTitle", "Goals")}
+        searchPlaceholder={t("goals.searchPlaceholder", "Search goals...")}
+      />
+
+      <div className={styles.topStatsRow}>
+        <div className={styles.heroText}>
+          <h1>{t("goals.heroTitle", "Financial Goals")}</h1>
+          <p>
+            {t(
+              "goals.heroSubtitle",
+              "Review and manage your personal goal portfolio. Progress updates indicate your savings momentum.",
+            )}
+          </p>
         </div>
 
         <div className={styles.totalGoals}>
-          <p>Total Goals Value</p>
+          <p>{t("goals.totalGoalsValue", "Total Goals Value")}</p>
           <strong>{formatWholeNumber(totalGoalValue)} AZN</strong>
         </div>
       </div>
@@ -307,7 +371,9 @@ function GoalsPage() {
 
       <div className={styles.sliderSection}>
         <div className={styles.sliderHeader}>
-          <p className={styles.sliderTitle}>Goal Portfolio</p>
+          <p className={styles.sliderTitle}>
+            {t("goals.portfolio", "Goal Portfolio")}
+          </p>
 
           {goalSlides.length > 1 ? (
             <div className={styles.sliderControls}>
@@ -316,7 +382,7 @@ function GoalsPage() {
                 className={styles.sliderNavBtn}
                 onClick={() => setActiveSlide((prev) => Math.max(prev - 1, 0))}
                 disabled={activeSlide === 0}
-                aria-label="Previous goals"
+                aria-label={t("goals.previousGoals", "Previous goals")}
               >
                 <ChevronLeftRoundedIcon sx={{ fontSize: 20 }} />
               </button>
@@ -334,7 +400,7 @@ function GoalsPage() {
                   )
                 }
                 disabled={activeSlide >= goalSlides.length - 1}
-                aria-label="Next goals"
+                aria-label={t("goals.nextGoals", "Next goals")}
               >
                 <ChevronRightRoundedIcon sx={{ fontSize: 20 }} />
               </button>
@@ -347,14 +413,20 @@ function GoalsPage() {
             <GoalCard
               key={goal.id}
               goal={goal}
+              t={t}
               onDetails={() => handleOpenGoalDetails(goal)}
             />
           ))}
 
           {!isLoading && goals.length === 0 ? (
             <article className={styles.emptyCard}>
-              <strong>No goals yet</strong>
-              <p>Create your first goal to start tracking savings progress.</p>
+              <strong>{t("goals.noGoals", "No goals yet")}</strong>
+              <p>
+                {t(
+                  "goals.noGoalsDescription",
+                  "Create your first goal to start tracking savings progress.",
+                )}
+              </p>
             </article>
           ) : null}
         </div>
@@ -369,47 +441,87 @@ function GoalsPage() {
           <span className={styles.addIcon}>
             <AddRoundedIcon sx={{ fontSize: 22 }} />
           </span>
-          <strong>Define a New Goal</strong>
-          <p>Set clear milestones for your future financial success.</p>
+          <strong>{t("goals.defineNewGoal", "Define a New Goal")}</strong>
+          <p>
+            {t(
+              "goals.defineNewGoalDescription",
+              "Set clear milestones for your future financial success.",
+            )}
+          </p>
         </button>
 
         <article className={styles.projectionCard}>
-          <p className={styles.projectionKicker}>ANNUAL PROJECTION</p>
-          <h2 className={styles.projectionTitle}>Wealth Accumulation</h2>
+          <p className={styles.projectionKicker}>
+            {t("goals.annualProjection", "ANNUAL PROJECTION")}
+          </p>
+          <h2 className={styles.projectionTitle}>
+            {t("goals.wealthAccumulation", "Wealth Accumulation")}
+          </h2>
           <p className={styles.projectionText}>
             {predictedCompletionDate
-              ? `Based on your current savings rate of ${formatCompactAmount(savingsRate)} AZN/month, you will reach all primary goals by ${predictedCompletionDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}.`
-              : "Based on your current savings trend, we need more positive monthly savings data to project a completion date."}
+              ? t(
+                  "goals.projectionWithDate",
+                  "Based on your current savings rate of {rate} AZN/month, you will reach all primary goals by {date}.",
+                  {
+                    rate: formatCompactAmount(savingsRate),
+                    date: predictedCompletionDate.toLocaleDateString(
+                      language === "ru"
+                        ? "ru-RU"
+                        : language === "en"
+                          ? "en-US"
+                          : "az-Latn-AZ",
+                      {
+                        month: "long",
+                        year: "numeric",
+                      },
+                    ),
+                  },
+                )
+              : t(
+                  "goals.projectionNeedMoreData",
+                  "Based on your current savings trend, we need more positive monthly savings data to project a completion date.",
+                )}
           </p>
 
           <div className={styles.projectionStats}>
             <div>
-              <p className={styles.projectionStatLabel}>SAVINGS VELOCITY</p>
+              <p className={styles.projectionStatLabel}>
+                {t("goals.savingsVelocity", "SAVINGS VELOCITY")}
+              </p>
               <p className={styles.projectionStatValue}>
                 {savingsVelocity > 0 ? "+" : ""}
                 {savingsVelocity.toFixed(1)}%
               </p>
               <p className={styles.projectionStatNote}>
-                {formatCompactAmount(savingsRate)} AZN savings rate
+                {t("goals.savingsRate", "{rate} AZN savings rate", {
+                  rate: formatCompactAmount(savingsRate),
+                })}
               </p>
             </div>
 
             <div>
               <p className={styles.projectionStatLabel}>
-                COMPLETION PREDICTION
+                {t("goals.completionPrediction", "COMPLETION PREDICTION")}
               </p>
               <p className={styles.projectionStatValue}>
                 {completionPredictionMonths
-                  ? `${completionPredictionMonths} mo`
+                  ? `${completionPredictionMonths} ${t("goals.monthShort", "mo")}`
                   : "-"}
               </p>
               <p className={styles.projectionStatNote}>
                 {predictedCompletionDate
-                  ? predictedCompletionDate.toLocaleDateString("en-US", {
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : "Need positive savings"}
+                  ? predictedCompletionDate.toLocaleDateString(
+                      language === "ru"
+                        ? "ru-RU"
+                        : language === "en"
+                          ? "en-US"
+                          : "az-Latn-AZ",
+                      {
+                        month: "long",
+                        year: "numeric",
+                      },
+                    )
+                  : t("goals.needPositiveSavings", "Need positive savings")}
               </p>
             </div>
           </div>
@@ -441,10 +553,32 @@ function GoalsPage() {
         isOpen={isEditGoalOpen}
         goal={selectedGoal}
         isSubmitting={isUpdatingGoal}
+        isDeleting={isDeletingGoal}
         onSave={handleUpdateGoal}
+        onDelete={handleDeleteGoal}
         onClose={() => {
           setIsEditGoalOpen(false);
+          setIsDeleteConfirmOpen(false);
         }}
+      />
+
+      <ConfirmModal
+        isOpen={isDeleteConfirmOpen}
+        title={t("goals.deleteTitle", "Delete Goal")}
+        message={t(
+          "goals.deleteMessage",
+          'Delete "{name}"? This action cannot be undone.',
+          {
+            name:
+              selectedGoal?.title || t("goals.deleteFallbackName", "this goal"),
+          },
+        )}
+        confirmLabel={t("confirm.delete", "Delete")}
+        cancelLabel={t("confirm.cancel", "Cancel")}
+        variant="danger"
+        isLoading={isDeletingGoal}
+        onCancel={() => setIsDeleteConfirmOpen(false)}
+        onConfirm={handleConfirmDeleteGoal}
       />
     </section>
   );

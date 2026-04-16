@@ -562,6 +562,145 @@ const migrations = [
       }
     },
   },
+  {
+    id: "013_add_user_login_verification_columns",
+    description: "Add login code hash and expiry columns to users",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("users")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("users");
+
+      if (!table.login_code_hash) {
+        await queryInterface.addColumn("users", "login_code_hash", {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        });
+        console.log("✓ Migration 013a: Added 'login_code_hash' to users");
+      }
+
+      if (!table.login_code_expires_at) {
+        await queryInterface.addColumn("users", "login_code_expires_at", {
+          type: DataTypes.DATE,
+          allowNull: true,
+        });
+        console.log("✓ Migration 013b: Added 'login_code_expires_at' to users");
+      }
+    },
+  },
+  {
+    id: "014_add_user_password_change_verification_columns",
+    description: "Add password change code hash and expiry columns to users",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("users")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("users");
+
+      if (!table.password_change_code_hash) {
+        await queryInterface.addColumn("users", "password_change_code_hash", {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        });
+        console.log(
+          "✓ Migration 014a: Added 'password_change_code_hash' to users",
+        );
+      }
+
+      if (!table.password_change_code_expires_at) {
+        await queryInterface.addColumn(
+          "users",
+          "password_change_code_expires_at",
+          {
+            type: DataTypes.DATE,
+            allowNull: true,
+          },
+        );
+        console.log(
+          "✓ Migration 014b: Added 'password_change_code_expires_at' to users",
+        );
+      }
+    },
+  },
+  {
+    id: "015_add_user_register_verification_columns",
+    description: "Add registration verification columns to users",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("users")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("users");
+
+      if (!table.register_code_hash) {
+        await queryInterface.addColumn("users", "register_code_hash", {
+          type: DataTypes.STRING(255),
+          allowNull: true,
+        });
+        console.log("✓ Migration 015a: Added 'register_code_hash' to users");
+      }
+
+      if (!table.register_code_expires_at) {
+        await queryInterface.addColumn("users", "register_code_expires_at", {
+          type: DataTypes.DATE,
+          allowNull: true,
+        });
+        console.log(
+          "✓ Migration 015b: Added 'register_code_expires_at' to users",
+        );
+      }
+
+      if (!table.is_email_verified) {
+        await queryInterface.addColumn("users", "is_email_verified", {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: true,
+        });
+        console.log("✓ Migration 015c: Added 'is_email_verified' to users");
+      }
+    },
+  },
 ];
 
 /**

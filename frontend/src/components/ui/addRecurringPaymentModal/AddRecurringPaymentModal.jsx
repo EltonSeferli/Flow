@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./AddRecurringPaymentModal.module.css";
 
 const initialForm = {
@@ -32,40 +33,59 @@ const buildInitialForm = (initialValues) => ({
   frequency: initialValues?.frequency || "MONTHLY",
 });
 
-const paymentTypeOptions = [
-  {
-    value: "MONTHLY",
-    label: "Monthly",
-    description:
-      "Repeats every month. When marked completed, a new pending payment is auto-created for next month.",
-  },
-  {
-    value: "ONE_TIME",
-    label: "One Time",
-    description:
-      "Runs only once. When marked completed, it will not be recreated again.",
-  },
-];
-
 function AddRecurringPaymentModal({
   isOpen,
   accounts,
   error,
   isSubmitting,
   isDeleting = false,
-  title = "Add Recurring Payment",
-  description = "Configure recurring obligations with amount and due date.",
-  submitLabel = "Add Payment",
-  deleteLabel = "Delete Payment",
+  title,
+  description,
+  submitLabel,
+  deleteLabel,
   initialValues,
   goals,
   onClose,
   onCreate,
   onDelete,
 }) {
+  const { t } = useTranslate();
   const [formState, setFormState] = useState(() =>
     buildInitialForm(initialValues),
   );
+
+  const resolvedTitle =
+    title ||
+    t("components.addRecurringPaymentModal.title", "Add Recurring Payment");
+  const resolvedDescription =
+    description ||
+    t(
+      "components.addRecurringPaymentModal.description",
+      "Configure recurring obligations with amount and due date.",
+    );
+  const resolvedSubmitLabel =
+    submitLabel || t("recurring.addPayment", "Add Payment");
+  const resolvedDeleteLabel =
+    deleteLabel || t("recurring.deletePayment", "Delete Payment");
+
+  const paymentTypeOptions = [
+    {
+      value: "MONTHLY",
+      label: t("recurring.monthly", "Monthly"),
+      description: t(
+        "components.addRecurringPaymentModal.monthlyDescription",
+        "Repeats every month. When marked completed, a new pending payment is auto-created for next month.",
+      ),
+    },
+    {
+      value: "ONE_TIME",
+      label: t("recurring.oneTime", "One Time"),
+      description: t(
+        "components.addRecurringPaymentModal.oneTimeDescription",
+        "Runs only once. When marked completed, it will not be recreated again.",
+      ),
+    },
+  ];
 
   const accountOptions = useMemo(() => accounts || [], [accounts]);
   const goalOptions = useMemo(() => goals || [], [goals]);
@@ -110,8 +130,8 @@ function AddRecurringPaymentModal({
       <div className={styles.modal} role="dialog" aria-modal="true">
         <div className={styles.head}>
           <div>
-            <h2>{title}</h2>
-            <p>{description}</p>
+            <h2>{resolvedTitle}</h2>
+            <p>{resolvedDescription}</p>
           </div>
           <button
             type="button"
@@ -124,13 +144,19 @@ function AddRecurringPaymentModal({
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <label className={styles.label} htmlFor="title">
-            Payment Title
+            {t(
+              "components.addRecurringPaymentModal.paymentTitle",
+              "Payment Title",
+            )}
           </label>
           <input
             id="title"
             name="title"
             className={styles.input}
-            placeholder="e.g. Office Rent"
+            placeholder={t(
+              "components.addRecurringPaymentModal.paymentTitlePlaceholder",
+              "e.g. Office Rent",
+            )}
             value={formState.title}
             onChange={handleChange}
             required
@@ -139,7 +165,7 @@ function AddRecurringPaymentModal({
           <div className={styles.twoCol}>
             <div>
               <label className={styles.label} htmlFor="account_id">
-                Account
+                {t("accounts.title", "Account")}
               </label>
               <select
                 id="account_id"
@@ -149,7 +175,12 @@ function AddRecurringPaymentModal({
                 onChange={handleChange}
                 required
               >
-                <option value="">Select account</option>
+                <option value="">
+                  {t(
+                    "components.addRecurringPaymentModal.selectAccount",
+                    "Select account",
+                  )}
+                </option>
                 {accountOptions.map((account) => (
                   <option key={account.id} value={account.id}>
                     {account.name}
@@ -160,7 +191,7 @@ function AddRecurringPaymentModal({
 
             <div>
               <label className={styles.label} htmlFor="goal_id">
-                Goal
+                {t("components.addRecordModal.goal", "Goal")}
               </label>
               {hasGoalOptions ? (
                 <select
@@ -170,7 +201,9 @@ function AddRecurringPaymentModal({
                   value={formState.goal_id}
                   onChange={handleChange}
                 >
-                  <option value="">No goal</option>
+                  <option value="">
+                    {t("components.addRecurringPaymentModal.noGoal", "No goal")}
+                  </option>
                   {goalOptions.map((goal) => (
                     <option key={goal.id} value={goal.id}>
                       {goal.title}
@@ -179,15 +212,25 @@ function AddRecurringPaymentModal({
                 </select>
               ) : (
                 <div className={styles.emptyGoalState}>
-                  <p>No goals available yet.</p>
-                  <span>Create a goal first to link this payment.</span>
+                  <p>
+                    {t(
+                      "components.addRecordModal.noGoals",
+                      "No goals available",
+                    )}
+                  </p>
+                  <span>
+                    {t(
+                      "components.addRecurringPaymentModal.createGoalFirst",
+                      "Create a goal first to link this payment.",
+                    )}
+                  </span>
                 </div>
               )}
             </div>
           </div>
 
           <label className={styles.label} htmlFor="due_date">
-            Due Date
+            {t("recurring.nextDueDate", "Due Date")}
           </label>
           <input
             id="due_date"
@@ -200,7 +243,7 @@ function AddRecurringPaymentModal({
           />
 
           <label className={styles.label} htmlFor="amount">
-            Amount
+            {t("components.addRecordModal.amount", "Amount")}
           </label>
           <div className={styles.balanceWrap}>
             <input
@@ -218,7 +261,12 @@ function AddRecurringPaymentModal({
             <span className={styles.balanceSuffix}>AZN</span>
           </div>
 
-          <label className={styles.label}>Payment Type</label>
+          <label className={styles.label}>
+            {t(
+              "components.addRecurringPaymentModal.paymentType",
+              "Payment Type",
+            )}
+          </label>
           <div className={styles.frequencyGrid}>
             {paymentTypeOptions.map((option) => (
               <label key={option.value} className={styles.frequencyOption}>
@@ -249,7 +297,9 @@ function AddRecurringPaymentModal({
                   onClick={onDelete}
                   disabled={isSubmitting || isDeleting}
                 >
-                  {isDeleting ? "Deleting..." : deleteLabel}
+                  {isDeleting
+                    ? t("components.goalModal.deleting", "Deleting...")
+                    : resolvedDeleteLabel}
                 </Button>
               ) : null}
             </div>
@@ -260,10 +310,12 @@ function AddRecurringPaymentModal({
               onClick={handleClose}
               disabled={isSubmitting || isDeleting}
             >
-              Cancel
+              {t("common.cancel", "Cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : submitLabel}
+              {isSubmitting
+                ? t("common.saving", "Saving...")
+                : resolvedSubmitLabel}
             </Button>
           </div>
         </form>

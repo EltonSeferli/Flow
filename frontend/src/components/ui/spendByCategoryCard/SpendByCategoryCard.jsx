@@ -1,9 +1,14 @@
 import styles from "./SpendByCategoryCard.module.css";
+import { useTranslate } from "../../../context/TranslateContext";
 
 function SpendByCategoryCard({ items }) {
+  const { t } = useTranslate();
+
   return (
     <article className={styles.card}>
-      <h3 className={styles.title}>Spend by Category</h3>
+      <h3 className={styles.title}>
+        {t("components.spendByCategory.title", "Spend by Category")}
+      </h3>
       <div className={styles.list}>
         {items.map((item) => (
           <div key={item.name} className={styles.item}>

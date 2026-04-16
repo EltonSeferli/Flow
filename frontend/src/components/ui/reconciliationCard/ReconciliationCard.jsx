@@ -1,6 +1,7 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import { useMemo } from "react";
+import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./ReconciliationCard.module.css";
 
 const parseDateOnly = (value) => {
@@ -66,6 +67,7 @@ const resolveNextDueDate = (payment, now) => {
 };
 
 function ReconciliationCard({ payments = [] }) {
+  const { t, language } = useTranslate();
   const { upcomingThreeDays, next48Hours, next48HoursSummary } = useMemo(() => {
     const now = new Date();
     const inThreeDays = new Date(now);
@@ -96,12 +98,29 @@ function ReconciliationCard({ payments = [] }) {
       next48Hours,
       next48HoursSummary:
         next48Hours.length > 0
-          ? `You have ${next48Hours.length} payment${next48Hours.length > 1 ? "s" : ""} due in the next 48 hours: ${summaryItems}.`
-          : "No planned payments in the next 48 hours.",
+          ? t(
+              "components.reconciliation.next48WithCount",
+              "You have {count} payment{suffix} due in the next 48 hours: {items}.",
+              {
+                count: next48Hours.length,
+                suffix: next48Hours.length > 1 ? "s" : "",
+                items: summaryItems,
+              },
+            )
+          : t(
+              "components.reconciliation.noPlanned48h",
+              "No planned payments in the next 48 hours.",
+            ),
     };
-  }, [payments]);
+  }, [payments, t]);
 
-  const upcomingCountText = `${upcomingThreeDays.length} due in 3 days`;
+  const upcomingCountText = t(
+    "components.reconciliation.dueIn3Days",
+    "{count} due in 3 days",
+    {
+      count: upcomingThreeDays.length,
+    },
+  );
 
   return (
     <article className={styles.card}>
@@ -111,15 +130,27 @@ function ReconciliationCard({ payments = [] }) {
         </span>
 
         <div className={styles.headText}>
-          <h4>Upcoming Payments</h4>
-          <p>Keep near-term obligations visible at all times.</p>
+          <h4>
+            {t(
+              "components.reconciliation.upcomingPayments",
+              "Upcoming Payments",
+            )}
+          </h4>
+          <p>
+            {t(
+              "components.reconciliation.keepVisible",
+              "Keep near-term obligations visible at all times.",
+            )}
+          </p>
         </div>
 
         <span className={styles.headStat}>{upcomingCountText}</span>
       </div>
 
       <div className={styles.summaryPanel}>
-        <p className={styles.summaryLabel}>48-Hour Snapshot</p>
+        <p className={styles.summaryLabel}>
+          {t("components.reconciliation.snapshot48h", "48-Hour Snapshot")}
+        </p>
         <p className={styles.summaryText}>{next48HoursSummary}</p>
       </div>
 
@@ -130,11 +161,18 @@ function ReconciliationCard({ payments = [] }) {
               <div>
                 <span className={styles.listTitle}>{item.title}</span>
                 <span className={styles.listMeta}>
-                  Due{" "}
-                  {item.nextDueDate.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })}
+                  {t("recurring.duePrefix", "Due")}{" "}
+                  {item.nextDueDate.toLocaleDateString(
+                    language === "az"
+                      ? "az-AZ"
+                      : language === "ru"
+                        ? "ru-RU"
+                        : "en-US",
+                    {
+                      month: "short",
+                      day: "numeric",
+                    },
+                  )}
                 </span>
               </div>
               <span className={styles.amountPill}>
@@ -145,14 +183,20 @@ function ReconciliationCard({ payments = [] }) {
         </div>
       ) : (
         <p className={styles.emptyText}>
-          No payments are scheduled within the next 3 days.
+          {t(
+            "components.reconciliation.noPayments3Days",
+            "No payments are scheduled within the next 3 days.",
+          )}
         </p>
       )}
 
       <button
         type="button"
         className={styles.fab}
-        aria-label="Upcoming payments"
+        aria-label={t(
+          "components.reconciliation.upcomingPayments",
+          "Upcoming Payments",
+        )}
       >
         <EventRepeatRoundedIcon sx={{ fontSize: 20 }} />
       </button>

@@ -7,12 +7,14 @@ import React, {
   useState,
 } from "react";
 import { useAuth } from "./AuthContext";
+import { useTranslate } from "./TranslateContext";
 import { financexApi } from "../api/financexApi";
 
 const NotificationContext = createContext(null);
 
 export function NotificationProvider({ children }) {
   const { isAuthenticated } = useAuth();
+  const { t } = useTranslate();
   const [feed, setFeed] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -31,11 +33,17 @@ export function NotificationProvider({ children }) {
       const notifications = await financexApi.getNotifications();
       setFeed(Array.isArray(notifications) ? notifications : []);
     } catch (loadError) {
-      setError(loadError.message || "Bildirisler yuklenmedi.");
+      setError(
+        loadError.message ||
+          t(
+            "components.notificationCenter.loadFailed",
+            "Notifications failed to load.",
+          ),
+      );
     } finally {
       setIsLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, t]);
 
   useEffect(() => {
     void loadNotifications();
@@ -61,10 +69,16 @@ export function NotificationProvider({ children }) {
         await financexApi.markNotificationAsRead(notificationId);
         await loadNotifications();
       } catch (markError) {
-        setError(markError.message || "Bildiriş oxunmuş kimi işarələnmədi.");
+        setError(
+          markError.message ||
+            t(
+              "components.notificationCenter.markAsReadFailed",
+              "Notification could not be marked as read.",
+            ),
+        );
       }
     },
-    [isAuthenticated, loadNotifications],
+    [isAuthenticated, loadNotifications, t],
   );
 
   const markAllAsRead = useCallback(async () => {
@@ -76,9 +90,15 @@ export function NotificationProvider({ children }) {
       await financexApi.markAllNotificationsAsRead();
       await loadNotifications();
     } catch (markError) {
-      setError(markError.message || "Bildirişlər oxunmuş kimi işarələnmədi.");
+      setError(
+        markError.message ||
+          t(
+            "components.notificationCenter.markAllFailed",
+            "Notifications could not be marked as read.",
+          ),
+      );
     }
-  }, [isAuthenticated, loadNotifications]);
+  }, [isAuthenticated, loadNotifications, t]);
 
   const unreadCount = useMemo(
     () => feed.filter((notification) => !notification.isRead).length,

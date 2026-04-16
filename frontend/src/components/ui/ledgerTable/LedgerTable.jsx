@@ -1,4 +1,5 @@
 import styles from "./LedgerTable.module.css";
+import { useTranslate } from "../../../context/TranslateContext";
 
 function LedgerTable({
   rows,
@@ -10,6 +11,7 @@ function LedgerTable({
   onPageChange,
   onRowClick,
 }) {
+  const { t } = useTranslate();
   const hasRows = rows.length > 0;
   const startItem = hasRows ? (currentPage - 1) * pageSize + 1 : 0;
   const endItem = hasRows
@@ -21,13 +23,15 @@ function LedgerTable({
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Type</th>
-            <th>From Account</th>
-            <th>To Account</th>
-            <th>Category</th>
-            <th>Amount</th>
+            <th>{t("components.ledgerTable.date", "Date")}</th>
+            <th>{t("components.addRecordModal.description", "Description")}</th>
+            <th>{t("components.ledgerTable.type", "Type")}</th>
+            <th>
+              {t("components.addRecordModal.fromAccount", "From Account")}
+            </th>
+            <th>{t("components.addRecordModal.toAccount", "To Account")}</th>
+            <th>{t("components.addRecordModal.category", "Category")}</th>
+            <th>{t("components.addRecordModal.amount", "Amount")}</th>
           </tr>
         </thead>
         <tbody>
@@ -44,7 +48,13 @@ function LedgerTable({
                   <span
                     className={`${styles.tag} ${styles[row.type.toLowerCase()]}`}
                   >
-                    {row.type}
+                    {row.type === "INCOME"
+                      ? t("transactions.typeIncome", "Income")
+                      : row.type === "EXPENSE"
+                        ? t("transactions.typeExpense", "Expense")
+                        : row.type === "TRANSFER"
+                          ? t("transactions.typeTransfer", "Transfer")
+                          : row.type}
                   </span>
                 </td>
                 <td>{row.from}</td>
@@ -67,8 +77,11 @@ function LedgerTable({
             <tr>
               <td colSpan={7} className={styles.emptyCell}>
                 {isLoading
-                  ? "Loading transactions..."
-                  : "No transactions found."}
+                  ? t(
+                      "components.ledgerTable.loading",
+                      "Loading transactions...",
+                    )
+                  : t("components.ledgerTable.empty", "No transactions found.")}
               </td>
             </tr>
           )}
@@ -77,7 +90,8 @@ function LedgerTable({
 
       <div className={styles.footer}>
         <p>
-          Items per page: <strong>{pageSize}</strong>
+          {t("components.ledgerTable.itemsPerPage", "Items per page")}:{" "}
+          <strong>{pageSize}</strong>
         </p>
         <div className={styles.footerRight}>
           <p>
@@ -90,10 +104,11 @@ function LedgerTable({
               onClick={() => onPageChange?.(currentPage - 1)}
               disabled={isLoading || currentPage <= 1}
             >
-              Previous
+              {t("components.ledgerTable.previous", "Previous")}
             </button>
             <span className={styles.pageLabel}>
-              Page {currentPage} / {totalPages}
+              {t("components.ledgerTable.page", "Page")} {currentPage} /{" "}
+              {totalPages}
             </span>
             <button
               type="button"
@@ -101,7 +116,7 @@ function LedgerTable({
               onClick={() => onPageChange?.(currentPage + 1)}
               disabled={isLoading || currentPage >= totalPages}
             >
-              Next
+              {t("components.ledgerTable.next", "Next")}
             </button>
           </div>
         </div>

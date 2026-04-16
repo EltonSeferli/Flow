@@ -2,11 +2,13 @@ import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import { useEffect, useState } from "react";
 import { financexApi } from "../../../api/financexApi";
+import { useTranslate } from "../../../context/TranslateContext";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
 import styles from "./QuickTransferPanel.module.css";
 
 function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
+  const { t } = useTranslate();
   const [fromAccountId, setFromAccountId] = useState("");
   const [toAccountId, setToAccountId] = useState("");
   const [amount, setAmount] = useState("");
@@ -41,17 +43,32 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
 
     const parsedAmount = Number(amount);
     if (!fromAccountId || !toAccountId) {
-      setError("From ve To account secimi mutleqdir.");
+      setError(
+        t(
+          "transactions.transferBothAccountsRequired",
+          "Both From and To Account are required for TRANSFER.",
+        ),
+      );
       return;
     }
 
     if (String(fromAccountId) === String(toAccountId)) {
-      setError("Gonderen ve alan hesab eyni ola bilmez.");
+      setError(
+        t(
+          "transactions.transferAccountsMustDiffer",
+          "From and To Account cannot be the same.",
+        ),
+      );
       return;
     }
 
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setError("Mebleg 0-dan boyuk numeric deyer olmalidir.");
+      setError(
+        t(
+          "transactions.amountMustBePositive",
+          "Amount must be a positive numeric value.",
+        ),
+      );
       return;
     }
 
@@ -63,14 +80,25 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
         amount: parsedAmount,
         from_account_id: Number(fromAccountId),
         to_account_id: Number(toAccountId),
-        description: "Quick transfer",
+        description: t(
+          "components.quickTransferPanel.quickTransfer",
+          "Quick transfer",
+        ),
       });
 
       setAmount("");
-      setSuccessMessage("Transfer ugurla tamamlandi.");
+      setSuccessMessage(
+        t(
+          "components.quickTransferPanel.success",
+          "Transfer completed successfully.",
+        ),
+      );
       await onTransferSuccess?.();
     } catch (transferError) {
-      setError(transferError.message || "Transfer ugursuz oldu.");
+      setError(
+        transferError.message ||
+          t("components.quickTransferPanel.failed", "Transfer failed."),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -82,12 +110,19 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
         <span className={styles.iconWrap}>
           <SwapHorizRoundedIcon sx={{ fontSize: 16 }} />
         </span>
-        <h3>Quick Transfer between Accounts</h3>
+        <h3>
+          {t(
+            "components.quickTransferPanel.title",
+            "Quick Transfer between Accounts",
+          )}
+        </h3>
       </div>
 
       <div className={styles.formGrid}>
         <label className={styles.field}>
-          <span>From Account</span>
+          <span>
+            {t("components.addRecordModal.fromAccount", "From Account")}
+          </span>
           <div className={styles.selectWrap}>
             <select
               className={styles.select}
@@ -99,7 +134,9 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
                 }
               }}
             >
-              <option value="">Select source</option>
+              <option value="">
+                {t("components.addRecordModal.selectSource", "Select source")}
+              </option>
               {accounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
@@ -113,14 +150,19 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
         <div className={styles.arrow}>→</div>
 
         <label className={styles.field}>
-          <span>To Account</span>
+          <span>{t("components.addRecordModal.toAccount", "To Account")}</span>
           <div className={styles.selectWrap}>
             <select
               className={styles.select}
               value={toAccountId}
               onChange={(event) => setToAccountId(event.target.value)}
             >
-              <option value="">Select destination</option>
+              <option value="">
+                {t(
+                  "components.addRecordModal.selectDestination",
+                  "Select destination",
+                )}
+              </option>
               {availableDestinationAccounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
@@ -132,7 +174,15 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
         </label>
 
         <label className={styles.field}>
-          <span>Amount ({selectedFromAccount?.currency || "AZN"})</span>
+          <span>
+            {t(
+              "components.quickTransferPanel.amountWithCurrency",
+              "Amount ({currency})",
+              {
+                currency: selectedFromAccount?.currency || "AZN",
+              },
+            )}
+          </span>
           <input
             type="number"
             step="0.01"
@@ -145,14 +195,22 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
         </label>
       </div>
 
-      <ErrorBanner message={error || successMessage} />
+      <ErrorBanner message={error} />
+      {successMessage ? (
+        <p className={styles.successMessage}>{successMessage}</p>
+      ) : null}
 
       <div className={styles.actions}>
         <Button
           onClick={handleTransfer}
           disabled={isSubmitting || accounts.length < 2}
         >
-          {isSubmitting ? "Transferring..." : "Confirm Transfer"}
+          {isSubmitting
+            ? t("components.quickTransferPanel.transferring", "Transferring...")
+            : t(
+                "components.quickTransferPanel.confirmTransfer",
+                "Confirm Transfer",
+              )}
         </Button>
       </div>
     </section>

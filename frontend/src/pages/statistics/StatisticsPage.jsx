@@ -7,10 +7,12 @@ import FinancialHealthSummaryCard from "../../components/ui/financialHealthSumma
 import HistoricalDeltaTable from "../../components/ui/historicalDeltaTable/HistoricalDeltaTable";
 import MiniStatCard from "../../components/ui/miniStatCard/MiniStatCard";
 import { financexApi } from "../../api/financexApi";
+import { useTranslate } from "../../context/TranslateContext";
 import { formatCurrency } from "../../utils/format";
 import styles from "./StatisticsPage.module.css";
 
 function StatisticsPage() {
+  const { t } = useTranslate();
   const [accounts, setAccounts] = useState([]);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [expenseBreakdown, setExpenseBreakdown] = useState([]);
@@ -54,7 +56,10 @@ function StatisticsPage() {
         setCashFlowTrend(cashFlowData?.trend || []);
         setAccounts(accountsData || []);
       } catch (loadError) {
-        setError(loadError.message || "Statistika datasi yuklenmedi.");
+        setError(
+          loadError.message ||
+            t("statistics.loadFailed", "Statistics data failed to load."),
+        );
       }
     };
 
@@ -79,11 +84,11 @@ function StatisticsPage() {
           status:
             item.month_key ===
             cashFlowTrend[cashFlowTrend.length - 1]?.month_key
-              ? "Live"
-              : "Closed",
+              ? t("statistics.live", "Live")
+              : t("statistics.closed", "Closed"),
         };
       });
-  }, [cashFlowTrend]);
+  }, [cashFlowTrend, t]);
 
   const totalAccountBalance = accounts.reduce(
     (sum, account) => sum + Number(account.balance || 0),
@@ -110,7 +115,10 @@ function StatisticsPage() {
       anchor.remove();
       URL.revokeObjectURL(downloadUrl);
     } catch (exportError) {
-      setError(exportError.message || "Excel export ugursuz oldu.");
+      setError(
+        exportError.message ||
+          t("statistics.exportFailed", "Excel export failed."),
+      );
     } finally {
       setIsExporting(false);
     }
@@ -119,8 +127,11 @@ function StatisticsPage() {
   return (
     <section className={styles.page}>
       <Header
-        title="Statistics & Analytics"
-        searchPlaceholder="Search report..."
+        title={t("statistics.pageTitle", "Statistics & Analytics")}
+        searchPlaceholder={t(
+          "statistics.searchPlaceholder",
+          "Search report...",
+        )}
       />
 
       <FinancialHealthSummaryCard
@@ -129,7 +140,13 @@ function StatisticsPage() {
         monthlyIncome={formatCurrency(summary.income, "AZN")}
         pendingDebts={formatCurrency(summary.expense, "AZN")}
         ratioValue={expenseToIncomePercent}
-        ratioLabel={`${expenseToIncomePercent}% expense to income ratio`}
+        ratioLabel={t(
+          "statistics.ratioLabel",
+          "{value}% expense to income ratio",
+          {
+            value: expenseToIncomePercent,
+          },
+        )}
       />
 
       <ErrorBanner message={error} />
@@ -144,13 +161,16 @@ function StatisticsPage() {
 
       <div className={styles.miniStatsGrid}>
         <MiniStatCard
-          title="Total Account Balance"
+          title={t("statistics.totalAccountBalance", "Total Account Balance")}
           value={formatCurrency(totalAccountBalance, "AZN")}
           accent="primary"
         />
         <MiniStatCard
-          title="Top Income Category"
-          value={incomeBreakdown[0]?.category_name || "N/A"}
+          title={t("statistics.topIncomeCategory", "Top Income Category")}
+          value={
+            incomeBreakdown[0]?.category_name ||
+            t("statistics.notAvailable", "N/A")
+          }
           badge={
             incomeBreakdown[0]
               ? `${Math.round(incomeBreakdown[0].percentage)}%`
@@ -158,8 +178,11 @@ function StatisticsPage() {
           }
         />
         <MiniStatCard
-          title="Top Expense Category"
-          value={expenseBreakdown[0]?.category_name || "N/A"}
+          title={t("statistics.topExpenseCategory", "Top Expense Category")}
+          value={
+            expenseBreakdown[0]?.category_name ||
+            t("statistics.notAvailable", "N/A")
+          }
           badge={
             expenseBreakdown[0]
               ? `${Math.round(expenseBreakdown[0].percentage)}%`
