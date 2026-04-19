@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
+import Input from "../input/Input";
+import Select from "../select/Select";
 import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./AddRecordModal.module.css";
 
@@ -52,6 +54,31 @@ function AddRecordModal({
       (category) => String(category.id) === String(formState.category_id),
     );
   }, [filteredCategories, formState.category_id]);
+
+  const selectedAccountCurrency = useMemo(() => {
+    const isIncome = formState.type === "INCOME";
+    let accountId = "";
+
+    if (isIncome) {
+      accountId = formState.to_account_id;
+    } else {
+      accountId = formState.from_account_id;
+    }
+
+    if (!accountId) {
+      return "AZN";
+    }
+
+    const account = accounts.find(
+      (acc) => String(acc.id) === String(accountId),
+    );
+    return account?.currency || "AZN";
+  }, [
+    accounts,
+    formState.from_account_id,
+    formState.to_account_id,
+    formState.type,
+  ]);
 
   const isGoalCategory = selectedCategory?.name === "Goal";
 
@@ -157,7 +184,7 @@ function AddRecordModal({
           <label className={styles.label} htmlFor="type">
             {t("components.addRecordModal.transactionType", "Transaction Type")}
           </label>
-          <select
+          <Select
             id="type"
             name="type"
             className={styles.input}
@@ -173,12 +200,12 @@ function AddRecordModal({
             <option value="TRANSFER">
               {t("transactions.typeTransfer", "Transfer")}
             </option>
-          </select>
+          </Select>
 
           <label className={styles.label} htmlFor="category_id">
             {t("components.addRecordModal.category", "Category")}
           </label>
-          <select
+          <Select
             id="category_id"
             name="category_id"
             className={styles.input}
@@ -205,14 +232,14 @@ function AddRecordModal({
                 )}
               </option>
             )}
-          </select>
+          </Select>
 
           {isGoalCategory ? (
             <>
               <label className={styles.label} htmlFor="goal_id">
                 {t("components.addRecordModal.goal", "Goal")}
               </label>
-              <select
+              <Select
                 id="goal_id"
                 name="goal_id"
                 className={styles.input}
@@ -237,7 +264,7 @@ function AddRecordModal({
                     )}
                   </option>
                 )}
-              </select>
+              </Select>
             </>
           ) : null}
 
@@ -246,7 +273,7 @@ function AddRecordModal({
               <label className={styles.label} htmlFor="from_account_id">
                 {t("components.addRecordModal.fromAccount", "From Account")}
               </label>
-              <select
+              <Select
                 id="from_account_id"
                 name="from_account_id"
                 className={styles.input}
@@ -262,14 +289,14 @@ function AddRecordModal({
                     {account.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className={styles.label} htmlFor="to_account_id">
                 {t("components.addRecordModal.toAccount", "To Account")}
               </label>
-              <select
+              <Select
                 id="to_account_id"
                 name="to_account_id"
                 className={styles.input}
@@ -288,7 +315,7 @@ function AddRecordModal({
                     {account.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -296,11 +323,12 @@ function AddRecordModal({
             {t("components.addRecordModal.amount", "Amount")}
           </label>
           <div className={styles.balanceWrap}>
-            <input
+            <Input
               id="amount"
               name="amount"
               className={styles.balanceInput}
               type="number"
+              variant="bare"
               step="0.01"
               min="0"
               placeholder="0.00"
@@ -308,7 +336,9 @@ function AddRecordModal({
               onChange={handleChange}
               required
             />
-            <span className={styles.balanceSuffix}>AZN</span>
+            <span className={styles.balanceSuffix}>
+              {selectedAccountCurrency}
+            </span>
           </div>
 
           <label className={styles.label} htmlFor="description">

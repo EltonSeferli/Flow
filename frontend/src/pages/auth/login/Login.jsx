@@ -6,6 +6,7 @@ import { financexApi } from "../../../api/financexApi";
 import { useAuth } from "../../../context/AuthContext";
 import { useTranslate } from "../../../context/TranslateContext";
 import ErrorBanner from "../../../components/ui/errorBanner/ErrorBanner";
+import Input from "../../../components/ui/input/Input";
 import styles from "./Login.module.css";
 
 function Login() {
@@ -175,7 +176,7 @@ function Login() {
           <label className={styles.label} htmlFor="email">
             {t("auth.emailAddress", "Email Address")}
           </label>
-          <input
+          <Input
             id="email"
             className={styles.input}
             type="email"
@@ -193,7 +194,7 @@ function Login() {
               {t("auth.forgotPassword", "Forgot Password?")}
             </button>
           </div>
-          <input
+          <Input
             id="password"
             className={styles.input}
             type="password"
@@ -232,7 +233,7 @@ function Login() {
           <label className={styles.label} htmlFor="verificationCode">
             {t("auth.sixDigitCode", "6 Digit Code")}
           </label>
-          <input
+          <Input
             id="verificationCode"
             className={styles.input}
             type="text"

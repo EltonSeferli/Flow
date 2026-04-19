@@ -14,10 +14,11 @@
 .card {
   width: 100%;
   max-width: 640px;
-  background: #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafe 100%);
   border: 1px solid #e8eaf0;
-  border-radius: 8px;
+  border-radius: 18px;
   padding: 42px 40px 34px;
+  box-shadow: 0 16px 40px rgba(18, 35, 124, 0.06);
 }
 
 .title {
@@ -52,16 +53,23 @@
 
 .input {
   height: 54px;
-  border: 1px solid #e4e7ee;
+  border: 0;
+  border-bottom: 1px solid #e4e7ee;
   border-radius: 0;
-  padding: 0 14px;
-  background: #fff;
+  padding: 0;
+  background: transparent;
   color: #2a3240;
   font-size: 16px;
+  transition: border-color 160ms ease;
 }
 
 .input::placeholder {
   color: #a1acb8;
+}
+
+.input:focus {
+  outline: none;
+  border-bottom-color: #13237c;
 }
 
 .twoCol {
@@ -72,18 +80,18 @@
 
 .balanceWrap {
   height: 54px;
-  border: 1px solid #e4e7ee;
+  border-bottom: 1px solid #e4e7ee;
   display: flex;
   align-items: center;
-  padding-right: 14px;
-  background: #fff;
+  padding-right: 0;
+  background: transparent;
 }
 
 .balanceInput {
   flex: 1;
   height: 100%;
   border: 0;
-  padding: 0 14px;
+  padding: 0;
   font-size: 30px;
   font-weight: 700;
   color: #2a3240;
@@ -105,10 +113,11 @@
 }
 
 .textarea {
-  border: 1px solid #e4e7ee;
+  border: 0;
+  border-bottom: 1px solid #e4e7ee;
   border-radius: 0;
-  padding: 14px;
-  background: #fff;
+  padding: 14px 0;
+  background: transparent;
   color: #2a3240;
   font-size: 16px;
   resize: vertical;
@@ -117,6 +126,11 @@
 
 .textarea::placeholder {
   color: #a1acb8;
+}
+
+.textarea:focus {
+  outline: none;
+  border-bottom-color: #13237c;
 }
 
 .actions {

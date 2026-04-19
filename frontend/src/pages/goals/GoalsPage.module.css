@@ -12,9 +12,8 @@
 }
 
 .heroText h1 {
-  font-size: 58px;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: 50px;
+  font-weight: 500;
   color: var(--color-primary);
 }
 
@@ -300,7 +299,7 @@
 .addGoalCard {
   border: 2px dashed var(--color-border);
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: none;
   min-height: 272px;
   color: #2a2f3c;
   padding: var(--space-4);
@@ -311,6 +310,23 @@
   gap: var(--space-3);
   text-align: center;
   cursor: pointer;
+  transition:
+    transform var(--transition-base),
+    border-color var(--transition-base),
+    background-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.addGoalCard:hover,
+.addGoalCard:focus-visible {
+  transform: translateY(-2px);
+  border-color: #bcc8e8;
+  box-shadow: 0 12px 28px rgba(19, 35, 124, 0.1);
+}
+
+.addGoalCard:hover .addIcon,
+.addGoalCard:focus-visible .addIcon {
+  transform: scale(1.06);
 }
 
 .addGoalCard strong {
@@ -356,6 +372,7 @@
   justify-content: center;
   background: #edf0f6;
   color: var(--color-primary);
+  transition: transform var(--transition-base);
 }
 
 .projectionCard {
@@ -426,7 +443,7 @@
 
 @media (max-width: 1320px) {
   .heroText h1 {
-    font-size: 46px;
+    font-size: 44px;
   }
 
   .heroText p {
@@ -491,7 +508,9 @@
 
 @media (max-width: 760px) {
   .heroText h1 {
-    font-size: 30px;
+    font-size: 32px;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
   }
 
   .heroText p {

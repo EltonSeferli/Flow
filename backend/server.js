@@ -1,8 +1,9 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 const dotenv = require("dotenv");
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, ".env") });
 
 const { sequelize } = require("./models");
 const { runMigrations } = require("./migrations");
@@ -13,12 +14,16 @@ const categoriesRoutes = require("./routes/categories.routes");
 const goalsRoutes = require("./routes/goals.routes");
 const recurringRoutes = require("./routes/recurring.routes");
 const statisticsRoutes = require("./routes/statistics.routes");
+const currenciesRoutes = require("./routes/currencies.routes");
 const {
   dispatchTelegramForAllUsers,
 } = require("./services/telegramNotifications.service");
 const {
   startTelegramConnectPolling,
 } = require("./services/telegramConnect.service");
+const {
+  startExchangeRatesScheduler,
+} = require("./services/exchangeRates.service");
 
 const PORT = process.env.PORT;
 const app = express();
@@ -37,6 +42,7 @@ app.use("/api/categories", categoriesRoutes);
 app.use("/api/goals", goalsRoutes);
 app.use("/api/recurring", recurringRoutes);
 app.use("/api/stats", statisticsRoutes);
+app.use("/api", currenciesRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -78,6 +84,8 @@ const startServer = async () => {
     console.log("✓ Models synced");
 
     await runMigrations(sequelize);
+
+    await startExchangeRatesScheduler();
 
     startTelegramConnectPolling();
 

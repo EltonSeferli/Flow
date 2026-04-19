@@ -5,8 +5,15 @@
   overflow: hidden;
 }
 
+.tableScroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
 .table {
   width: 100%;
+  min-width: 860px;
   border-collapse: collapse;
 }
 
@@ -143,8 +150,7 @@
 
 @media (max-width: 1100px) {
   .table {
-    display: block;
-    overflow-x: auto;
+    min-width: 760px;
   }
 }
 

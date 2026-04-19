@@ -1,5 +1,3 @@
-import EditRoundedIcon from "@mui/icons-material/EditRounded";
-import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
 import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./AccountSummaryCard.module.css";
@@ -10,7 +8,7 @@ function AccountSummaryCard({
   accountType,
   balance,
   currency,
-  onMenuClick,
+  onDetailsClick,
 }) {
   const { t } = useTranslate();
 
@@ -21,9 +19,6 @@ function AccountSummaryCard({
           <span className={styles.iconWrap}>{icon}</span>
           <h3>{title}</h3>
         </div>
-        <button type="button" className={styles.menuBtn} onClick={onMenuClick}>
-          <EditRoundedIcon sx={{ fontSize: 18 }} />
-        </button>
       </div>
 
       <p className={styles.accountType}>{accountType}</p>
@@ -35,11 +30,11 @@ function AccountSummaryCard({
       </p>
 
       <div className={styles.actions}>
-        <button type="button" className={styles.linkBtn}>
-          <SwapHorizRoundedIcon sx={{ fontSize: 14 }} />
-          {t("transactions.typeTransfer", "Transfer")}
-        </button>
-        <button type="button" className={styles.linkBtn}>
+        <button
+          type="button"
+          className={styles.linkBtn}
+          onClick={onDetailsClick}
+        >
           <VisibilityRoundedIcon sx={{ fontSize: 14 }} />
           {t("goals.details", "Details")}
         </button>

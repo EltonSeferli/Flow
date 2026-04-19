@@ -58,6 +58,16 @@ export const financexApi = {
 
   getAccounts: () => apiRequest("/accounts"),
 
+  getCurrencies: () => apiRequest("/currencies"),
+
+  getPopularCurrencies: () => apiRequest("/popularCurrencies"),
+
+  convertCurrency: (payload) =>
+    apiRequest("/currencies/convert", {
+      method: "POST",
+      body: payload,
+    }),
+
   createAccount: (payload) =>
     apiRequest("/accounts", {
       method: "POST",

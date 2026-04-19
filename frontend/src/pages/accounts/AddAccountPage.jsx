@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/ui/button/Button";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
+import Input from "../../components/ui/input/Input";
+import Select from "../../components/ui/select/Select";
 import { financexApi } from "../../api/financexApi";
 import { useTranslate } from "../../context/TranslateContext";
 import styles from "./AddAccountPage.module.css";
@@ -105,7 +107,7 @@ function AddAccountPage() {
             <label className={styles.label} htmlFor="name">
               {t("addAccount.accountName", "Account Name")}
             </label>
-            <input
+            <Input
               id="name"
               name="name"
               className={styles.input}
@@ -123,7 +125,7 @@ function AddAccountPage() {
                 <label className={styles.label} htmlFor="type">
                   {t("addAccount.accountType", "Account Type")}
                 </label>
-                <select
+                <Select
                   id="type"
                   name="type"
                   className={styles.input}
@@ -135,14 +137,14 @@ function AddAccountPage() {
                       {option.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
                 <label className={styles.label} htmlFor="currency">
                   {t("addAccount.currency", "Currency")}
                 </label>
-                <select
+                <Select
                   id="currency"
                   name="currency"
                   className={styles.input}
@@ -154,7 +156,7 @@ function AddAccountPage() {
                       {option.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -162,11 +164,12 @@ function AddAccountPage() {
               {t("addAccount.initialBalance", "Initial Balance")}
             </label>
             <div className={styles.balanceWrap}>
-              <input
+              <Input
                 id="balance"
                 name="balance"
                 className={styles.balanceInput}
                 type="number"
+                variant="bare"
                 step="0.01"
                 placeholder="0.00"
                 value={formState.balance}

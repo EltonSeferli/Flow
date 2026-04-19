@@ -36,39 +36,44 @@ function HistoricalDeltaTable({ rows, onDownload, isDownloading = false }) {
         </button>
       </div>
 
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>
-              {t(
-                "components.historicalDelta.reportingPeriod",
-                "Reporting Period",
-              )}
-            </th>
-            <th>
-              {t("components.historicalDelta.grossRevenue", "Gross Revenue")}
-            </th>
-            <th>
-              {t("components.historicalDelta.operatingCost", "Operating Cost")}
-            </th>
-            <th>{t("components.historicalDelta.netMargin", "Net Margin")}</th>
-            <th>{t("components.historicalDelta.status", "Status")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id || row.period}>
-              <td>{row.period}</td>
-              <td>{row.revenue}</td>
-              <td>{row.cost}</td>
-              <td className={styles.margin}>{row.margin}</td>
-              <td>
-                <span className={styles.badge}>{row.status}</span>
-              </td>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th>
+                {t(
+                  "components.historicalDelta.reportingPeriod",
+                  "Reporting Period",
+                )}
+              </th>
+              <th>
+                {t("components.historicalDelta.grossRevenue", "Gross Revenue")}
+              </th>
+              <th>
+                {t(
+                  "components.historicalDelta.operatingCost",
+                  "Operating Cost",
+                )}
+              </th>
+              <th>{t("components.historicalDelta.netMargin", "Net Margin")}</th>
+              <th>{t("components.historicalDelta.status", "Status")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id || row.period}>
+                <td>{row.period}</td>
+                <td>{row.revenue}</td>
+                <td>{row.cost}</td>
+                <td className={styles.margin}>{row.margin}</td>
+                <td>
+                  <span className={styles.badge}>{row.status}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

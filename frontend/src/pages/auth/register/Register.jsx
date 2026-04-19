@@ -5,6 +5,7 @@ import { financexApi } from "../../../api/financexApi";
 import { useAuth } from "../../../context/AuthContext";
 import { useTranslate } from "../../../context/TranslateContext";
 import ErrorBanner from "../../../components/ui/errorBanner/ErrorBanner";
+import Input from "../../../components/ui/input/Input";
 import styles from "./Register.module.css";
 
 function Register() {
@@ -198,7 +199,7 @@ function Register() {
           <label className={styles.label} htmlFor="fullName">
             {t("auth.fullName", "Full Name")}
           </label>
-          <input
+          <Input
             id="fullName"
             className={styles.input}
             type="text"
@@ -211,7 +212,7 @@ function Register() {
           <label className={styles.label} htmlFor="email">
             {t("auth.emailAddress", "Email Address")}
           </label>
-          <input
+          <Input
             id="email"
             className={styles.input}
             type="email"
@@ -224,7 +225,7 @@ function Register() {
           <label className={styles.label} htmlFor="password">
             {t("auth.password", "Password")}
           </label>
-          <input
+          <Input
             id="password"
             className={styles.input}
             type="password"
@@ -237,7 +238,7 @@ function Register() {
           <label className={styles.label} htmlFor="confirmPassword">
             {t("auth.confirmPassword", "Confirm Password")}
           </label>
-          <input
+          <Input
             id="confirmPassword"
             className={styles.input}
             type="password"
@@ -276,7 +277,7 @@ function Register() {
           <label className={styles.label} htmlFor="verificationCode">
             {t("auth.sixDigitCode", "6 Digit Code")}
           </label>
-          <input
+          <Input
             id="verificationCode"
             className={styles.input}
             type="text"

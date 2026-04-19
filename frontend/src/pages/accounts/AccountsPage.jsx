@@ -5,11 +5,11 @@ import AddCircleRoundedIcon from "@mui/icons-material/AddCircleRounded";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Header from "../../components/layouts/header/Header";
 import AccountSummaryCard from "../../components/ui/accountSummaryCard/AccountSummaryCard";
 import AccountUtilizationCard from "../../components/ui/accountUtilizationCard/AccountUtilizationCard";
 import Button from "../../components/ui/button/Button";
+import AddAccountModal from "../../components/ui/addAccountModal/AddAccountModal";
 import EditAccountModal from "../../components/ui/editAccountModal/EditAccountModal";
 import ConfirmModal from "../../components/ui/confirmModal/ConfirmModal";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
@@ -20,11 +20,11 @@ import { useTranslate } from "../../context/TranslateContext";
 import styles from "./AccountsPage.module.css";
 
 function AccountsPage() {
-  const navigate = useNavigate();
   const { t } = useTranslate();
   const [accounts, setAccounts] = useState([]);
   const [error, setError] = useState("");
   const [selectedAccount, setSelectedAccount] = useState(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({
     name: "",
@@ -249,7 +249,7 @@ function AccountsPage() {
           </p>
         </div>
 
-        <Button onClick={() => navigate("/accounts/new")}>
+        <Button onClick={() => setIsAddOpen(true)}>
           <AddCircleRoundedIcon sx={{ fontSize: 16 }} />
           {t("accounts.addNewAccount", "Add New Account")}
         </Button>
@@ -294,7 +294,7 @@ function AccountsPage() {
             <div key={card.id} className={styles.slideItem}>
               <AccountSummaryCard
                 {...card}
-                onMenuClick={() => openEditModal(card.account)}
+                onDetailsClick={() => openEditModal(card.account)}
               />
             </div>
           ))}
@@ -320,6 +320,13 @@ function AccountsPage() {
         onClose={closeEditModal}
         onSave={handleEditSave}
         onDelete={handleDeleteAccount}
+      />
+
+      <AddAccountModal
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onCreated={loadAccounts}
+        selectedAccount={null}
       />
 
       <ConfirmModal

@@ -701,6 +701,153 @@ const migrations = [
       }
     },
   },
+  {
+    id: "016_create_exchange_rates_table",
+    description:
+      "Create exchange_rates table and ensure columns for rate sync metadata",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") {
+          return item;
+        }
+
+        if (item && typeof item.tableName === "string") {
+          return item.tableName;
+        }
+
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("exchange_rates")) {
+        await queryInterface.createTable("exchange_rates", {
+          id: {
+            type: DataTypes.INTEGER.UNSIGNED,
+            autoIncrement: true,
+            primaryKey: true,
+            allowNull: false,
+          },
+          base_currency: {
+            type: DataTypes.STRING(3),
+            allowNull: false,
+          },
+          target_currency: {
+            type: DataTypes.STRING(3),
+            allowNull: false,
+          },
+          rate: {
+            type: DataTypes.DECIMAL(18, 6),
+            allowNull: false,
+          },
+          time_last_update_unix: {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: true,
+          },
+          time_last_update_utc: {
+            type: DataTypes.STRING(64),
+            allowNull: true,
+          },
+          is_popular: {
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false,
+          },
+          created_at: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+          updated_at: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW,
+          },
+        });
+
+        console.log("✓ Migration 016a: Created 'exchange_rates' table");
+      }
+
+      const table = await queryInterface.describeTable("exchange_rates");
+
+      if (!table.base_currency) {
+        await queryInterface.addColumn("exchange_rates", "base_currency", {
+          type: DataTypes.STRING(3),
+          allowNull: false,
+          defaultValue: "USD",
+        });
+      }
+
+      if (!table.target_currency) {
+        await queryInterface.addColumn("exchange_rates", "target_currency", {
+          type: DataTypes.STRING(3),
+          allowNull: false,
+          defaultValue: "USD",
+        });
+      }
+
+      if (!table.rate) {
+        await queryInterface.addColumn("exchange_rates", "rate", {
+          type: DataTypes.DECIMAL(18, 6),
+          allowNull: false,
+          defaultValue: 1,
+        });
+      }
+
+      if (!table.time_last_update_unix) {
+        await queryInterface.addColumn(
+          "exchange_rates",
+          "time_last_update_unix",
+          {
+            type: DataTypes.BIGINT.UNSIGNED,
+            allowNull: true,
+          },
+        );
+      }
+
+      if (!table.time_last_update_utc) {
+        await queryInterface.addColumn(
+          "exchange_rates",
+          "time_last_update_utc",
+          {
+            type: DataTypes.STRING(64),
+            allowNull: true,
+          },
+        );
+      }
+
+      if (!table.is_popular) {
+        await queryInterface.addColumn("exchange_rates", "is_popular", {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        });
+      }
+
+      const indexes = await queryInterface.showIndex("exchange_rates");
+      const indexNames = new Set((indexes || []).map((index) => index.name));
+
+      if (!indexNames.has("uq_exchange_rates_base_target")) {
+        await queryInterface.addIndex(
+          "exchange_rates",
+          ["base_currency", "target_currency"],
+          {
+            unique: true,
+            name: "uq_exchange_rates_base_target",
+          },
+        );
+      }
+
+      if (!indexNames.has("idx_exchange_rates_popular")) {
+        await queryInterface.addIndex("exchange_rates", ["is_popular"], {
+          name: "idx_exchange_rates_popular",
+        });
+      }
+
+      console.log(
+        "✓ Migration 016b: Ensured exchange_rates columns and indexes",
+      );
+    },
+  },
 ];
 
 /**

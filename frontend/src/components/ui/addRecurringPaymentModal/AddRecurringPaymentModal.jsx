@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
+import Input from "../input/Input";
 import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./AddRecurringPaymentModal.module.css";
 
@@ -91,6 +92,16 @@ function AddRecurringPaymentModal({
   const goalOptions = useMemo(() => goals || [], [goals]);
   const hasGoalOptions = goalOptions.length > 0 || Boolean(formState.goal_id);
 
+  const selectedAccountCurrency = useMemo(() => {
+    if (!formState.account_id) {
+      return "AZN";
+    }
+    const account = accountOptions.find(
+      (acc) => String(acc.id) === String(formState.account_id),
+    );
+    return account?.currency || "AZN";
+  }, [accountOptions, formState.account_id]);
+
   if (!isOpen) {
     return null;
   }
@@ -149,7 +160,7 @@ function AddRecurringPaymentModal({
               "Payment Title",
             )}
           </label>
-          <input
+          <Input
             id="title"
             name="title"
             className={styles.input}
@@ -232,7 +243,7 @@ function AddRecurringPaymentModal({
           <label className={styles.label} htmlFor="due_date">
             {t("recurring.nextDueDate", "Due Date")}
           </label>
-          <input
+          <Input
             id="due_date"
             name="due_date"
             className={styles.input}
@@ -246,11 +257,12 @@ function AddRecurringPaymentModal({
             {t("components.addRecordModal.amount", "Amount")}
           </label>
           <div className={styles.balanceWrap}>
-            <input
+            <Input
               id="amount"
               name="amount"
               className={styles.balanceInput}
               type="number"
+              variant="bare"
               step="0.01"
               min="0"
               placeholder="0.00"
@@ -258,7 +270,9 @@ function AddRecurringPaymentModal({
               onChange={handleChange}
               required
             />
-            <span className={styles.balanceSuffix}>AZN</span>
+            <span className={styles.balanceSuffix}>
+              {selectedAccountCurrency}
+            </span>
           </div>
 
           <label className={styles.label}>
@@ -270,10 +284,11 @@ function AddRecurringPaymentModal({
           <div className={styles.frequencyGrid}>
             {paymentTypeOptions.map((option) => (
               <label key={option.value} className={styles.frequencyOption}>
-                <input
+                <Input
                   type="radio"
                   name="frequency"
                   value={option.value}
+                  variant="radio"
                   checked={formState.frequency === option.value}
                   onChange={handleChange}
                 />

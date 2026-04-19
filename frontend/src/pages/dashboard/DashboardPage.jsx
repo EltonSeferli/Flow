@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/layouts/header/Header";
 import Button from "../../components/ui/button/Button";
+import AddAccountModal from "../../components/ui/addAccountModal/AddAccountModal";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import TransactionsTable from "../../components/ui/transactionsTable/TransactionsTable";
 import WalletCard from "../../components/ui/walletCard/WalletCard";
@@ -25,6 +26,7 @@ function DashboardPage() {
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [error, setError] = useState("");
+  const [isAddAccountOpen, setIsAddAccountOpen] = useState(false);
 
   const displayName = useMemo(() => {
     const rawName = String(user?.full_name || "").trim();
@@ -35,33 +37,33 @@ function DashboardPage() {
     return rawName.split(" ").filter(Boolean)[0] || rawName;
   }, [t, user?.full_name]);
 
+  const loadDashboardData = async () => {
+    try {
+      setError("");
+
+      const [accountsData, transactionsData, monthlySummary] =
+        await Promise.all([
+          financexApi.getAccounts(),
+          financexApi.getTransactions({ page: 1, limit: 6 }),
+          financexApi.getMonthlySummary(),
+        ]);
+
+      const transactionItems =
+        transactionsData?.items ||
+        (Array.isArray(transactionsData) ? transactionsData : []);
+
+      setAccounts(accountsData || []);
+      setTransactions(transactionItems.slice(0, 6));
+      setSummary(monthlySummary || { income: 0, expense: 0 });
+    } catch (loadError) {
+      setError(
+        loadError.message ||
+          t("dashboard.loadFailed", "Dashboard data failed to load."),
+      );
+    }
+  };
+
   useEffect(() => {
-    const loadDashboardData = async () => {
-      try {
-        setError("");
-
-        const [accountsData, transactionsData, monthlySummary] =
-          await Promise.all([
-            financexApi.getAccounts(),
-            financexApi.getTransactions({ page: 1, limit: 6 }),
-            financexApi.getMonthlySummary(),
-          ]);
-
-        const transactionItems =
-          transactionsData?.items ||
-          (Array.isArray(transactionsData) ? transactionsData : []);
-
-        setAccounts(accountsData || []);
-        setTransactions(transactionItems.slice(0, 6));
-        setSummary(monthlySummary || { income: 0, expense: 0 });
-      } catch (loadError) {
-        setError(
-          loadError.message ||
-            t("dashboard.loadFailed", "Dashboard data failed to load."),
-        );
-      }
-    };
-
     void loadDashboardData();
   }, []);
 
@@ -161,7 +163,7 @@ function DashboardPage() {
             </p>
 
             <div className={styles.emptyStateActions}>
-              <Button onClick={() => navigate("/accounts/new")}>
+              <Button onClick={() => setIsAddAccountOpen(true)}>
                 {t("dashboard.createFirstAccount", "+ Create First Account")}
               </Button>
               <Button
@@ -240,6 +242,13 @@ function DashboardPage() {
           <span>{t("dashboard.apiStatus", "API Status")}</span>
         </div>
       </footer>
+
+      <AddAccountModal
+        isOpen={isAddAccountOpen}
+        onClose={() => setIsAddAccountOpen(false)}
+        onCreated={loadDashboardData}
+        selectedAccount={null}
+      />
     </section>
   );
 }

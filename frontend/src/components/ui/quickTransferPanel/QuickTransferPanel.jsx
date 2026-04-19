@@ -5,6 +5,7 @@ import { financexApi } from "../../../api/financexApi";
 import { useTranslate } from "../../../context/TranslateContext";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
+import Input from "../input/Input";
 import styles from "./QuickTransferPanel.module.css";
 
 function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
@@ -183,11 +184,12 @@ function QuickTransferPanel({ accounts = [], onTransferSuccess }) {
               },
             )}
           </span>
-          <input
+          <Input
             type="number"
             step="0.01"
             min="0"
             placeholder="0.00"
+            variant="bare"
             className={styles.input}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}

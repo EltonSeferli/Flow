@@ -1,0 +1,44 @@
+.input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  appearance: none;
+}
+
+.underline {
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: var(--space-3) 0 !important;
+  background: transparent !important;
+  transition: border-color var(--transition-base);
+}
+
+.underline::placeholder {
+  color: #c1c8d8;
+}
+
+.underline:focus {
+  border-bottom-color: var(--color-primary) !important;
+}
+
+.bare {
+  width: 100%;
+  min-width: 0;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.radio,
+.checkbox {
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  accent-color: var(--color-primary);
+}

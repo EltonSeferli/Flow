@@ -1,6 +1,10 @@
+import { useEffect, useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
 import ErrorBanner from "../errorBanner/ErrorBanner";
+import Input from "../input/Input";
+import Select from "../select/Select";
+import { financexApi } from "../../../api/financexApi";
 import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./EditAccountModal.module.css";
 
@@ -15,6 +19,113 @@ function EditAccountModal({
   onDelete,
 }) {
   const { t } = useTranslate();
+  const defaultCurrencyOptions = useMemo(
+    () => [
+      {
+        value: "AZN",
+        label: t("addAccount.currencyAzn", "AZN - Azerbaijani Manat"),
+      },
+      {
+        value: "USD",
+        label: t("addAccount.currencyUsd", "USD - US Dollar"),
+      },
+      { value: "EUR", label: t("addAccount.currencyEur", "EUR - Euro") },
+    ],
+    [t],
+  );
+  const [currencyOptions, setCurrencyOptions] = useState(
+    defaultCurrencyOptions,
+  );
+
+  useEffect(() => {
+    setCurrencyOptions(defaultCurrencyOptions);
+  }, [defaultCurrencyOptions]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    let isActive = true;
+
+    const loadPopularCurrencies = async () => {
+      try {
+        const popularCurrencies = await financexApi.getPopularCurrencies();
+
+        if (!isActive || !Array.isArray(popularCurrencies)) {
+          return;
+        }
+
+        const seenCodes = new Set();
+        const nextOptions = popularCurrencies
+          .map((item) => {
+            const code = String(item?.code || "").toUpperCase();
+
+            if (code.length !== 3 || seenCodes.has(code)) {
+              return null;
+            }
+
+            seenCodes.add(code);
+
+            const known = defaultCurrencyOptions.find(
+              (option) => option.value === code,
+            );
+
+            if (known) {
+              return known;
+            }
+
+            const countryName =
+              typeof item?.countryName === "string" && item.countryName.trim()
+                ? item.countryName.trim()
+                : Array.isArray(item?.countryNames) &&
+                    typeof item.countryNames[0] === "string"
+                  ? item.countryNames[0]
+                  : "";
+
+            return {
+              value: code,
+              label: countryName ? `${code} - ${countryName}` : code,
+            };
+          })
+          .filter(Boolean);
+
+        if (nextOptions.length > 0) {
+          const normalizedCurrentCurrency = String(
+            formState.currency || "",
+          ).toUpperCase();
+          const hasCurrentCurrency = nextOptions.some(
+            (option) => option.value === normalizedCurrentCurrency,
+          );
+
+          const safeOptions = hasCurrentCurrency
+            ? nextOptions
+            : [
+                ...nextOptions,
+                {
+                  value: normalizedCurrentCurrency,
+                  label:
+                    defaultCurrencyOptions.find(
+                      (option) => option.value === normalizedCurrentCurrency,
+                    )?.label || normalizedCurrentCurrency,
+                },
+              ].filter((option) => option.value.length === 3);
+
+          setCurrencyOptions(safeOptions);
+        }
+      } catch {
+        if (isActive) {
+          setCurrencyOptions(defaultCurrencyOptions);
+        }
+      }
+    };
+
+    void loadPopularCurrencies();
+
+    return () => {
+      isActive = false;
+    };
+  }, [defaultCurrencyOptions, formState.currency, isOpen]);
 
   if (!isOpen) {
     return null;
@@ -44,7 +155,7 @@ function EditAccountModal({
           <label className={styles.label} htmlFor="edit-name">
             {t("addAccount.accountName", "Account Name")}
           </label>
-          <input
+          <Input
             id="edit-name"
             name="name"
             className={styles.input}
@@ -57,7 +168,7 @@ function EditAccountModal({
               <label className={styles.label} htmlFor="edit-type">
                 {t("addAccount.accountType", "Account Type")}
               </label>
-              <select
+              <Select
                 id="edit-type"
                 name="type"
                 className={styles.input}
@@ -69,24 +180,26 @@ function EditAccountModal({
                 <option value="CREDIT">
                   {t("addAccount.credit", "Credit")}
                 </option>
-              </select>
+              </Select>
             </div>
 
             <div>
               <label className={styles.label} htmlFor="edit-currency">
                 {t("addAccount.currency", "Currency")}
               </label>
-              <select
+              <Select
                 id="edit-currency"
                 name="currency"
                 className={styles.input}
                 value={formState.currency}
                 onChange={onChange}
               >
-                <option value="AZN">AZN</option>
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-              </select>
+                {currencyOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
             </div>
           </div>
 
@@ -94,10 +207,11 @@ function EditAccountModal({
             {t("components.editAccountModal.currentBalance", "Current Balance")}
           </label>
           <div className={styles.balanceWrap}>
-            <input
+            <Input
               id="edit-balance"
               name="balance"
               className={styles.balanceInput}
+              variant="bare"
               value={formState.balance}
               onChange={onChange}
               type="number"

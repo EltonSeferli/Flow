@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header from "../../components/layouts/header/Header";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import Button from "../../components/ui/button/Button";
+import Input from "../../components/ui/input/Input";
 import { financexApi } from "../../api/financexApi";
 import { useAuth } from "../../context/AuthContext";
 import { useTranslate } from "../../context/TranslateContext";
@@ -358,7 +359,7 @@ function ProfilePage() {
           <form className={styles.form} onSubmit={handleProfileSubmit}>
             <label className={styles.field}>
               <span>{t("profile.fullName", "Full name")}</span>
-              <input
+              <Input
                 type="text"
                 name="full_name"
                 value={profileForm.full_name}
@@ -369,7 +370,7 @@ function ProfilePage() {
 
             <label className={styles.field}>
               <span>{t("profile.email", "Email")}</span>
-              <input
+              <Input
                 type="email"
                 name="email"
                 value={profileForm.email}
@@ -438,7 +439,7 @@ function ProfilePage() {
         >
           <label className={styles.field}>
             <span>{t("profile.currentPassword", "Current password")}</span>
-            <input
+            <Input
               type="password"
               name="current_password"
               value={passwordForm.current_password}
@@ -449,7 +450,7 @@ function ProfilePage() {
 
           <label className={styles.field}>
             <span>{t("profile.newPassword", "New password")}</span>
-            <input
+            <Input
               type="password"
               name="new_password"
               value={passwordForm.new_password}
@@ -460,7 +461,7 @@ function ProfilePage() {
 
           <label className={styles.field}>
             <span>{t("profile.confirmPassword", "Confirm password")}</span>
-            <input
+            <Input
               type="password"
               name="confirm_password"
               value={passwordForm.confirm_password}
@@ -488,7 +489,7 @@ function ProfilePage() {
             <span>
               {t("profile.emailVerificationCode", "Email verification code")}
             </span>
-            <input
+            <Input
               type="text"
               name="code"
               value={passwordForm.code}

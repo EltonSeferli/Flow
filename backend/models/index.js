@@ -8,6 +8,7 @@ const Notification = require("./notification.model");
 const Transaction = require("./transaction.model");
 const RecurringPayment = require("./recurringPayment.model");
 const User = require("./user.model");
+const ExchangeRate = require("./exchangeRate.model");
 
 // User to Category relationship
 User.hasMany(Category, {
@@ -137,4 +138,5 @@ module.exports = {
   Notification,
   Transaction,
   RecurringPayment,
+  ExchangeRate,
 };

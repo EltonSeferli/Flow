@@ -13,6 +13,7 @@ import AddGoalModal from "../../components/ui/addGoalModal/AddGoalModal";
 import EditGoalModal from "../../components/ui/editGoalModal/EditGoalModal";
 import ConfirmModal from "../../components/ui/confirmModal/ConfirmModal";
 import GoalDetailsModal from "../../components/ui/goalDetailsModal/GoalDetailsModal";
+import GoalsEmptyState from "../../components/ui/goalsEmptyState/GoalsEmptyState";
 import { useTranslate } from "../../context/TranslateContext";
 import styles from "./GoalsPage.module.css";
 
@@ -236,6 +237,8 @@ function GoalsPage() {
     }).format(value);
   };
 
+  const showEmptyState = !isLoading && goals.length === 0;
+
   const handleCreateGoal = async (payload, onSuccess) => {
     setIsCreatingGoal(true);
 
@@ -350,183 +353,180 @@ function GoalsPage() {
         searchPlaceholder={t("goals.searchPlaceholder", "Search goals...")}
       />
 
-      <div className={styles.topStatsRow}>
-        <div className={styles.heroText}>
-          <h1>{t("goals.heroTitle", "Financial Goals")}</h1>
-          <p>
-            {t(
-              "goals.heroSubtitle",
-              "Review and manage your personal goal portfolio. Progress updates indicate your savings momentum.",
-            )}
-          </p>
-        </div>
+      {!showEmptyState ? (
+        <div className={styles.topStatsRow}>
+          <div className={styles.heroText}>
+            <h1>{t("goals.heroTitle", "Financial Goals")}</h1>
+            <p>
+              {t(
+                "goals.heroSubtitle",
+                "Review and manage your personal goal portfolio. Progress updates indicate your savings momentum.",
+              )}
+            </p>
+          </div>
 
-        <div className={styles.totalGoals}>
-          <p>{t("goals.totalGoalsValue", "Total Goals Value")}</p>
-          <strong>{formatWholeNumber(totalGoalValue)} AZN</strong>
+          <div className={styles.totalGoals}>
+            <p>{t("goals.totalGoalsValue", "Total Goals Value")}</p>
+            <strong>{formatWholeNumber(totalGoalValue)} AZN</strong>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <ErrorBanner message={error} />
-
-      <div className={styles.sliderSection}>
-        <div className={styles.sliderHeader}>
-          <p className={styles.sliderTitle}>
-            {t("goals.portfolio", "Goal Portfolio")}
-          </p>
-
-          {goalSlides.length > 1 ? (
-            <div className={styles.sliderControls}>
-              <button
-                type="button"
-                className={styles.sliderNavBtn}
-                onClick={() => setActiveSlide((prev) => Math.max(prev - 1, 0))}
-                disabled={activeSlide === 0}
-                aria-label={t("goals.previousGoals", "Previous goals")}
-              >
-                <ChevronLeftRoundedIcon sx={{ fontSize: 20 }} />
-              </button>
-
-              <span className={styles.sliderCounter}>
-                {activeSlide + 1}/{goalSlides.length}
-              </span>
-
-              <button
-                type="button"
-                className={styles.sliderNavBtn}
-                onClick={() =>
-                  setActiveSlide((prev) =>
-                    Math.min(prev + 1, goalSlides.length - 1),
-                  )
-                }
-                disabled={activeSlide >= goalSlides.length - 1}
-                aria-label={t("goals.nextGoals", "Next goals")}
-              >
-                <ChevronRightRoundedIcon sx={{ fontSize: 20 }} />
-              </button>
-            </div>
-          ) : null}
-        </div>
-
-        <div className={styles.slideGrid}>
-          {(goalSlides[activeSlide] || []).map((goal) => (
-            <GoalCard
-              key={goal.id}
-              goal={goal}
-              t={t}
-              onDetails={() => handleOpenGoalDetails(goal)}
-            />
-          ))}
-
-          {!isLoading && goals.length === 0 ? (
-            <article className={styles.emptyCard}>
-              <strong>{t("goals.noGoals", "No goals yet")}</strong>
-              <p>
-                {t(
-                  "goals.noGoalsDescription",
-                  "Create your first goal to start tracking savings progress.",
-                )}
+      {showEmptyState ? (
+        <GoalsEmptyState onAddGoal={() => setIsAddGoalOpen(true)} t={t} />
+      ) : (
+        <>
+          <div className={styles.sliderSection}>
+            <div className={styles.sliderHeader}>
+              <p className={styles.sliderTitle}>
+                {t("goals.portfolio", "Goal Portfolio")}
               </p>
-            </article>
-          ) : null}
-        </div>
-      </div>
 
-      <div className={styles.bottomRow}>
-        <button
-          type="button"
-          className={styles.addGoalCard}
-          onClick={() => setIsAddGoalOpen(true)}
-        >
-          <span className={styles.addIcon}>
-            <AddRoundedIcon sx={{ fontSize: 22 }} />
-          </span>
-          <strong>{t("goals.defineNewGoal", "Define a New Goal")}</strong>
-          <p>
-            {t(
-              "goals.defineNewGoalDescription",
-              "Set clear milestones for your future financial success.",
-            )}
-          </p>
-        </button>
+              {goalSlides.length > 1 ? (
+                <div className={styles.sliderControls}>
+                  <button
+                    type="button"
+                    className={styles.sliderNavBtn}
+                    onClick={() =>
+                      setActiveSlide((prev) => Math.max(prev - 1, 0))
+                    }
+                    disabled={activeSlide === 0}
+                    aria-label={t("goals.previousGoals", "Previous goals")}
+                  >
+                    <ChevronLeftRoundedIcon sx={{ fontSize: 20 }} />
+                  </button>
 
-        <article className={styles.projectionCard}>
-          <p className={styles.projectionKicker}>
-            {t("goals.annualProjection", "ANNUAL PROJECTION")}
-          </p>
-          <h2 className={styles.projectionTitle}>
-            {t("goals.wealthAccumulation", "Wealth Accumulation")}
-          </h2>
-          <p className={styles.projectionText}>
-            {predictedCompletionDate
-              ? t(
-                  "goals.projectionWithDate",
-                  "Based on your current savings rate of {rate} AZN/month, you will reach all primary goals by {date}.",
-                  {
-                    rate: formatCompactAmount(savingsRate),
-                    date: predictedCompletionDate.toLocaleDateString(
-                      language === "ru"
-                        ? "ru-RU"
-                        : language === "en"
-                          ? "en-US"
-                          : "az-Latn-AZ",
-                      {
-                        month: "long",
-                        year: "numeric",
-                      },
-                    ),
-                  },
-                )
-              : t(
-                  "goals.projectionNeedMoreData",
-                  "Based on your current savings trend, we need more positive monthly savings data to project a completion date.",
-                )}
-          </p>
+                  <span className={styles.sliderCounter}>
+                    {activeSlide + 1}/{goalSlides.length}
+                  </span>
 
-          <div className={styles.projectionStats}>
-            <div>
-              <p className={styles.projectionStatLabel}>
-                {t("goals.savingsVelocity", "SAVINGS VELOCITY")}
-              </p>
-              <p className={styles.projectionStatValue}>
-                {savingsVelocity > 0 ? "+" : ""}
-                {savingsVelocity.toFixed(1)}%
-              </p>
-              <p className={styles.projectionStatNote}>
-                {t("goals.savingsRate", "{rate} AZN savings rate", {
-                  rate: formatCompactAmount(savingsRate),
-                })}
-              </p>
+                  <button
+                    type="button"
+                    className={styles.sliderNavBtn}
+                    onClick={() =>
+                      setActiveSlide((prev) =>
+                        Math.min(prev + 1, goalSlides.length - 1),
+                      )
+                    }
+                    disabled={activeSlide >= goalSlides.length - 1}
+                    aria-label={t("goals.nextGoals", "Next goals")}
+                  >
+                    <ChevronRightRoundedIcon sx={{ fontSize: 20 }} />
+                  </button>
+                </div>
+              ) : null}
             </div>
 
-            <div>
-              <p className={styles.projectionStatLabel}>
-                {t("goals.completionPrediction", "COMPLETION PREDICTION")}
-              </p>
-              <p className={styles.projectionStatValue}>
-                {completionPredictionMonths
-                  ? `${completionPredictionMonths} ${t("goals.monthShort", "mo")}`
-                  : "-"}
-              </p>
-              <p className={styles.projectionStatNote}>
-                {predictedCompletionDate
-                  ? predictedCompletionDate.toLocaleDateString(
-                      language === "ru"
-                        ? "ru-RU"
-                        : language === "en"
-                          ? "en-US"
-                          : "az-Latn-AZ",
-                      {
-                        month: "long",
-                        year: "numeric",
-                      },
-                    )
-                  : t("goals.needPositiveSavings", "Need positive savings")}
-              </p>
+            <div className={styles.slideGrid}>
+              {(goalSlides[activeSlide] || []).map((goal) => (
+                <GoalCard
+                  key={goal.id}
+                  goal={goal}
+                  t={t}
+                  onDetails={() => handleOpenGoalDetails(goal)}
+                />
+              ))}
             </div>
           </div>
-        </article>
-      </div>
+
+          <div className={styles.bottomRow}>
+            <button
+              type="button"
+              className={styles.addGoalCard}
+              onClick={() => setIsAddGoalOpen(true)}
+            >
+              <span className={styles.addIcon}>
+                <AddRoundedIcon sx={{ fontSize: 22 }} />
+              </span>
+              <strong>{t("goals.defineNewGoal", "Define a New Goal")}</strong>
+              <p>
+                {t(
+                  "goals.defineNewGoalDescription",
+                  "Set clear milestones for your future financial success.",
+                )}
+              </p>
+            </button>
+
+            <article className={styles.projectionCard}>
+              <p className={styles.projectionKicker}>
+                {t("goals.annualProjection", "ANNUAL PROJECTION")}
+              </p>
+              <h2 className={styles.projectionTitle}>
+                {t("goals.wealthAccumulation", "Wealth Accumulation")}
+              </h2>
+              <p className={styles.projectionText}>
+                {predictedCompletionDate
+                  ? t(
+                      "goals.projectionWithDate",
+                      "Based on your current savings rate of {rate} AZN/month, you will reach all primary goals by {date}.",
+                      {
+                        rate: formatCompactAmount(savingsRate),
+                        date: predictedCompletionDate.toLocaleDateString(
+                          language === "ru"
+                            ? "ru-RU"
+                            : language === "en"
+                              ? "en-US"
+                              : "az-Latn-AZ",
+                          {
+                            month: "long",
+                            year: "numeric",
+                          },
+                        ),
+                      },
+                    )
+                  : t(
+                      "goals.projectionNeedMoreData",
+                      "Based on your current savings trend, we need more positive monthly savings data to project a completion date.",
+                    )}
+              </p>
+
+              <div className={styles.projectionStats}>
+                <div>
+                  <p className={styles.projectionStatLabel}>
+                    {t("goals.savingsVelocity", "SAVINGS VELOCITY")}
+                  </p>
+                  <p className={styles.projectionStatValue}>
+                    {savingsVelocity > 0 ? "+" : ""}
+                    {savingsVelocity.toFixed(1)}%
+                  </p>
+                  <p className={styles.projectionStatNote}>
+                    {t("goals.savingsRate", "{rate} AZN savings rate", {
+                      rate: formatCompactAmount(savingsRate),
+                    })}
+                  </p>
+                </div>
+
+                <div>
+                  <p className={styles.projectionStatLabel}>
+                    {t("goals.completionPrediction", "COMPLETION PREDICTION")}
+                  </p>
+                  <p className={styles.projectionStatValue}>
+                    {completionPredictionMonths
+                      ? `${completionPredictionMonths} ${t("goals.monthShort", "mo")}`
+                      : "-"}
+                  </p>
+                  <p className={styles.projectionStatNote}>
+                    {predictedCompletionDate
+                      ? predictedCompletionDate.toLocaleDateString(
+                          language === "ru"
+                            ? "ru-RU"
+                            : language === "en"
+                              ? "en-US"
+                              : "az-Latn-AZ",
+                          {
+                            month: "long",
+                            year: "numeric",
+                          },
+                        )
+                      : t("goals.needPositiveSavings", "Need positive savings")}
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </>
+      )}
 
       <AddGoalModal
         isOpen={isAddGoalOpen}

@@ -12,7 +12,8 @@
 }
 
 .heroText h1 {
-  font-size: 54px;
+  font-size: 50px;
+  font-weight: 500;
   color: var(--color-primary);
 }
 
@@ -55,6 +56,8 @@
   }
 
   .heroText h1 {
-    font-size: 42px;
+    font-size: 36px;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
   }
 }

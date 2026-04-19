@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
+import Input from "../input/Input";
 import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./EditGoalModal.module.css";
 
@@ -149,7 +150,7 @@ function EditGoalModal({
           <label className={styles.label} htmlFor="edit-goal-title-input">
             {t("components.goalModal.goalTitle", "Goal Title")}
           </label>
-          <input
+          <Input
             id="edit-goal-title-input"
             name="title"
             className={styles.input}
@@ -161,7 +162,7 @@ function EditGoalModal({
           <label className={styles.label} htmlFor="edit-goal-description-input">
             {t("components.goalModal.description", "Description")}
           </label>
-          <input
+          <Input
             id="edit-goal-description-input"
             name="description"
             className={styles.input}
@@ -175,10 +176,11 @@ function EditGoalModal({
                 {t("components.goalModal.targetAmount", "Target Amount")}
               </label>
               <div className={styles.amountWrap}>
-                <input
+                <Input
                   id="edit-goal-target-input"
                   name="targetAmount"
                   type="number"
+                  variant="bare"
                   min="1"
                   step="0.01"
                   className={styles.amountInput}
@@ -195,10 +197,11 @@ function EditGoalModal({
                 {t("components.goalModal.currentAmount", "Current Amount")}
               </label>
               <div className={styles.amountWrap}>
-                <input
+                <Input
                   id="edit-goal-current-input"
                   name="currentAmount"
                   type="number"
+                  variant="bare"
                   min="0"
                   step="0.01"
                   className={styles.amountInput}

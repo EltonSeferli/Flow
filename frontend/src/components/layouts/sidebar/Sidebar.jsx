@@ -10,6 +10,7 @@ import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
 import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import CurrencyExchangeRoundedIcon from "@mui/icons-material/CurrencyExchangeRounded";
 import { useSidebar } from "../../../context/SidebarContext";
 import { useAuth } from "../../../context/AuthContext";
 import { useTranslate } from "../../../context/TranslateContext";
@@ -51,6 +52,11 @@ function Sidebar() {
       label: t("sidebar.statistics", "Statistics"),
       to: "/statistics",
       icon: InsightsRoundedIcon,
+    },
+    {
+      label: t("sidebar.exchange", "Exchange"),
+      to: "/exchange",
+      icon: CurrencyExchangeRoundedIcon,
     },
   ];
 

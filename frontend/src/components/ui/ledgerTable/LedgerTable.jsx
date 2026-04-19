@@ -20,73 +20,80 @@ function LedgerTable({
 
   return (
     <div className={styles.tableCard}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>{t("components.ledgerTable.date", "Date")}</th>
-            <th>{t("components.addRecordModal.description", "Description")}</th>
-            <th>{t("components.ledgerTable.type", "Type")}</th>
-            <th>
-              {t("components.addRecordModal.fromAccount", "From Account")}
-            </th>
-            <th>{t("components.addRecordModal.toAccount", "To Account")}</th>
-            <th>{t("components.addRecordModal.category", "Category")}</th>
-            <th>{t("components.addRecordModal.amount", "Amount")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {hasRows ? (
-            rows.map((row) => (
-              <tr
-                key={row.id}
-                className={styles.clickableRow}
-                onClick={() => onRowClick?.(row)}
-              >
-                <td className={styles.dateCell}>{row.date}</td>
-                <td className={styles.descCell}>{row.description}</td>
-                <td>
-                  <span
-                    className={`${styles.tag} ${styles[row.type.toLowerCase()]}`}
-                  >
-                    {row.type === "INCOME"
-                      ? t("transactions.typeIncome", "Income")
-                      : row.type === "EXPENSE"
-                        ? t("transactions.typeExpense", "Expense")
-                        : row.type === "TRANSFER"
-                          ? t("transactions.typeTransfer", "Transfer")
-                          : row.type}
-                  </span>
-                </td>
-                <td>{row.from}</td>
-                <td>{row.to}</td>
-                <td>
-                  <span className={styles.category}>{row.category}</span>
-                </td>
-                <td
-                  className={
-                    row.amount.startsWith("+")
-                      ? styles.positive
-                      : styles.negative
-                  }
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th>{t("components.ledgerTable.date", "Date")}</th>
+              <th>
+                {t("components.addRecordModal.description", "Description")}
+              </th>
+              <th>{t("components.ledgerTable.type", "Type")}</th>
+              <th>
+                {t("components.addRecordModal.fromAccount", "From Account")}
+              </th>
+              <th>{t("components.addRecordModal.toAccount", "To Account")}</th>
+              <th>{t("components.addRecordModal.category", "Category")}</th>
+              <th>{t("components.addRecordModal.amount", "Amount")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hasRows ? (
+              rows.map((row) => (
+                <tr
+                  key={row.id}
+                  className={styles.clickableRow}
+                  onClick={() => onRowClick?.(row)}
                 >
-                  {row.amount}
+                  <td className={styles.dateCell}>{row.date}</td>
+                  <td className={styles.descCell}>{row.description}</td>
+                  <td>
+                    <span
+                      className={`${styles.tag} ${styles[row.type.toLowerCase()]}`}
+                    >
+                      {row.type === "INCOME"
+                        ? t("transactions.typeIncome", "Income")
+                        : row.type === "EXPENSE"
+                          ? t("transactions.typeExpense", "Expense")
+                          : row.type === "TRANSFER"
+                            ? t("transactions.typeTransfer", "Transfer")
+                            : row.type}
+                    </span>
+                  </td>
+                  <td>{row.from}</td>
+                  <td>{row.to}</td>
+                  <td>
+                    <span className={styles.category}>{row.category}</span>
+                  </td>
+                  <td
+                    className={
+                      row.amount.startsWith("+")
+                        ? styles.positive
+                        : styles.negative
+                    }
+                  >
+                    {row.amount}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={7} className={styles.emptyCell}>
+                  {isLoading
+                    ? t(
+                        "components.ledgerTable.loading",
+                        "Loading transactions...",
+                      )
+                    : t(
+                        "components.ledgerTable.empty",
+                        "No transactions found.",
+                      )}
                 </td>
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={7} className={styles.emptyCell}>
-                {isLoading
-                  ? t(
-                      "components.ledgerTable.loading",
-                      "Loading transactions...",
-                    )
-                  : t("components.ledgerTable.empty", "No transactions found.")}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <div className={styles.footer}>
         <p>

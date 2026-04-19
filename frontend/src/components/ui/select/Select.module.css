@@ -1,0 +1,26 @@
+.select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.underline {
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: var(--space-3) 0 !important;
+  transition: border-color var(--transition-base);
+}
+
+.underline:focus {
+  border-bottom-color: var(--color-primary) !important;
+}
+
+.bare {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}

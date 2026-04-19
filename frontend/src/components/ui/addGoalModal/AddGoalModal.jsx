@@ -1,6 +1,7 @@
 import { useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
+import Input from "../input/Input";
 import { useTranslate } from "../../../context/TranslateContext";
 import styles from "./AddGoalModal.module.css";
 
@@ -104,7 +105,7 @@ function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
           <label className={styles.label} htmlFor="title">
             {t("components.goalModal.goalTitle", "Goal Title")}
           </label>
-          <input
+          <Input
             id="title"
             name="title"
             className={styles.input}
@@ -120,7 +121,7 @@ function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
           <label className={styles.label} htmlFor="description">
             {t("components.goalModal.description", "Description")}
           </label>
-          <input
+          <Input
             id="description"
             name="description"
             className={styles.input}
@@ -136,10 +137,11 @@ function AddGoalModal({ isOpen, onClose, onCreate, isSubmitting = false }) {
             {t("components.goalModal.targetAmount", "Target Amount")}
           </label>
           <div className={styles.amountWrap}>
-            <input
+            <Input
               id="targetAmount"
               name="targetAmount"
               type="number"
+              variant="bare"
               min="1"
               step="0.01"
               className={styles.amountInput}

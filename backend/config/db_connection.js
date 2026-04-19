@@ -1,7 +1,8 @@
 const Sequelize = require("sequelize");
+const path = require("path");
 
 const dotenv = require("dotenv");
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const sequelize = new Sequelize(
   process.env.DB_NAME,
