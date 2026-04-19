@@ -36,12 +36,6 @@
   justify-content: center;
 }
 
-.menuBtn {
-  border: 0;
-  background: transparent;
-  color: var(--color-text-tertiary);
-}
-
 .title {
   margin-top: var(--space-4);
   color: var(--color-text-tertiary);

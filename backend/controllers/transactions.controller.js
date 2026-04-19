@@ -7,6 +7,7 @@ const {
   Category,
   Goal,
   MonthlyFinancialSummary,
+  ExchangeRate,
 } = require("../models");
 
 const parseAmount = (value) => {
@@ -15,6 +16,102 @@ const parseAmount = (value) => {
     return null;
   }
   return Number(number.toFixed(2));
+};
+
+const normalizeCurrencyCode = (value) => {
+  return String(value || "AZN")
+    .toUpperCase()
+    .trim();
+};
+
+const getPreferredBaseCurrency = () => {
+  return normalizeCurrencyCode(process.env.EXCHANGE_RATE_BASE || "USD");
+};
+
+const resolveRateAgainstBase = async ({
+  currencyCode,
+  baseCurrency,
+  ratesMap,
+  dbTransaction,
+}) => {
+  const normalizedCode = normalizeCurrencyCode(currencyCode);
+
+  if (normalizedCode === baseCurrency) {
+    return 1;
+  }
+
+  if (ratesMap.has(normalizedCode)) {
+    return ratesMap.get(normalizedCode);
+  }
+
+  const reverseRate = await ExchangeRate.findOne({
+    where: {
+      base_currency: normalizedCode,
+      target_currency: baseCurrency,
+    },
+    order: [["updatedAt", "DESC"]],
+    transaction: dbTransaction,
+  });
+
+  const reverseValue = Number(reverseRate?.rate);
+
+  if (!Number.isFinite(reverseValue) || reverseValue <= 0) {
+    return null;
+  }
+
+  return 1 / reverseValue;
+};
+
+const getTransferConversionRate = async ({
+  fromCurrency,
+  toCurrency,
+  dbTransaction,
+}) => {
+  const normalizedFrom = normalizeCurrencyCode(fromCurrency);
+  const normalizedTo = normalizeCurrencyCode(toCurrency);
+
+  if (normalizedFrom === normalizedTo) {
+    return 1;
+  }
+
+  const baseCurrency = getPreferredBaseCurrency();
+  const rates = await ExchangeRate.findAll({
+    where: { base_currency: baseCurrency },
+    order: [["updatedAt", "DESC"]],
+    transaction: dbTransaction,
+  });
+
+  const ratesMap = new Map();
+
+  rates.forEach((item) => {
+    const code = normalizeCurrencyCode(item.target_currency);
+    const rateValue = Number(item.rate);
+
+    if (!ratesMap.has(code) && Number.isFinite(rateValue) && rateValue > 0) {
+      ratesMap.set(code, rateValue);
+    }
+  });
+
+  const fromRate = await resolveRateAgainstBase({
+    currencyCode: normalizedFrom,
+    baseCurrency,
+    ratesMap,
+    dbTransaction,
+  });
+  const toRate = await resolveRateAgainstBase({
+    currencyCode: normalizedTo,
+    baseCurrency,
+    ratesMap,
+    dbTransaction,
+  });
+
+  if (!fromRate || !toRate) {
+    throw new Error(
+      `exchange rate not found for transfer ${normalizedFrom}->${normalizedTo}`,
+    );
+  }
+
+  return toRate / fromRate;
 };
 
 const buildTransactionWhere = (query = {}, userId) => {
@@ -269,8 +366,16 @@ const createTransactionEntry = async (payload, options = {}) => {
         throw new Error("from_account_id and to_account_id cannot be same");
       }
 
+      const conversionRate = await getTransferConversionRate({
+        fromCurrency: fromAccount.currency,
+        toCurrency: toAccount.currency,
+        dbTransaction,
+      });
+
+      const creditedAmount = Number((amount * conversionRate).toFixed(2));
+
       const nextFromBalance = Number(fromAccount.balance) - amount;
-      const nextToBalance = Number(toAccount.balance) + amount;
+      const nextToBalance = Number(toAccount.balance) + creditedAmount;
 
       await fromAccount.update(
         { balance: Number(nextFromBalance.toFixed(2)) },

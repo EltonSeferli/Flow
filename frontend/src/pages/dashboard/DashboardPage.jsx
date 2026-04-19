@@ -78,7 +78,7 @@ function DashboardPage() {
       id: account.id,
       icon: iconByType[account.type] || iconByType.CASH,
       title: account.name,
-      amount: `${formatCurrency(account.balance, account.currency)} ${account.currency}`,
+      amount: formatCurrency(account.balance, account.currency),
       note: t("dashboard.accountNote", "{type} account", {
         type: account.type,
       }),
