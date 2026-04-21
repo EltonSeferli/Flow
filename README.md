@@ -1,4 +1,4 @@
-# FinanceX //
+# FinanceX
 
 ## CI/CD for Linux Server Deployment
 
