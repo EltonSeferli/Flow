@@ -105,10 +105,12 @@ const getRecurringPayments = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
+
+const EXPORT_ROW_LIMIT = 10_000;
 
 const exportRecurringPayments = async (req, res) => {
   try {
@@ -119,6 +121,7 @@ const exportRecurringPayments = async (req, res) => {
         { model: Goal, as: "goal" },
       ],
       order: [["due_date", "ASC"]],
+      limit: EXPORT_ROW_LIMIT,
     });
 
     const workbook = new ExcelJS.Workbook();
@@ -202,7 +205,7 @@ const exportRecurringPayments = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };

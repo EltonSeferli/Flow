@@ -901,10 +901,46 @@ const migrations = [
         });
 
         console.log(
-          `✓ Migration 017: Created admin user (email: ${adminEmail}, password: ${defaultPassword})`,
+          `✓ Migration 017: Created admin user (email: ${adminEmail})`,
         );
       } catch (error) {
         console.warn("⚠ Migration 017 warning:", error.message);
+      }
+    },
+  },
+  {
+    id: "018_add_otp_attempt_counters",
+    description: "Add OTP attempt counter columns to users table",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item.tableName === "string") return item.tableName;
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("users")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("users");
+
+      if (!table.login_code_attempts) {
+        await queryInterface.addColumn("users", "login_code_attempts", {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: false,
+          defaultValue: 0,
+        });
+        console.log("✓ Migration 018a: Added 'login_code_attempts' to users");
+      }
+
+      if (!table.register_code_attempts) {
+        await queryInterface.addColumn("users", "register_code_attempts", {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: false,
+          defaultValue: 0,
+        });
+        console.log("✓ Migration 018b: Added 'register_code_attempts' to users");
       }
     },
   },

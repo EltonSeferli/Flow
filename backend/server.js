@@ -1,5 +1,7 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 const path = require("path");
 
 const dotenv = require("dotenv");
@@ -27,6 +29,9 @@ const {
 
 const PORT = process.env.PORT;
 const app = express();
+
+app.use(helmet());
+
 const corsOptions = {
   origin: ["https://flow.corex.az"],
   credentials: true,
@@ -35,7 +40,24 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 
-app.use("/api/auth", authRoutes);
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: "Too many requests, please try again later" },
+});
+
+app.use(globalLimiter);
+
+app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/accounts", accountRoutes);
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/categories", categoriesRoutes);

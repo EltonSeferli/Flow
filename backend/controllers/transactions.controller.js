@@ -465,10 +465,12 @@ const getTransactions = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
+
+const EXPORT_ROW_LIMIT = 10_000;
 
 const exportTransactions = async (req, res) => {
   try {
@@ -483,6 +485,7 @@ const exportTransactions = async (req, res) => {
         { model: Account, as: "toAccount" },
       ],
       order: [["transaction_date", "DESC"]],
+      limit: EXPORT_ROW_LIMIT,
     });
 
     const exportRows = buildTransactionExportRows(transactions);
@@ -562,7 +565,7 @@ const exportTransactions = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };

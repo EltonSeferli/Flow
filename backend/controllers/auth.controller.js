@@ -13,9 +13,8 @@ const PASSWORD_CHANGE_CODE_TTL_MS = 2 * 60 * 1000;
 const REGISTER_CODE_TTL_MS = 2 * 60 * 1000;
 
 const getJwtConfig = () => {
-  const secret = process.env.JWT_SECRET || process.env.JWT_SECURITY;
-  const expiresIn =
-    process.env.JWT_EXPIRES_IN || process.env.JWT_EXPIRE || "7d";
+  const secret = process.env.JWT_SECRET;
+  const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
 
   if (!secret) {
     throw new Error(
@@ -65,7 +64,15 @@ const normalizeTelegramChatId = (value) => {
   }
 
   const normalized = String(value).trim();
-  return normalized || null;
+  if (!normalized) {
+    return null;
+  }
+
+  if (!/^-?\d+$/.test(normalized)) {
+    throw new Error("telegram_chat_id must be a numeric Telegram chat ID");
+  }
+
+  return normalized;
 };
 
 const normalizeEmail = (email) =>
@@ -113,6 +120,7 @@ const buildRegisterCodeEmailHtml = (code) => `
 `;
 
 const isDevLoginCodeConsoleFallbackEnabled = () =>
+  process.env.NODE_ENV !== "production" &&
   String(
     process.env.AUTH_LOGIN_CODE_CONSOLE_FALLBACK || "false",
   ).toLowerCase() === "true";
@@ -186,6 +194,7 @@ const register = async (req, res) => {
       existingUser.is_email_verified = false;
       existingUser.register_code_hash = registerCodeHash;
       existingUser.register_code_expires_at = registerCodeExpiresAt;
+      existingUser.register_code_attempts = 0;
       await existingUser.save();
       user = existingUser;
     } else {
@@ -239,6 +248,8 @@ const register = async (req, res) => {
   }
 };
 
+const MAX_OTP_ATTEMPTS = 5;
+
 const verifyRegisterCode = async (req, res) => {
   try {
     const { email, code } = req.body;
@@ -266,12 +277,25 @@ const verifyRegisterCode = async (req, res) => {
       });
     }
 
+    if (Number(user.register_code_attempts || 0) >= MAX_OTP_ATTEMPTS) {
+      user.register_code_hash = null;
+      user.register_code_expires_at = null;
+      user.register_code_attempts = 0;
+      await user.save();
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
     const isCodeValid = await bcrypt.compare(
       String(code || "").trim(),
       user.register_code_hash,
     );
 
     if (!isCodeValid) {
+      user.register_code_attempts = Number(user.register_code_attempts || 0) + 1;
+      await user.save();
       return res.status(401).json({
         ok: false,
         message: "Invalid verification code or expired code",
@@ -281,6 +305,7 @@ const verifyRegisterCode = async (req, res) => {
     user.is_email_verified = true;
     user.register_code_hash = null;
     user.register_code_expires_at = null;
+    user.register_code_attempts = 0;
     await user.save();
 
     const auth = buildAuthResponse(user);
@@ -353,6 +378,7 @@ const login = async (req, res) => {
 
     user.login_code_hash = codeHash;
     user.login_code_expires_at = expiresAt;
+    user.login_code_attempts = 0;
     await user.save();
 
     return res.status(200).json({
@@ -556,11 +582,24 @@ const verifyLoginCode = async (req, res) => {
       });
     }
 
+    if (Number(user.login_code_attempts || 0) >= MAX_OTP_ATTEMPTS) {
+      user.login_code_hash = null;
+      user.login_code_expires_at = null;
+      user.login_code_attempts = 0;
+      await user.save();
+      return res.status(401).json({
+        ok: false,
+        message: "Invalid verification code or expired code",
+      });
+    }
+
     const isCodeValid = await bcrypt.compare(
       normalizedCode,
       user.login_code_hash,
     );
     if (!isCodeValid) {
+      user.login_code_attempts = Number(user.login_code_attempts || 0) + 1;
+      await user.save();
       return res.status(401).json({
         ok: false,
         message: "Invalid verification code or expired code",
@@ -569,6 +608,7 @@ const verifyLoginCode = async (req, res) => {
 
     user.login_code_hash = null;
     user.login_code_expires_at = null;
+    user.login_code_attempts = 0;
     await user.save();
 
     const auth = buildAuthResponse(user);

@@ -58,6 +58,11 @@ const User = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    login_code_attempts: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: false,
+      defaultValue: 0,
+    },
     password_change_code_hash: {
       type: DataTypes.STRING(255),
       allowNull: true,
@@ -73,6 +78,11 @@ const User = sequelize.define(
     register_code_expires_at: {
       type: DataTypes.DATE,
       allowNull: true,
+    },
+    register_code_attempts: {
+      type: DataTypes.INTEGER.UNSIGNED,
+      allowNull: false,
+      defaultValue: 0,
     },
     is_email_verified: {
       type: DataTypes.BOOLEAN,

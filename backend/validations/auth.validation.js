@@ -77,7 +77,7 @@ const updateProfileSchema = Joi.object({
   new_password: Joi.string().min(6).max(64),
   telegram_enabled: Joi.boolean(),
   telegram_chat_id: Joi.alternatives().try(
-    Joi.string().trim().max(64),
+    Joi.string().trim().pattern(/^-?\d+$/).max(20),
     Joi.valid(null),
   ),
 })

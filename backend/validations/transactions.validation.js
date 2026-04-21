@@ -11,7 +11,7 @@ const createTransactionSchema = Joi.object({
     .optional(),
   from_account_id: Joi.number().integer().positive().optional(),
   to_account_id: Joi.number().integer().positive().optional(),
-  description: Joi.string().allow("", null).optional(),
+  description: Joi.string().max(500).allow("", null).optional(),
   transaction_date: Joi.date().optional(),
 })
   .custom((value, helpers) => {

@@ -376,7 +376,7 @@ const convertCurrency = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -408,7 +408,7 @@ const getCurrencies = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -444,7 +444,7 @@ const getPopularCurrencies = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };

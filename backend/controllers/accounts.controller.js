@@ -18,7 +18,7 @@ const getAccounts = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -162,7 +162,7 @@ const deleteAccount = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -205,7 +205,7 @@ const getAccountById = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };

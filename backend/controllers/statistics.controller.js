@@ -361,7 +361,7 @@ const getMonthlySummary = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -429,7 +429,7 @@ const getCategoryBreakdown = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -507,7 +507,7 @@ const getCashFlowTrend = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -542,7 +542,7 @@ const getNotifications = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -575,7 +575,7 @@ const markNotificationAsRead = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -602,7 +602,7 @@ const markAllNotificationsAsRead = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -661,7 +661,7 @@ const testTelegramNotification = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -810,7 +810,7 @@ const exportStatistics = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       ok: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
