@@ -10,7 +10,7 @@ module.exports = {
       max_memory_restart: "500M",
       env: {
         NODE_ENV: "production",
-        PORT: process.env.PORT || 5050,
+        PORT: process.env.PORT || 5006,
       },
     },
     {
@@ -18,7 +18,7 @@ module.exports = {
       script: "serve",
       env: {
         PM2_SERVE_PATH: "./frontend/dist",
-        PM2_SERVE_PORT: process.env.FRONTEND_PORT || 4173,
+        PM2_SERVE_PORT: process.env.FRONTEND_PORT || 3006,
         PM2_SERVE_SPA: "true",
       },
     },
