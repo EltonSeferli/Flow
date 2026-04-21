@@ -857,27 +857,28 @@ const migrations = [
       const { User } = require("../models");
 
       const legacyAdminEmail = "admin@financex.local";
-      const adminEmail = "admin@financex.com";
+      const previousAdminEmail = "admin@financex.com";
+      const adminEmail = "khayal.corex@gmail.com";
       const defaultPassword = "Admin@123456";
 
       try {
         const existingAdmin = await User.findOne({
           where: {
             email: {
-              [Op.in]: [adminEmail, legacyAdminEmail],
+              [Op.in]: [adminEmail, previousAdminEmail, legacyAdminEmail],
             },
           },
         });
 
         if (existingAdmin) {
-          if (existingAdmin.email === legacyAdminEmail) {
+          if (existingAdmin.email !== adminEmail) {
             existingAdmin.email = adminEmail;
             existingAdmin.role = "ADMIN";
             existingAdmin.is_email_verified = true;
             await existingAdmin.save();
 
             console.log(
-              "✓ Migration 017: Updated legacy admin email to admin@financex.com",
+              "✓ Migration 017: Updated legacy admin email to khayal.corex@gmail.com",
             );
           } else {
             console.log(
