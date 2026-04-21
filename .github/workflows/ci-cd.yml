@@ -1,0 +1,70 @@
+name: Deploy Website
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy on server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          BACKEND_ENV_FILE: ${{ secrets.BACKEND_ENV_FILE }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          BACKEND_PORT: ${{ secrets.BACKEND_PORT }}
+          FRONTEND_PORT: ${{ secrets.FRONTEND_PORT }}
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" << EOF
+            set -euo pipefail
+
+            cd "$DEPLOY_PATH"
+
+            git fetch origin main
+            git checkout main
+            git reset --hard origin/main
+            git clean -fd
+
+            if [ -n "$BACKEND_ENV_FILE" ]; then
+              printf '%s\n' "$BACKEND_ENV_FILE" > backend/.env
+            fi
+
+            if [ -n "$VITE_API_BASE_URL" ]; then
+              printf 'VITE_API_BASE_URL=%s\n' "$VITE_API_BASE_URL" > frontend/.env.production
+            fi
+
+            if [ -n "$BACKEND_PORT" ]; then
+              export PORT="$BACKEND_PORT"
+            fi
+
+            if [ -n "$FRONTEND_PORT" ]; then
+              export FRONTEND_PORT="$FRONTEND_PORT"
+            fi
+
+            cd backend
+            npm ci --omit=dev
+
+            cd ../frontend
+            npm ci
+            npm run build
+            test -f dist/index.html
+
+            cd ..
+            pm2 startOrReload deploy/ecosystem.config.cjs --update-env
+            pm2 save
+          EOF
