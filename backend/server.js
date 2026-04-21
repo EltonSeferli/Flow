@@ -28,11 +28,7 @@ const {
 const PORT = process.env.PORT;
 const app = express();
 const corsOptions = {
-  origin: [
-    "https://financex.corex.az",
-    "http://localhost:3006",
-    "http://127.0.0.1:3006",
-  ],
+  origin: ["https://flow.corex.az"],
   credentials: true,
   optionsSuccessStatus: 200,
 };
