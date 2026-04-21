@@ -853,20 +853,38 @@ const migrations = [
     description: "Create default admin user if it does not exist",
     async up(queryInterface, sequelize) {
       const bcrypt = require("bcrypt");
+      const { Op } = require("sequelize");
       const { User } = require("../models");
 
-      const adminEmail = "admin@financex.local";
+      const legacyAdminEmail = "admin@financex.local";
+      const adminEmail = "admin@financex.com";
       const defaultPassword = "Admin@123456";
 
       try {
         const existingAdmin = await User.findOne({
-          where: { email: adminEmail },
+          where: {
+            email: {
+              [Op.in]: [adminEmail, legacyAdminEmail],
+            },
+          },
         });
 
         if (existingAdmin) {
-          console.log(
-            "✓ Migration 017: Admin user already exists, skipping creation",
-          );
+          if (existingAdmin.email === legacyAdminEmail) {
+            existingAdmin.email = adminEmail;
+            existingAdmin.role = "ADMIN";
+            existingAdmin.is_email_verified = true;
+            await existingAdmin.save();
+
+            console.log(
+              "✓ Migration 017: Updated legacy admin email to admin@financex.com",
+            );
+          } else {
+            console.log(
+              "✓ Migration 017: Admin user already exists, skipping creation",
+            );
+          }
+
           return;
         }
 
