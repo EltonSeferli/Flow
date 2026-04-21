@@ -1,14 +1,14 @@
-# FinanceX
+# FinanceX //
 
 ## CI/CD for Linux Server Deployment
 
 This repository now includes a GitHub Actions workflow at [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) that:
 
 1. Runs CI on pull requests and pushes to `main`:
-	- installs backend and frontend dependencies
-	- lints frontend
-	- builds frontend
-	- validates backend entrypoint syntax
+   - installs backend and frontend dependencies
+   - lints frontend
+   - builds frontend
+   - validates backend entrypoint syntax
 2. Deploys automatically on push to `main` to your Linux server over SSH.
 
 ### What Was Added
@@ -79,10 +79,10 @@ On deploy, the workflow will:
 2. Write `backend/.env` from `BACKEND_ENV_FILE`
 3. Write `frontend/.env.production` from `VITE_API_BASE_URL`
 4. Run [deploy/deploy.sh](deploy/deploy.sh), which:
-	- installs backend production dependencies
-	- installs frontend dependencies
-	- builds frontend assets
-	- reloads PM2 apps defined in [deploy/ecosystem.config.cjs](deploy/ecosystem.config.cjs)
+   - installs backend production dependencies
+   - installs frontend dependencies
+   - builds frontend assets
+   - reloads PM2 apps defined in [deploy/ecosystem.config.cjs](deploy/ecosystem.config.cjs)
 
 ### PM2 Processes
 
