@@ -848,6 +848,47 @@ const migrations = [
       );
     },
   },
+  {
+    id: "017_seed_admin_user",
+    description: "Create default admin user if it does not exist",
+    async up(queryInterface, sequelize) {
+      const bcrypt = require("bcrypt");
+      const { User } = require("../models");
+
+      const adminEmail = "admin@financex.local";
+      const defaultPassword = "Admin@123456";
+
+      try {
+        const existingAdmin = await User.findOne({
+          where: { email: adminEmail },
+        });
+
+        if (existingAdmin) {
+          console.log(
+            "✓ Migration 017: Admin user already exists, skipping creation",
+          );
+          return;
+        }
+
+        const hashedPassword = await bcrypt.hash(defaultPassword, 10);
+
+        await User.create({
+          full_name: "Administrator",
+          email: adminEmail,
+          password: hashedPassword,
+          role: "ADMIN",
+          is_email_verified: true,
+          telegram_enabled: false,
+        });
+
+        console.log(
+          `✓ Migration 017: Created admin user (email: ${adminEmail}, password: ${defaultPassword})`,
+        );
+      } catch (error) {
+        console.warn("⚠ Migration 017 warning:", error.message);
+      }
+    },
+  },
 ];
 
 /**

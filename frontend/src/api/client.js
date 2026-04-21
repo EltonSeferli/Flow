@@ -1,7 +1,7 @@
 import { AUTH_STORAGE_KEY } from "../constants/auth";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5006/api";
+  import.meta.env.VITE_API_BASE_URL || "https://financex.corex.az/api";
 
 const getStoredAuth = () => {
   try {
