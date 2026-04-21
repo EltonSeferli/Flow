@@ -47,7 +47,7 @@ const normalizeFetchFailure = (error) => {
     return "Sorgu vaxt asimina dusdu. Yeniden cehd edin.";
   }
 
-  return "Backend servere qosulmaq olmadi. Serverin islediyine emin olun (http://localhost:5050).";
+  return "Backend servere qosulmaq olmadi. Serverin islediyine emin olun.";
 };
 
 export async function apiRequest(path, options = {}) {
