@@ -49,7 +49,7 @@ mysql --protocol=TCP \
   -P "$DB_PORT" \
   -u "$DB_USER" \
   -p"$DB_PASSWORD" \
-  -e "CREATE DATABASE IF NOT EXISTS \\`${DB_NAME}\\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+  -e "CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 echo "Database ensured. Running schema sync + migrations..."
 cd "$ROOT_DIR"
