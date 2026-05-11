@@ -7,6 +7,7 @@ const {
 } = require("../models");
 const ExcelJS = require("exceljs");
 const { createTransactionEntry } = require("./transactions.controller");
+const { createAuditLog } = require("../utils/auditLog");
 
 const getNextMonthlyDueDate = (dateValue) => {
   const current = new Date(`${dateValue}T00:00:00.000Z`);
@@ -74,6 +75,21 @@ const createRecurringPayment = async (req, res) => {
         ],
       },
     );
+
+    await createAuditLog({
+      req,
+      action: "RECURRING_PAYMENT_CREATED",
+      message: `Recurring payment created: ${recurringPayment.title}`,
+      details: {
+        recurring_payment_id: recurringPayment.id,
+        title: recurringPayment.title,
+        amount: recurringPayment.amount,
+        due_date: recurringPayment.due_date,
+        frequency: recurringPayment.frequency,
+        account_id: recurringPayment.account_id,
+        goal_id: recurringPayment.goal_id,
+      },
+    });
 
     return res.status(201).json({
       ok: true,
@@ -308,6 +324,31 @@ const updateRecurringStatus = async (req, res) => {
       ],
     });
 
+    await createAuditLog({
+      req,
+      action: "RECURRING_PAYMENT_UPDATED",
+      message: `Recurring payment updated: ${recurringPayment.title}`,
+      details: {
+        recurring_payment_id: recurringPayment.id,
+        updated_fields: Object.keys(req.body || {}),
+      },
+    });
+
+    await createAuditLog({
+      req,
+      action:
+        status === "COMPLETED"
+          ? "RECURRING_PAYMENT_COMPLETED"
+          : "RECURRING_PAYMENT_STATUS_UPDATED",
+      message: `Recurring payment status updated: ${recurringPayment.title}`,
+      details: {
+        recurring_payment_id: recurringPayment.id,
+        status,
+        created_follow_up_payment:
+          status === "COMPLETED" && recurringPayment.frequency === "MONTHLY",
+      },
+    });
+
     return res.status(200).json({
       ok: true,
       data: refreshedRecurringPayment,
@@ -437,6 +478,16 @@ const deleteRecurringPayment = async (req, res) => {
     }
 
     await recurringPayment.destroy();
+
+    await createAuditLog({
+      req,
+      action: "RECURRING_PAYMENT_DELETED",
+      message: `Recurring payment deleted: ${recurringPayment.title}`,
+      details: {
+        recurring_payment_id: recurringPayment.id,
+        title: recurringPayment.title,
+      },
+    });
 
     return res.status(200).json({
       ok: true,

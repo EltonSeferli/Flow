@@ -940,8 +940,88 @@ const migrations = [
           allowNull: false,
           defaultValue: 0,
         });
-        console.log("✓ Migration 018b: Added 'register_code_attempts' to users");
+        console.log(
+          "✓ Migration 018b: Added 'register_code_attempts' to users",
+        );
       }
+    },
+  },
+  {
+    id: "019_create_admin_system_logs_table",
+    description: "Create admin_system_logs table for admin activity history",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item.tableName === "string") return item.tableName;
+        return "";
+      });
+
+      if (normalizedTableNames.includes("admin_system_logs")) {
+        return;
+      }
+
+      await queryInterface.createTable("admin_system_logs", {
+        id: {
+          type: DataTypes.UUID,
+          defaultValue: DataTypes.UUIDV4,
+          primaryKey: true,
+          allowNull: false,
+        },
+        actor_user_id: {
+          type: DataTypes.INTEGER.UNSIGNED,
+          allowNull: true,
+        },
+        level: {
+          type: DataTypes.ENUM("INFO", "WARNING", "ERROR"),
+          allowNull: false,
+          defaultValue: "INFO",
+        },
+        action: {
+          type: DataTypes.STRING(120),
+          allowNull: false,
+        },
+        message: {
+          type: DataTypes.STRING(255),
+          allowNull: false,
+        },
+        details: {
+          type: DataTypes.JSON,
+          allowNull: true,
+        },
+        request_ip: {
+          type: DataTypes.STRING(64),
+          allowNull: true,
+        },
+        user_agent: {
+          type: DataTypes.STRING(512),
+          allowNull: true,
+        },
+        created_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+        updated_at: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
+        },
+      });
+
+      await queryInterface.addIndex("admin_system_logs", ["created_at"], {
+        name: "idx_admin_system_logs_created_at",
+      });
+
+      await queryInterface.addIndex("admin_system_logs", ["level"], {
+        name: "idx_admin_system_logs_level",
+      });
+
+      await queryInterface.addIndex("admin_system_logs", ["action"], {
+        name: "idx_admin_system_logs_action",
+      });
+
+      console.log("✓ Migration 019: Created 'admin_system_logs' table");
     },
   },
 ];

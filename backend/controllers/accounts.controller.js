@@ -1,5 +1,6 @@
 const { Op } = require("sequelize");
 const { Account, Transaction, Category } = require("../models");
+const { createAuditLog } = require("../utils/auditLog");
 
 const getAccounts = async (req, res) => {
   try {
@@ -56,6 +57,19 @@ const createAccount = async (req, res) => {
       balance: Number(parsedBalance.toFixed(2)),
       currency: (currency || "AZN").toUpperCase(),
       user_id: req.user.id,
+    });
+
+    await createAuditLog({
+      req,
+      action: "ACCOUNT_CREATED",
+      message: `Account created: ${account.name}`,
+      details: {
+        account_id: account.id,
+        name: account.name,
+        type: account.type,
+        currency: account.currency,
+        balance: account.balance,
+      },
     });
 
     return res.status(201).json({
@@ -123,6 +137,16 @@ const updateAccount = async (req, res) => {
 
     await account.update(payload);
 
+    await createAuditLog({
+      req,
+      action: "ACCOUNT_UPDATED",
+      message: `Account updated: ${account.name}`,
+      details: {
+        account_id: account.id,
+        updated_fields: Object.keys(payload),
+      },
+    });
+
     return res.status(200).json({
       ok: true,
       data: account,
@@ -154,6 +178,16 @@ const deleteAccount = async (req, res) => {
     }
 
     await account.update({ deleted: true });
+
+    await createAuditLog({
+      req,
+      action: "ACCOUNT_DELETED",
+      message: `Account archived: ${account.name}`,
+      details: {
+        account_id: account.id,
+        name: account.name,
+      },
+    });
 
     return res.status(200).json({
       ok: true,

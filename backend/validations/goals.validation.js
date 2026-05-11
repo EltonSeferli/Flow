@@ -6,6 +6,13 @@ const goalIdParamsSchema = Joi.object({
     .required(),
 });
 
+const adminGoalIdParamsSchema = Joi.object({
+  userId: Joi.number().integer().positive().required(),
+  id: Joi.string()
+    .guid({ version: ["uuidv4", "uuidv5"] })
+    .required(),
+});
+
 const createGoalSchema = Joi.object({
   title: Joi.string().trim().min(2).max(160).required(),
   description: Joi.string().trim().max(255).allow("", null),
@@ -24,6 +31,7 @@ const updateGoalSchema = Joi.object({
 
 module.exports = {
   goalIdParamsSchema,
+  adminGoalIdParamsSchema,
   createGoalSchema,
   updateGoalSchema,
 };

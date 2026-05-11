@@ -3,7 +3,6 @@ import WifiRoundedIcon from "@mui/icons-material/WifiRounded";
 import CloudRoundedIcon from "@mui/icons-material/CloudRounded";
 import FitnessCenterRoundedIcon from "@mui/icons-material/FitnessCenterRounded";
 import { useEffect, useMemo, useState } from "react";
-import Header from "../../components/layouts/header/Header";
 import AddRecurringPaymentModal from "../../components/ui/addRecurringPaymentModal/AddRecurringPaymentModal";
 import Button from "../../components/ui/button/Button";
 import CalendarPreviewCard from "../../components/ui/calendarPreviewCard/CalendarPreviewCard";
@@ -450,14 +449,6 @@ function RecurringPaymentsPage() {
 
   return (
     <section className={styles.page}>
-      <Header
-        title={t("recurring.pageTitle", "System / Recurring Payments")}
-        searchPlaceholder={t(
-          "recurring.searchPlaceholder",
-          "Search schedules...",
-        )}
-      />
-
       <div className={styles.hero}>
         <div className={styles.heroText}>
           <h1>{t("recurring.heroTitle", "Scheduled Obligations")}</h1>

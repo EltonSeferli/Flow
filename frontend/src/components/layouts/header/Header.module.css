@@ -5,6 +5,7 @@
   gap: var(--space-5);
   border-bottom: 1px solid var(--color-border-light);
   margin-bottom: var(--space-6);
+  padding: var(--space-5) var(--space-8);
 }
 
 .accountActions {
@@ -123,6 +124,10 @@
     align-items: center;
     justify-content: center;
   }
+
+  .header {
+    padding: var(--space-5) var(--space-6);
+  }
 }
 
 @media (max-width: 980px) {
@@ -143,6 +148,7 @@
 @media (max-width: 768px) {
   .header {
     gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
   }
 
   .pageTitle {

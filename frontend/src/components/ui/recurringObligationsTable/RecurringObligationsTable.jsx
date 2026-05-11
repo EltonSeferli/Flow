@@ -47,7 +47,11 @@ function RecurringObligationsTable({ rows, onChangeStatus, onEditPayment }) {
             {rows.map((row, index) => (
               <tr
                 key={row.id}
-                className={row.status === "Cancelled" ? styles.fadedRow : ""}
+                className={
+                  (row.statusRaw || row.status) === "CANCELLED"
+                    ? styles.fadedRow
+                    : ""
+                }
               >
                 <td>
                   <div className={styles.nameCell}>

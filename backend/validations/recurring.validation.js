@@ -1,6 +1,7 @@
 const Joi = require("joi");
 
 const recurringIdParamsSchema = Joi.object({
+  userId: Joi.number().integer().positive().required(),
   id: Joi.string()
     .guid({ version: ["uuidv4", "uuidv5"] })
     .required(),

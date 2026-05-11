@@ -1,0 +1,398 @@
+:root {
+  --row-h: 64px;
+}
+
+.hero {
+  padding: 18px 0;
+}
+
+.hero h1 {
+  margin: 0 0 6px 0;
+}
+
+.subtitle {
+  color: #666;
+  margin: 0;
+}
+
+.content {
+  display: flex;
+  gap: 20px;
+  margin-top: 18px;
+  align-items: flex-start;
+  min-height: 0;
+}
+
+.heroRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  align-items: flex-end;
+  margin-bottom: var(--space-8);
+}
+
+.heroText {
+  max-width: 760px;
+}
+
+.heroText h1 {
+  font-size: 50px;
+  font-weight: 500;
+  line-height: 1.08;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.heroText p {
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+  line-height: 1.5;
+}
+
+.left {
+  flex: 1 1 0;
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  height: fit-content;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  background: #fbfdff;
+}
+
+.searchInput::placeholder {
+  color: #98a0b3;
+}
+
+.right {
+  width: 320px;
+  background: #fff;
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+}
+
+.popularDropdown {
+  position: relative;
+  margin-top: 12px;
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.popularTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  height: 40px;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+  background: #fbfdff;
+  cursor: pointer;
+  font-size: 13px;
+  color: #98a0b3;
+  justify-content: space-between;
+}
+
+.popularTrigger span {
+  flex: 1;
+  text-align: left;
+}
+
+.popularDropdownPanel {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  background: #fff;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  margin-top: 4px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  max-height: clamp(320px, 58vh, 520px);
+  overflow: hidden;
+}
+
+.popularSearchWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.popularSearchWrap svg {
+  color: #98a0b3;
+}
+
+.popularSearchInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  outline: none;
+  color: #1f2a44;
+  padding: 6px 8px;
+  height: 36px;
+}
+
+.popularSearchInput::placeholder {
+  color: #98a0b3;
+}
+
+.popularList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.popularGroupTitle {
+  padding: 12px 12px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #8b97a8;
+  margin: 0;
+}
+
+.popularModalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-bottom: 1px solid #f4f4f6;
+  cursor: pointer;
+}
+
+.popularModalRow:hover {
+  background: #fbfdff;
+}
+
+.popularModalLeft {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+}
+
+.popularEmpty {
+  padding: 16px 12px;
+  text-align: center;
+  color: #98a0b3;
+  font-size: 13px;
+  margin: 0;
+}
+
+.popularListDefault {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(var(--row-h) * 7 + 32px);
+  overflow-y: auto;
+}
+
+.tableHead {
+  display: grid;
+  grid-template-columns: 1fr 180px 120px;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #eef2f6;
+  font-weight: 700;
+  height: var(--row-h);
+  align-items: center;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font-size: 12px;
+  color: #8b97a8;
+  background: transparent;
+}
+
+.table {
+  padding: 6px 0;
+  max-height: calc(var(--row-h) * 7);
+  overflow: auto;
+  width: 100%;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 180px 120px;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid #eef2f6;
+  height: var(--row-h);
+  padding: 0 20px;
+  background: #fff;
+}
+
+.row:hover {
+  background: #fbfdff;
+}
+
+.colLeft {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.flag {
+  font-size: 20px;
+}
+
+.code {
+  font-weight: 700;
+  display: block;
+  font-size: 16px;
+  color: #1f2a44;
+}
+
+.name {
+  color: #98a0b3;
+  font-size: 13px;
+}
+
+.colRate {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.colLeft > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.rateInput {
+  width: 160px;
+  padding: 8px 10px;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+  height: 36px;
+  background: #fbfdff;
+}
+
+.colActions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.saveBtn:hover:not(:disabled) {
+  color: #15205f;
+}
+
+.saveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.popBtn {
+  background: #fff;
+  border: 1px solid #0b0b0b;
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+}
+
+.popBtn svg {
+  font-size: 18px;
+}
+
+.loading {
+  padding: 16px;
+}
+
+.popList {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #f4f4f6;
+}
+
+.popLeft {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.popRight {
+  margin-left: 8px;
+}
+
+.toggleBtn {
+  background: transparent;
+  color: #9aa5b5;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.menuToggleBtn {
+  color: #1f63db;
+}
+
+.menuToggleBtn:hover {
+  color: #184fb0;
+}
+
+.removeBtn {
+  color: #9aa5b5;
+}
+
+.removeBtn:hover {
+  color: #d64545;
+}
+
+.toggleBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.help {
+  color: #666;
+  font-size: 13px;
+}

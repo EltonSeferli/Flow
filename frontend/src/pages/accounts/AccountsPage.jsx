@@ -5,7 +5,6 @@ import AddCircleRoundedIcon from "@mui/icons-material/AddCircleRounded";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { useEffect, useMemo, useState } from "react";
-import Header from "../../components/layouts/header/Header";
 import AccountSummaryCard from "../../components/ui/accountSummaryCard/AccountSummaryCard";
 import AccountUtilizationCard from "../../components/ui/accountUtilizationCard/AccountUtilizationCard";
 import Button from "../../components/ui/button/Button";
@@ -230,14 +229,6 @@ function AccountsPage() {
 
   return (
     <section className={styles.page}>
-      <Header
-        title={t("accounts.title", "Financial Accounts")}
-        searchPlaceholder={t(
-          "accounts.searchPlaceholder",
-          "Search accounts or data...",
-        )}
-      />
-
       <div className={styles.hero}>
         <div className={styles.heroText}>
           <h1>{t("accounts.heroTitle", "Financial Accounts")}</h1>

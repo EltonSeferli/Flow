@@ -120,7 +120,11 @@ function Login() {
       });
 
       login(authData);
-      navigate("/dashboard", { replace: true });
+
+      // Redirect to admin users page if user is admin
+      const redirectPath =
+        authData?.user?.role === "ADMIN" ? "/admin/users" : "/dashboard";
+      navigate(redirectPath, { replace: true });
     } catch (submitError) {
       setError(
         submitError.message ||

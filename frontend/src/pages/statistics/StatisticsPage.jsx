@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import Header from "../../components/layouts/header/Header";
 import CashFlowChartCard from "../../components/ui/cashFlowChartCard/CashFlowChartCard";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import ExpenditureDistributionCard from "../../components/ui/expenditureDistributionCard/ExpenditureDistributionCard";
@@ -126,14 +125,6 @@ function StatisticsPage() {
 
   return (
     <section className={styles.page}>
-      <Header
-        title={t("statistics.pageTitle", "Statistics & Analytics")}
-        searchPlaceholder={t(
-          "statistics.searchPlaceholder",
-          "Search report...",
-        )}
-      />
-
       <FinancialHealthSummaryCard
         availableBalance={formatCurrency(totalAccountBalance, "AZN")}
         availableBalanceValue={totalAccountBalance}

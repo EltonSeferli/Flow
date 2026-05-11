@@ -130,7 +130,7 @@ export const financexApi = {
 
   updateRecurringPayment: (id, payload) =>
     apiRequest(`/recurring/${id}`, {
-      method: "PATCH",
+      method: "PUT",
       body: payload,
     }),
 
@@ -162,7 +162,7 @@ export const financexApi = {
 
   updateRecurringStatus: (id, status) =>
     apiRequest(`/recurring/${id}/status`, {
-      method: "PATCH",
+      method: "PUT",
       body: { status },
     }),
 

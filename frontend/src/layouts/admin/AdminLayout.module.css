@@ -1,0 +1,40 @@
+.appLayout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--color-bg);
+  margin-left: var(--sidebar-width);
+}
+
+.appContent {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pageContent {
+  flex: 1;
+  padding: 0 var(--space-8) var(--space-8) var(--space-8);
+}
+
+/* Tablet and below (≤1024px) */
+@media (max-width: 1024px) {
+  .appLayout {
+    margin-left: 0;
+  }
+
+  .appContent {
+    min-height: 100vh;
+  }
+
+  .pageContent {
+    padding: var(--space-6);
+  }
+}
+
+/* Mobile (≤768px) */
+@media (max-width: 768px) {
+  .pageContent {
+    padding: var(--space-5);
+  }
+}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Header from "../../components/layouts/header/Header";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import Button from "../../components/ui/button/Button";
 import Input from "../../components/ui/input/Input";
@@ -323,14 +322,6 @@ function ProfilePage() {
 
   return (
     <section className={styles.page}>
-      <Header
-        title={t("profile.title", "Profile")}
-        searchPlaceholder={t(
-          "profile.searchPlaceholder",
-          "Search in profile settings...",
-        )}
-      />
-
       <div className={styles.card}>
         <div className={styles.cardHead}>
           <h1>{t("profile.accountProfile", "Account Profile")}</h1>

@@ -27,13 +27,13 @@ router.post(
   validationMiddleware(createRecurringPaymentSchema),
   createRecurringPayment,
 );
-router.patch(
+router.put(
   "/:id",
   validationMiddleware(recurringIdParamsSchema, "params"),
   validationMiddleware(updateRecurringPaymentSchema),
   updateRecurringPayment,
 );
-router.patch(
+router.put(
   "/:id/status",
   validationMiddleware(recurringIdParamsSchema, "params"),
   validationMiddleware(recurringStatusBodySchema),

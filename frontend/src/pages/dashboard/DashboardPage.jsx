@@ -6,7 +6,6 @@ import QueryStatsRoundedIcon from "@mui/icons-material/QueryStatsRounded";
 import AutoGraphRoundedIcon from "@mui/icons-material/AutoGraphRounded";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Header from "../../components/layouts/header/Header";
 import Button from "../../components/ui/button/Button";
 import AddAccountModal from "../../components/ui/addAccountModal/AddAccountModal";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
@@ -110,8 +109,6 @@ function DashboardPage() {
 
   return (
     <section className={styles.page}>
-      <Header />
-
       {!isDashboardEmpty ? (
         <div className={styles.heroRow}>
           <div className={styles.heroText}>

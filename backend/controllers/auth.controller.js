@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const { Op } = require("sequelize");
 const { User } = require("../models");
 const { sendMail } = require("../utils/mailer");
+const { createAuditLog } = require("../utils/auditLog");
 const {
   buildTelegramConnectLink,
 } = require("../services/telegramConnect.service");
@@ -226,6 +227,16 @@ const register = async (req, res) => {
       });
     }
 
+    await createAuditLog({
+      req,
+      action: "AUTH_REGISTER_REQUESTED",
+      message: `Registration code sent to ${user.email}`,
+      details: {
+        email: user.email,
+        requires_verification: true,
+      },
+    });
+
     return res.status(200).json({
       ok: true,
       message: "Verification code sent to your email",
@@ -294,7 +305,8 @@ const verifyRegisterCode = async (req, res) => {
     );
 
     if (!isCodeValid) {
-      user.register_code_attempts = Number(user.register_code_attempts || 0) + 1;
+      user.register_code_attempts =
+        Number(user.register_code_attempts || 0) + 1;
       await user.save();
       return res.status(401).json({
         ok: false,
@@ -307,6 +319,16 @@ const verifyRegisterCode = async (req, res) => {
     user.register_code_expires_at = null;
     user.register_code_attempts = 0;
     await user.save();
+
+    await createAuditLog({
+      req,
+      action: "AUTH_REGISTER_COMPLETED",
+      message: `User registered successfully: ${user.email}`,
+      details: {
+        user_id: user.id,
+        email: user.email,
+      },
+    });
 
     const auth = buildAuthResponse(user);
 
@@ -375,6 +397,15 @@ const login = async (req, res) => {
           "Verification email could not be sent. Check SMTP credentials (for Gmail use App Password) and try again.",
       });
     }
+
+    await createAuditLog({
+      req,
+      action: "AUTH_LOGIN_REQUESTED",
+      message: `Login code sent to ${user.email}`,
+      details: {
+        email: user.email,
+      },
+    });
 
     user.login_code_hash = codeHash;
     user.login_code_expires_at = expiresAt;
@@ -464,6 +495,16 @@ const requestPasswordChangeCode = async (req, res) => {
       });
     }
 
+    await createAuditLog({
+      req,
+      action: "AUTH_PASSWORD_CHANGE_REQUESTED",
+      message: `Password change code sent to ${user.email}`,
+      details: {
+        user_id: user.id,
+        email: user.email,
+      },
+    });
+
     return res.status(200).json({
       ok: true,
       message: "Verification code sent to your email",
@@ -542,6 +583,16 @@ const confirmPasswordChange = async (req, res) => {
     user.password_change_code_expires_at = null;
     await user.save();
 
+    await createAuditLog({
+      req,
+      action: "AUTH_PASSWORD_CHANGED",
+      message: `Password changed successfully: ${user.email}`,
+      details: {
+        user_id: user.id,
+        email: user.email,
+      },
+    });
+
     return res.status(200).json({
       ok: true,
       message: "Password updated successfully",
@@ -610,6 +661,16 @@ const verifyLoginCode = async (req, res) => {
     user.login_code_expires_at = null;
     user.login_code_attempts = 0;
     await user.save();
+
+    await createAuditLog({
+      req,
+      action: "AUTH_LOGIN_COMPLETED",
+      message: `User logged in successfully: ${user.email}`,
+      details: {
+        user_id: user.id,
+        email: user.email,
+      },
+    });
 
     const auth = buildAuthResponse(user);
 
@@ -733,6 +794,16 @@ const updateMe = async (req, res) => {
     }
 
     await user.save();
+
+    await createAuditLog({
+      req,
+      action: "PROFILE_UPDATED",
+      message: `Profile updated successfully: ${user.email}`,
+      details: {
+        user_id: user.id,
+        updated_fields: Object.keys(req.body || {}),
+      },
+    });
 
     return res.status(200).json({
       ok: true,

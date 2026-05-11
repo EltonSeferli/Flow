@@ -17,6 +17,7 @@ const goalsRoutes = require("./routes/goals.routes");
 const recurringRoutes = require("./routes/recurring.routes");
 const statisticsRoutes = require("./routes/statistics.routes");
 const currenciesRoutes = require("./routes/currencies.routes");
+const adminRoutes = require("./routes/admin.routes");
 const {
   dispatchTelegramForAllUsers,
 } = require("./services/telegramNotifications.service");
@@ -32,8 +33,28 @@ const app = express();
 
 app.use(helmet());
 
+const allowedOrigins = new Set(["https://flow.corex.az"]);
+
+const isLocalOrigin = (origin = "") => {
+  return (
+    /^http:\/\/localhost:\d+$/.test(origin) ||
+    /^http:\/\/127\.0\.0\.1:\d+$/.test(origin)
+  );
+};
+
 const corsOptions = {
-  origin: ["https://flow.corex.az"],
+  origin(origin, callback) {
+    // Allow server-to-server calls and tools that don't send an Origin header.
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    if (allowedOrigins.has(origin) || isLocalOrigin(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
   optionsSuccessStatus: 200,
 };
@@ -64,6 +85,7 @@ app.use("/api/categories", categoriesRoutes);
 app.use("/api/goals", goalsRoutes);
 app.use("/api/recurring", recurringRoutes);
 app.use("/api/stats", statisticsRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api", currenciesRoutes);
 
 app.get("/", (req, res) => {

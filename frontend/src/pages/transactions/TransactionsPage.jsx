@@ -1,7 +1,6 @@
 import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
 import TrendingDownRoundedIcon from "@mui/icons-material/TrendingDownRounded";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Header from "../../components/layouts/header/Header";
 import AddRecordModal from "../../components/ui/addRecordModal/AddRecordModal";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import LedgerTable from "../../components/ui/ledgerTable/LedgerTable";
@@ -252,14 +251,6 @@ function TransactionsPage() {
 
   return (
     <section className={styles.page}>
-      <Header
-        title={t("transactions.pageTitle", "Transactions Ledger")}
-        searchPlaceholder={t(
-          "transactions.searchPlaceholder",
-          "Search transactions...",
-        )}
-      />
-
       <div className={styles.metricsGrid}>
         <TransactionStatCard
           title={t("transactions.monthlyIncomes", "Monthly Incomes")}

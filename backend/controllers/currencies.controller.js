@@ -2,6 +2,8 @@ const { ExchangeRate } = require("../models");
 const currencyCodes = require("currency-codes");
 const countries = require("i18n-iso-countries");
 const enLocale = require("i18n-iso-countries/langs/en.json");
+const { createAuditLog } = require("../utils/auditLog");
+const { syncExchangeRates } = require("../services/exchangeRates.service");
 
 countries.registerLocale(enLocale);
 
@@ -449,8 +451,115 @@ const getPopularCurrencies = async (req, res) => {
   }
 };
 
+const adminUpdateCurrency = async (req, res) => {
+  try {
+    const code = normalizeCurrencyCode(req.params.code);
+    if (!code) {
+      return res
+        .status(400)
+        .json({ ok: false, message: "Invalid currency code." });
+    }
+
+    const baseCurrency = getPreferredBaseCurrency();
+    const { rate, is_popular } = req.body || {};
+
+    let row = await ExchangeRate.findOne({
+      where: { base_currency: baseCurrency, target_currency: code },
+      order: [["updatedAt", "DESC"]],
+    });
+
+    if (row) {
+      const updates = {};
+      if (rate !== undefined) updates.rate = Number(rate);
+      if (is_popular !== undefined) updates.is_popular = Boolean(is_popular);
+      await row.update(updates);
+
+      await createAuditLog({
+        req,
+        action: "ADMIN_CURRENCY_UPDATED",
+        message: `Admin updated currency rate for ${code}`,
+        details: {
+          currency_code: code,
+          base_currency: baseCurrency,
+          updated_fields: Object.keys(updates),
+        },
+      });
+    } else {
+      row = await ExchangeRate.create({
+        base_currency: baseCurrency,
+        target_currency: code,
+        rate: rate !== undefined && rate !== null ? Number(rate) : null,
+        is_popular: Boolean(is_popular),
+      });
+
+      await createAuditLog({
+        req,
+        action: "ADMIN_CURRENCY_CREATED",
+        message: `Admin created currency rate for ${code}`,
+        details: {
+          currency_code: code,
+          base_currency: baseCurrency,
+          is_popular: Boolean(is_popular),
+        },
+      });
+    }
+
+    return res.status(200).json({ ok: true, data: mapRateToCurrency(row) });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ ok: false, message: "Internal server error" });
+  }
+};
+
+const adminFetchCurrenciesFromApi = async (req, res) => {
+  try {
+    const result = await syncExchangeRates();
+
+    if (result?.skipped) {
+      const reasonMessageMap = {
+        missing_api_key: "Exchange API key is not configured.",
+        sync_in_progress: "Exchange rate sync is already in progress.",
+      };
+
+      return res.status(400).json({
+        ok: false,
+        message: reasonMessageMap[result.reason] || "Currency sync skipped.",
+      });
+    }
+
+    await createAuditLog({
+      req,
+      action: "ADMIN_CURRENCY_RATES_FETCHED",
+      message: `Admin fetched currency rates from API (${result.totalRates} rates)`,
+      details: {
+        base_currency: result.baseCurrency,
+        total_rates: result.totalRates,
+        updated_at: result.updatedAt,
+      },
+    });
+
+    return res.status(200).json({
+      ok: true,
+      message: "Currency rates fetched and saved successfully.",
+      data: {
+        baseCurrency: result.baseCurrency,
+        totalRates: result.totalRates,
+        updatedAt: result.updatedAt,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: error.message || "Failed to fetch rates from API.",
+    });
+  }
+};
+
 module.exports = {
   convertCurrency,
   getCurrencies,
   getPopularCurrencies,
+  adminUpdateCurrency,
+  adminFetchCurrenciesFromApi,
 };

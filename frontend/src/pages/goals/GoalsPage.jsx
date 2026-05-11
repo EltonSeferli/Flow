@@ -8,7 +8,6 @@ import SecurityRoundedIcon from "@mui/icons-material/SecurityRounded";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import { financexApi } from "../../api/financexApi";
 import { useEffect, useMemo, useState } from "react";
-import Header from "../../components/layouts/header/Header";
 import AddGoalModal from "../../components/ui/addGoalModal/AddGoalModal";
 import EditGoalModal from "../../components/ui/editGoalModal/EditGoalModal";
 import ConfirmModal from "../../components/ui/confirmModal/ConfirmModal";
@@ -348,11 +347,6 @@ function GoalsPage() {
 
   return (
     <section className={styles.page}>
-      <Header
-        title={t("goals.pageTitle", "Goals")}
-        searchPlaceholder={t("goals.searchPlaceholder", "Search goals...")}
-      />
-
       {!showEmptyState ? (
         <div className={styles.topStatsRow}>
           <div className={styles.heroText}>

@@ -1,4 +1,5 @@
 const { Goal, Transaction, RecurringPayment, Account } = require("../models");
+const { createAuditLog } = require("../utils/auditLog");
 
 const parseAmount = (value, fallback = null) => {
   if (value === undefined || value === null || value === "") {
@@ -151,6 +152,18 @@ const createGoal = async (req, res) => {
       user_id: req.user.id,
     });
 
+    await createAuditLog({
+      req,
+      action: "GOAL_CREATED",
+      message: `Goal created: ${goal.title}`,
+      details: {
+        goal_id: goal.id,
+        title: goal.title,
+        target_amount: goal.target_amount,
+        current_amount: goal.current_amount,
+      },
+    });
+
     return res.status(201).json({
       ok: true,
       data: toGoalResponse(goal),
@@ -217,6 +230,16 @@ const updateGoal = async (req, res) => {
 
     await goal.save();
 
+    await createAuditLog({
+      req,
+      action: "GOAL_UPDATED",
+      message: `Goal updated: ${goal.title}`,
+      details: {
+        goal_id: goal.id,
+        updated_fields: Object.keys(req.body || {}),
+      },
+    });
+
     return res.status(200).json({
       ok: true,
       data: toGoalResponse(goal),
@@ -243,6 +266,16 @@ const deleteGoal = async (req, res) => {
     }
 
     await goal.destroy();
+
+    await createAuditLog({
+      req,
+      action: "GOAL_DELETED",
+      message: `Goal deleted: ${goal.title}`,
+      details: {
+        goal_id: goal.id,
+        title: goal.title,
+      },
+    });
 
     return res.status(200).json({
       ok: true,

@@ -2,22 +2,30 @@ import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import { useNavigate } from "react-router-dom";
 import styles from "./Header.module.css";
 import Select from "../../ui/select/Select";
-import { useSidebar } from "../../../context/SidebarContext";
+import { SidebarContext } from "../../../context/SidebarContext";
 import { useAuth } from "../../../context/AuthContext";
 import { useTranslate } from "../../../context/TranslateContext";
 import NotificationCenter from "./NotificationCenter";
+import { useContext } from "react";
 
-function Header({ title, userName, userRole }) {
-  const { toggleSidebar } = useSidebar();
+function Header({ title, userName, userRole, onMenuToggle }) {
+  const sidebarContext = useContext(SidebarContext);
   const { user } = useAuth();
   const { language, setLanguage, t } = useTranslate();
   const navigate = useNavigate();
+  const handleMenuToggle = onMenuToggle || sidebarContext?.toggleSidebar;
   const resolvedTitle =
     title || t("header.dashboardOverview", "Dashboard Overview");
   const resolvedName =
     userName || user?.full_name || t("header.financexUser", "FinanceX User");
   const resolvedRole =
     user?.role || userRole || t("header.premiumUser", "Premium User");
+  const displayRole =
+    resolvedRole && resolvedRole.toUpperCase() === resolvedRole
+      ? resolvedRole
+          .toLowerCase()
+          .replace(/^./, (character) => character.toUpperCase())
+      : resolvedRole;
   const initials = resolvedName
     .split(" ")
     .filter(Boolean)
@@ -31,8 +39,9 @@ function Header({ title, userName, userRole }) {
       <button
         type="button"
         className={styles.menuToggle}
-        onClick={toggleSidebar}
+        onClick={handleMenuToggle}
         aria-label={t("header.toggleMenu", "Toggle menu")}
+        disabled={!handleMenuToggle}
       >
         <MenuRoundedIcon sx={{ fontSize: 20 }} />
       </button>
@@ -62,7 +71,7 @@ function Header({ title, userName, userRole }) {
         >
           <div className={styles.profileText}>
             <strong>{resolvedName}</strong>
-            <span>{resolvedRole}</span>
+            <span>{displayRole}</span>
           </div>
           <span className={styles.avatar}>{initials || "FX"}</span>
         </button>

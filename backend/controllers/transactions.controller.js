@@ -9,6 +9,7 @@ const {
   MonthlyFinancialSummary,
   ExchangeRate,
 } = require("../models");
+const { createAuditLog } = require("../utils/auditLog");
 
 const parseAmount = (value) => {
   const number = Number(value);
@@ -583,6 +584,21 @@ const createTransaction = async (req, res) => {
         { model: Account, as: "fromAccount" },
         { model: Account, as: "toAccount" },
       ],
+    });
+
+    await createAuditLog({
+      req,
+      action: "TRANSACTION_CREATED",
+      message: `Transaction created: ${createdTransaction.type}`,
+      details: {
+        transaction_id: createdTransaction.id,
+        type: createdTransaction.type,
+        amount: createdTransaction.amount,
+        category_id: createdTransaction.category_id,
+        goal_id: createdTransaction.goal_id,
+        from_account_id: createdTransaction.from_account_id,
+        to_account_id: createdTransaction.to_account_id,
+      },
     });
 
     return res.status(201).json({

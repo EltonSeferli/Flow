@@ -7,6 +7,13 @@
 }
 
 .appContent {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pageContent {
+  flex: 1;
   padding: var(--space-8);
 }
 
@@ -17,13 +24,17 @@
   }
 
   .appContent {
+    min-height: 100vh;
+  }
+
+  .pageContent {
     padding: var(--space-6);
   }
 }
 
 /* Mobile (≤768px) */
 @media (max-width: 768px) {
-  .appContent {
+  .pageContent {
     padding: var(--space-5);
   }
 }

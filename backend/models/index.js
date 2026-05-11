@@ -5,6 +5,7 @@ const Category = require("./category.model");
 const Goal = require("./goal.model");
 const MonthlyFinancialSummary = require("./monthlyFinancialSummary.model");
 const Notification = require("./notification.model");
+const AdminSystemLog = require("./adminSystemLog.model");
 const Transaction = require("./transaction.model");
 const RecurringPayment = require("./recurringPayment.model");
 const User = require("./user.model");
@@ -45,6 +46,15 @@ User.hasMany(Notification, {
 Notification.belongsTo(User, {
   foreignKey: "user_id",
   as: "user",
+});
+
+User.hasMany(AdminSystemLog, {
+  foreignKey: "actor_user_id",
+  as: "adminLogs",
+});
+AdminSystemLog.belongsTo(User, {
+  foreignKey: "actor_user_id",
+  as: "actor",
 });
 
 User.hasMany(Account, {
@@ -136,6 +146,7 @@ module.exports = {
   Goal,
   MonthlyFinancialSummary,
   Notification,
+  AdminSystemLog,
   Transaction,
   RecurringPayment,
   ExchangeRate,

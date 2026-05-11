@@ -4,7 +4,6 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Header from "../../components/layouts/header/Header";
 import ErrorBanner from "../../components/ui/errorBanner/ErrorBanner";
 import { financexApi } from "../../api/financexApi";
 import { useTranslate } from "../../context/TranslateContext";
@@ -303,8 +302,6 @@ function ExchangePage() {
 
   return (
     <section className={styles.page}>
-      <Header />
-
       <div className={styles.headerBlock}>
         <h1>{t("exchange.pageTitle", "Currency Exchange")}</h1>
         <p className={styles.headerDescription}>

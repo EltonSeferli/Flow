@@ -1,64 +1,89 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
 import styles from "./Sidebar.module.css";
 import { NavLink } from "react-router-dom";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
-import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import AutorenewRoundedIcon from "@mui/icons-material/AutorenewRounded";
 import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
 import MilitaryTechRoundedIcon from "@mui/icons-material/MilitaryTechRounded";
-import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import CurrencyExchangeRoundedIcon from "@mui/icons-material/CurrencyExchangeRounded";
+import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
+import GroupRoundedIcon from "@mui/icons-material/GroupRounded";
+import AccountBalanceRoundedIcon from "@mui/icons-material/AccountBalanceRounded";
+import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
 import { useSidebar } from "../../../context/SidebarContext";
 import { useAuth } from "../../../context/AuthContext";
 import { useTranslate } from "../../../context/TranslateContext";
 import ConfirmModal from "../../ui/confirmModal/ConfirmModal";
 
-function Sidebar() {
+const buildDefaultNavItems = (t) => [
+  {
+    label: t("sidebar.dashboard", "Dashboard"),
+    to: "/dashboard",
+    icon: DashboardRoundedIcon,
+  },
+  {
+    label: t("sidebar.accounts", "Accounts"),
+    to: "/accounts",
+    icon: AccountBalanceRoundedIcon,
+  },
+  {
+    label: t("sidebar.transactions", "Transactions"),
+    to: "/transactions",
+    icon: ReceiptLongRoundedIcon,
+  },
+  {
+    label: t("sidebar.recurringPayments", "Recurring Payments"),
+    to: "/recurring-payments",
+    icon: AutorenewRoundedIcon,
+  },
+  {
+    label: t("sidebar.goals", "Goals"),
+    to: "/goals",
+    icon: MilitaryTechRoundedIcon,
+  },
+  {
+    label: t("sidebar.statistics", "Statistics"),
+    to: "/statistics",
+    icon: InsightsRoundedIcon,
+  },
+  {
+    label: t("sidebar.exchange", "Exchange"),
+    to: "/exchange",
+    icon: CurrencyExchangeRoundedIcon,
+  },
+];
+
+export const buildAdminNavItems = (t) => [
+  {
+    label: t("admin.users.title", "Users"),
+    to: "/admin/users",
+    icon: GroupRoundedIcon,
+  },
+  {
+    label: t("admin.categories.title", "Categories"),
+    to: "/admin/categories",
+    icon: CategoryRoundedIcon,
+  },
+  {
+    label: t("admin.currencyControl.title", "Currencies"),
+    to: "/admin/currencies",
+    icon: CurrencyExchangeRoundedIcon,
+  },
+  {
+    label: t("admin.systemNotifications.title", "System"),
+    to: "/admin/system-notifications",
+    icon: NotificationsActiveRoundedIcon,
+  },
+];
+
+function Sidebar({ navItems, showLogout = true }) {
   const { isOpen, closeSidebar } = useSidebar();
   const { logout } = useAuth();
   const { t } = useTranslate();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-
-  const navItems = [
-    {
-      label: t("sidebar.dashboard", "Dashboard"),
-      to: "/dashboard",
-      icon: DashboardRoundedIcon,
-    },
-    {
-      label: t("sidebar.accounts", "Accounts"),
-      to: "/accounts",
-      icon: AccountBalanceRoundedIcon,
-    },
-    {
-      label: t("sidebar.transactions", "Transactions"),
-      to: "/transactions",
-      icon: ReceiptLongRoundedIcon,
-    },
-    {
-      label: t("sidebar.recurringPayments", "Recurring Payments"),
-      to: "/recurring-payments",
-      icon: AutorenewRoundedIcon,
-    },
-    {
-      label: t("sidebar.goals", "Goals"),
-      to: "/goals",
-      icon: MilitaryTechRoundedIcon,
-    },
-    {
-      label: t("sidebar.statistics", "Statistics"),
-      to: "/statistics",
-      icon: InsightsRoundedIcon,
-    },
-    {
-      label: t("sidebar.exchange", "Exchange"),
-      to: "/exchange",
-      icon: CurrencyExchangeRoundedIcon,
-    },
-  ];
+  const resolvedNavItems = navItems || buildDefaultNavItems(t);
 
   return (
     <>
@@ -71,7 +96,7 @@ function Sidebar() {
         </div>
 
         <nav className={styles.nav}>
-          {navItems.map((item) => (
+          {resolvedNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -88,39 +113,43 @@ function Sidebar() {
           ))}
         </nav>
 
-        <button
-          type="button"
-          className={styles.logoutBtn}
-          onClick={() => {
-            closeSidebar();
-            setIsLogoutConfirmOpen(true);
-          }}
-        >
-          <span className={styles.icon}>
-            <LogoutRoundedIcon fontSize="small" />
-          </span>
-          <span>{t("sidebar.logout", "Log out")}</span>
-        </button>
+        {showLogout && (
+          <button
+            type="button"
+            className={styles.logoutBtn}
+            onClick={() => {
+              closeSidebar();
+              setIsLogoutConfirmOpen(true);
+            }}
+          >
+            <span className={styles.icon}>
+              <LogoutRoundedIcon fontSize="small" />
+            </span>
+            <span>{t("sidebar.logout", "Log out")}</span>
+          </button>
+        )}
       </aside>
 
       {isOpen && <div className={styles.backdrop} onClick={closeSidebar} />}
 
-      <ConfirmModal
-        isOpen={isLogoutConfirmOpen}
-        title={t("sidebar.logoutTitle", "Log out")}
-        message={t(
-          "sidebar.logoutMessage",
-          "Are you sure you want to log out?",
-        )}
-        confirmLabel={t("sidebar.logoutConfirm", "Yes, log out")}
-        cancelLabel={t("sidebar.logoutCancel", "Cancel")}
-        variant="danger"
-        onCancel={() => setIsLogoutConfirmOpen(false)}
-        onConfirm={() => {
-          setIsLogoutConfirmOpen(false);
-          logout();
-        }}
-      />
+      {showLogout && (
+        <ConfirmModal
+          isOpen={isLogoutConfirmOpen}
+          title={t("sidebar.logoutTitle", "Log out")}
+          message={t(
+            "sidebar.logoutMessage",
+            "Are you sure you want to log out?",
+          )}
+          confirmLabel={t("sidebar.logoutConfirm", "Yes, log out")}
+          cancelLabel={t("sidebar.logoutCancel", "Cancel")}
+          variant="danger"
+          onCancel={() => setIsLogoutConfirmOpen(false)}
+          onConfirm={() => {
+            setIsLogoutConfirmOpen(false);
+            logout();
+          }}
+        />
+      )}
     </>
   );
 }
