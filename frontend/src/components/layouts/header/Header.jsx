@@ -8,7 +8,13 @@ import { useTranslate } from "../../../context/TranslateContext";
 import NotificationCenter from "./NotificationCenter";
 import { useContext } from "react";
 
-function Header({ title, userName, userRole, onMenuToggle }) {
+function Header({
+  title,
+  userName,
+  userRole,
+  profilePath = "/profile",
+  onMenuToggle,
+}) {
   const sidebarContext = useContext(SidebarContext);
   const { user } = useAuth();
   const { language, setLanguage, t } = useTranslate();
@@ -17,7 +23,7 @@ function Header({ title, userName, userRole, onMenuToggle }) {
   const resolvedTitle =
     title || t("header.dashboardOverview", "Dashboard Overview");
   const resolvedName =
-    userName || user?.full_name || t("header.financexUser", "FinanceX User");
+    userName || user?.full_name || t("header.financexUser", "Flow User");
   const resolvedRole =
     user?.role || userRole || t("header.premiumUser", "Premium User");
   const displayRole =
@@ -66,7 +72,7 @@ function Header({ title, userName, userRole, onMenuToggle }) {
         <button
           type="button"
           className={styles.profileButton}
-          onClick={() => navigate("/profile")}
+          onClick={() => navigate(profilePath)}
           aria-label={t("header.openProfile", "Open profile page")}
         >
           <div className={styles.profileText}>

@@ -18,6 +18,7 @@ function AdminLayout() {
         <Header
           title={t("admin.panelTitle", "Admin Panel")}
           userRole={t("admin.panelRole", "Admin")}
+          profilePath="/admin/profile"
           onMenuToggle={toggleSidebar}
         />
         <div className={styles.pageContent}>

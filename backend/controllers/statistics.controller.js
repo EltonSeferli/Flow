@@ -635,7 +635,7 @@ const testTelegramNotification = async (req, res) => {
     }
 
     const message = [
-      "FinanceX Notification",
+      "Flow Notification",
       "Telegram test",
       `User ${req.user.id} test at ${new Date().toISOString()}`,
     ].join("\n");
@@ -733,7 +733,7 @@ const exportStatistics = async (req, res) => {
       .reverse();
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "FinanceX";
+    workbook.creator = "Flow";
     workbook.created = new Date();
     workbook.modified = new Date();
 

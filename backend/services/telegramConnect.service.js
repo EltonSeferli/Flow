@@ -195,8 +195,8 @@ const processTelegramMessage = async (message) => {
     });
     await sendTelegramMessage(
       [
-        "FinanceX bot aktivdir.",
-        "Hesabinizi baglamaq ucun FinanceX profil sehifesinden 'Telegram-i aktiv et' duymesine yeniden basin.",
+        "Flow bot aktivdir.",
+        "Hesabinizi baglamaq ucun Flow profil sehifesinden 'Telegram-i aktiv et' duymesine yeniden basin.",
       ].join("\n"),
       String(chatId),
     );
@@ -212,7 +212,7 @@ const processTelegramMessage = async (message) => {
     await sendTelegramMessage(
       [
         "Bu baglanti linki artiq kecersizdir ve ya vaxti bitib.",
-        "Zehmet olmasa FinanceX profile sehifesinden yeni 'Bota Get' linki alin.",
+        "Zehmet olmasa Flow profile sehifesinden yeni 'Bota Get' linki alin.",
       ].join("\n"),
       String(chatId),
     );
@@ -226,7 +226,7 @@ const processTelegramMessage = async (message) => {
       userId,
     });
     await sendTelegramMessage(
-      "Istifadeci tapilmadi. FinanceX hesabinizla yeniden cehd edin.",
+      "Istifadeci tapilmadi. Flow hesabinizla yeniden cehd edin.",
       String(chatId),
     );
     return;
@@ -243,7 +243,7 @@ const processTelegramMessage = async (message) => {
   });
 
   await sendTelegramMessage(
-    "FinanceX: Telegram bildirisleri ugurla aktiv edildi.",
+    "Flow: Telegram bildirisleri ugurla aktiv edildi.",
     String(chatId),
   );
 };

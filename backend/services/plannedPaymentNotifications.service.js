@@ -134,16 +134,16 @@ const buildNotificationEmailSubject = (type) => {
     case "payment-overdue":
       return "Overdue Payment Alert";
     default:
-      return "FinanceX Notification";
+      return "Flow Notification";
   }
 };
 
 const buildNotificationEmailHtml = (fullName, message) => `
   <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
-    <h2 style="margin: 0 0 12px; color: #1f2c8b;">FinanceX Notification</h2>
+    <h2 style="margin: 0 0 12px; color: #1f2c8b;">Flow Notification</h2>
     <p style="margin: 0 0 8px;">Hello ${fullName || "user"},</p>
     <p style="margin: 0 0 14px;">${message}</p>
-    <p style="margin: 0; color: #6b7280; font-size: 13px;">This email was sent automatically by FinanceX.</p>
+    <p style="margin: 0; color: #6b7280; font-size: 13px;">This email was sent automatically by Flow.</p>
   </div>
 `;
 
@@ -171,7 +171,7 @@ const buildNotificationTelegramText = (notification) => {
 
   if (notification.type === "expense-added") {
     return [
-      "🔔 FinanceX Bildirişi",
+      "🔔 Flow Bildirişi",
       "",
       "➖ Yeni Xərc",
       "────────────────────",
@@ -186,7 +186,7 @@ const buildNotificationTelegramText = (notification) => {
 
   if (notification.type === "income-added") {
     return [
-      "🔔 FinanceX Bildirişi",
+      "🔔 Flow Bildirişi",
       "",
       "🟢 Yeni Gəlir",
       "────────────────────",
@@ -201,7 +201,7 @@ const buildNotificationTelegramText = (notification) => {
 
   if (notification.type === "transfer-added") {
     return [
-      "🔔 FinanceX Bildirişi",
+      "🔔 Flow Bildirişi",
       "",
       "🔁 Yeni Transfer",
       "────────────────────",
@@ -218,7 +218,7 @@ const buildNotificationTelegramText = (notification) => {
     )
   ) {
     return [
-      "🔔 FinanceX Bildirişi",
+      "🔔 Flow Bildirişi",
       "",
       `📌 ${notification.title}`,
       "────────────────────",
@@ -227,7 +227,7 @@ const buildNotificationTelegramText = (notification) => {
   }
 
   return [
-    "🔔 FinanceX Bildirişi",
+    "🔔 Flow Bildirişi",
     "",
     `📌 ${notification.title}`,
     "────────────────────",

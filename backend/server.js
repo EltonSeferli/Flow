@@ -119,7 +119,7 @@ const runTelegramDispatchJob = async () => {
 
 const startServer = async () => {
   try {
-    console.log("🚀 Starting FinanceX server...");
+    console.log("🚀 Starting Flow server...");
 
     await sequelize.authenticate();
     console.log("✓ Database connected");

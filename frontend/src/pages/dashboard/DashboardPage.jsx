@@ -230,7 +230,7 @@ function DashboardPage() {
         <span>
           {t(
             "dashboard.footerRights",
-            "© 2023 Project: FinancePro. All rights reserved.",
+            "© 2023 Project: Flow. All rights reserved.",
           )}
         </span>
         <div className={styles.footerLinks}>

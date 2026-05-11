@@ -176,11 +176,11 @@ function Register() {
   return (
     <section className={styles.authWrapper}>
       <div className={styles.header}>
-        <p className={styles.brand}>{t("common.appName", "FinancePro")}</p>
+        <p className={styles.brand}>{t("common.appName", "Flow")}</p>
         <h1 className={styles.title}>
           {isVerificationStep
             ? t("auth.emailVerification", "Email verification")
-            : t("auth.createAccountTitle", "Create your FinancePro account")}
+            : t("auth.createAccountTitle", "Create your Flow account")}
         </h1>
         <p className={styles.subtitle}>
           {isVerificationStep

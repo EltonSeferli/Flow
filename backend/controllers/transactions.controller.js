@@ -492,7 +492,7 @@ const exportTransactions = async (req, res) => {
     const exportRows = buildTransactionExportRows(transactions);
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "FinanceX";
+    workbook.creator = "Flow";
     workbook.created = new Date();
     workbook.modified = new Date();
 

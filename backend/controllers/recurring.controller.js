@@ -141,7 +141,7 @@ const exportRecurringPayments = async (req, res) => {
     });
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "FinanceX";
+    workbook.creator = "Flow";
     workbook.created = new Date();
     workbook.modified = new Date();
 

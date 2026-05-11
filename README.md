@@ -1,4 +1,4 @@
-# FinanceX
+# Flow
 
 ## CI/CD for Linux Server Deployment
 
@@ -39,7 +39,7 @@ sudo apt install -y mysql-client
 Create your deploy directory (must match `DEPLOY_PATH` secret):
 
 ```bash
-mkdir -p /var/www/financex
+mkdir -p /var/www/flow
 ```
 
 ### One-Time Database Creation/Seed on Server
@@ -47,7 +47,7 @@ mkdir -p /var/www/financex
 After your first deploy (or whenever you need to bootstrap DB):
 
 ```bash
-cd /var/www/financex
+cd /var/www/flow
 chmod +x deploy/seed-db.sh
 ./deploy/seed-db.sh
 ```
@@ -65,7 +65,7 @@ Set these in your repository secrets:
 - `SSH_HOST`: server IP or hostname
 - `SSH_USER`: SSH user
 - `SSH_PRIVATE_KEY`: private key content used by GitHub Actions
-- `DEPLOY_PATH`: remote app path (example: `/var/www/financex`)
+- `DEPLOY_PATH`: remote app path (example: `/var/www/flow`)
 - `BACKEND_ENV_FILE`: full content of `backend/.env` as multiline secret
 - `VITE_API_BASE_URL`: frontend API URL for production (example: `https://api.your-domain.com/api`)
 - `BACKEND_PORT`: backend port (example: `5050`)
@@ -86,13 +86,13 @@ On deploy, the workflow will:
 
 ### PM2 Processes
 
-- `financex-backend`: runs `backend/server.js`
-- `financex-frontend`: serves `frontend/dist` on `FRONTEND_PORT` using PM2 static serving
+- `flow-backend`: runs `backend/server.js`
+- `flow-frontend`: serves `frontend/dist` on `FRONTEND_PORT` using PM2 static serving
 
 Useful commands on server:
 
 ```bash
 pm2 list
-pm2 logs financex-backend --lines 200
-pm2 logs financex-frontend --lines 200
+pm2 logs flow-backend --lines 200
+pm2 logs flow-frontend --lines 200
 ```

@@ -19,7 +19,7 @@ const initialPasswordFormState = {
   code: "",
 };
 
-function ProfilePage() {
+function ProfilePage({ showTelegramSection = true } = {}) {
   const { user, updateUser } = useAuth();
   const { t } = useTranslate();
   const [profileForm, setProfileForm] = useState(initialProfileFormState);
@@ -99,7 +99,11 @@ function ProfilePage() {
   }, [passwordCodeExpiresAt]);
 
   useEffect(() => {
-    if (!isTelegramModalOpen || telegramStatus.connected) {
+    if (
+      !showTelegramSection ||
+      !isTelegramModalOpen ||
+      telegramStatus.connected
+    ) {
       return undefined;
     }
 
@@ -137,7 +141,12 @@ function ProfilePage() {
     return () => {
       window.clearInterval(timer);
     };
-  }, [isTelegramModalOpen, telegramStatus.connected, updateUser]);
+  }, [
+    isTelegramModalOpen,
+    showTelegramSection,
+    telegramStatus.connected,
+    updateUser,
+  ]);
 
   const handleInputChange = (event) => {
     const { name, value, type, checked } = event.target;
@@ -370,32 +379,37 @@ function ProfilePage() {
               />
             </label>
 
-            <div className={styles.telegramConnectCard}>
-              <div className={styles.telegramInfo}>
-                <p>
-                  {t("profile.telegramNotifications", "Telegram notifications")}
-                </p>
-                <span>
-                  {telegramStatus.connected
-                    ? t("profile.telegramEnabled", "Telegram activated ✅")
-                    : t(
-                        "profile.telegramNotEnabled",
-                        "Telegram is not activated yet",
-                      )}
-                </span>
-              </div>
+            {showTelegramSection ? (
+              <div className={styles.telegramConnectCard}>
+                <div className={styles.telegramInfo}>
+                  <p>
+                    {t(
+                      "profile.telegramNotifications",
+                      "Telegram notifications",
+                    )}
+                  </p>
+                  <span>
+                    {telegramStatus.connected
+                      ? t("profile.telegramEnabled", "Telegram activated ✅")
+                      : t(
+                          "profile.telegramNotEnabled",
+                          "Telegram is not activated yet",
+                        )}
+                  </span>
+                </div>
 
-              <Button
-                type="button"
-                variant={telegramStatus.connected ? "secondary" : "primary"}
-                onClick={handleOpenTelegramModal}
-                disabled={isTelegramLinkLoading}
-              >
-                {isTelegramLinkLoading
-                  ? t("profile.telegramLinkPreparing", "Preparing link...")
-                  : t("profile.telegramActivate", "Activate Telegram")}
-              </Button>
-            </div>
+                <Button
+                  type="button"
+                  variant={telegramStatus.connected ? "secondary" : "primary"}
+                  onClick={handleOpenTelegramModal}
+                  disabled={isTelegramLinkLoading}
+                >
+                  {isTelegramLinkLoading
+                    ? t("profile.telegramLinkPreparing", "Preparing link...")
+                    : t("profile.telegramActivate", "Activate Telegram")}
+                </Button>
+              </div>
+            ) : null}
 
             <div className={styles.actions}>
               <Button type="submit" disabled={isProfileSaving}>
@@ -521,7 +535,7 @@ function ProfilePage() {
         </form>
       </div>
 
-      {isTelegramModalOpen ? (
+      {showTelegramSection && isTelegramModalOpen ? (
         <div
           className={styles.modalBackdrop}
           role="presentation"

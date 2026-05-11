@@ -89,7 +89,7 @@ function Sidebar({ navItems, showLogout = true }) {
     <>
       <aside className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
         <div className={styles.brandBlock}>
-          <h2 className={styles.brand}>{t("common.appName", "FinancePro")}</h2>
+          <h2 className={styles.brand}>{t("common.appName", "Flow")}</h2>
           <p className={styles.subtitle}>
             {t("sidebar.managementSystem", "Management System")}
           </p>

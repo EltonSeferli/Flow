@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: "financex-backend",
+      name: "flow-backend",
       cwd: "./backend",
       script: "server.js",
       exec_mode: "fork",
@@ -14,7 +14,7 @@ module.exports = {
       },
     },
     {
-      name: "financex-frontend",
+      name: "flow-frontend",
       script: "serve",
       env: {
         PM2_SERVE_PATH: "./frontend/dist",

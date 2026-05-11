@@ -17,6 +17,7 @@ import ProfilePage from "../pages/profile/ProfilePage";
 import ExchangePage from "../pages/exchange/ExchangePage";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminUserDetails from "../pages/admin/AdminUserDetails";
+import AdminProfilePage from "../pages/profile/AdminProfilePage";
 import CurrencyControl from "../pages/admin/CurrencyControl";
 import SystemNotifications from "../pages/admin/SystemNotifications";
 import CategoriesPage from "../pages/admin/CategoriesPage";
@@ -35,6 +36,7 @@ function getDocumentTitle(pathname, t) {
     "/profile": t("routes.profile", "Profile"),
     "/exchange": t("routes.exchange", "Exchange"),
     "/admin/users": t("admin.users", "Users"),
+    "/admin/profile": t("routes.profile", "Profile"),
     "/admin/categories": t("admin.categories", "Categories"),
     "/admin/currencies": t("admin.currencies", "Currencies"),
     "/admin/system-notifications": t(
@@ -47,7 +49,7 @@ function getDocumentTitle(pathname, t) {
     pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
   const pageName =
     pageTitleMap[normalizedPath] || t("routes.dashboard", "Dashboard");
-  return `${pageName} | ${t("common.appName", "FinancePro")}`;
+  return `${pageName} | ${t("common.appName", "Flow")}`;
 }
 
 function AppRoutes() {
@@ -115,6 +117,7 @@ function AppRoutes() {
         <Route index element={<Navigate to="users" replace />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="users/:id" element={<AdminUserDetails />} />
+        <Route path="profile" element={<AdminProfilePage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="currencies" element={<CurrencyControl />} />
         <Route path="system-notifications" element={<SystemNotifications />} />

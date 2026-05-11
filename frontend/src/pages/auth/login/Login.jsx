@@ -160,11 +160,11 @@ function Login() {
   return (
     <section className={styles.authWrapper}>
       <div className={styles.header}>
-        <p className={styles.brand}>{t("common.appName", "FinancePro")}</p>
+        <p className={styles.brand}>{t("common.appName", "Flow")}</p>
         <h1 className={styles.title}>
           {isVerificationStep
             ? t("auth.emailVerification", "Email verification")
-            : t("auth.signInTitle", "Sign in to FinancePro")}
+            : t("auth.signInTitle", "Sign in to Flow")}
         </h1>
         <p className={styles.subtitle}>
           {isVerificationStep

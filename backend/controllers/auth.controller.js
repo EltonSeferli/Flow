@@ -85,11 +85,11 @@ const generateSixDigitCode = () =>
   String(crypto.randomInt(0, 1000000)).padStart(6, "0");
 
 const buildLoginCodeEmailText = (code) =>
-  `Sizin FinanceX giris kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
+  `Sizin Flow giris kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
 
 const buildLoginCodeEmailHtml = (code) => `
   <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
-    <h2 style="margin: 0 0 12px;">FinanceX giris dogrulamasi</h2>
+    <h2 style="margin: 0 0 12px;">Flow giris dogrulamasi</h2>
     <p style="margin: 0 0 12px;">Hesabiniza daxil olmaq ucun asagidaki 6 reqemli kodu daxil edin:</p>
     <div style="font-size: 28px; font-weight: 700; letter-spacing: 8px; margin: 12px 0;">${code}</div>
     <p style="margin: 0; color: #4b5563;">Kod yalniz 2 deqiqe aktivdir.</p>
@@ -97,11 +97,11 @@ const buildLoginCodeEmailHtml = (code) => `
 `;
 
 const buildPasswordChangeCodeEmailText = (code) =>
-  `Sizin FinanceX sifre deyisiklik kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
+  `Sizin Flow sifre deyisiklik kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
 
 const buildPasswordChangeCodeEmailHtml = (code) => `
   <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
-    <h2 style="margin: 0 0 12px;">FinanceX sifre deyisiklik dogrulamasi</h2>
+    <h2 style="margin: 0 0 12px;">Flow sifre deyisiklik dogrulamasi</h2>
     <p style="margin: 0 0 12px;">Sifreni yenilemek ucun asagidaki 6 reqemli kodu daxil edin:</p>
     <div style="font-size: 28px; font-weight: 700; letter-spacing: 8px; margin: 12px 0;">${code}</div>
     <p style="margin: 0; color: #4b5563;">Kod yalniz 2 deqiqe aktivdir.</p>
@@ -109,11 +109,11 @@ const buildPasswordChangeCodeEmailHtml = (code) => `
 `;
 
 const buildRegisterCodeEmailText = (code) =>
-  `Sizin FinanceX qeydiyyat kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
+  `Sizin Flow qeydiyyat kodunuz: ${code}. Kod 2 deqiqe erzinde aktivdir.`;
 
 const buildRegisterCodeEmailHtml = (code) => `
   <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.6;">
-    <h2 style="margin: 0 0 12px;">FinanceX qeydiyyat dogrulamasi</h2>
+    <h2 style="margin: 0 0 12px;">Flow qeydiyyat dogrulamasi</h2>
     <p style="margin: 0 0 12px;">Hesab yaratmaq ucun asagidaki 6 reqemli kodu daxil edin:</p>
     <div style="font-size: 28px; font-weight: 700; letter-spacing: 8px; margin: 12px 0;">${code}</div>
     <p style="margin: 0; color: #4b5563;">Kod yalniz 2 deqiqe aktivdir.</p>
@@ -213,7 +213,7 @@ const register = async (req, res) => {
     const emailResult = await sendVerificationMailWithFallback({
       userEmail: user.email,
       code: registerCode,
-      subject: "FinanceX registration verification code",
+      subject: "Flow registration verification code",
       text: buildRegisterCodeEmailText(registerCode),
       html: buildRegisterCodeEmailHtml(registerCode),
       fallbackLabel: "REGISTER_CODE",
@@ -384,7 +384,7 @@ const login = async (req, res) => {
     const emailResult = await sendVerificationMailWithFallback({
       userEmail: user.email,
       code,
-      subject: "FinanceX login verification code",
+      subject: "Flow login verification code",
       text: buildLoginCodeEmailText(code),
       html: buildLoginCodeEmailHtml(code),
       fallbackLabel: "OTP",
@@ -481,7 +481,7 @@ const requestPasswordChangeCode = async (req, res) => {
     const emailResult = await sendVerificationMailWithFallback({
       userEmail: user.email,
       code,
-      subject: "FinanceX password change verification code",
+      subject: "Flow password change verification code",
       text: buildPasswordChangeCodeEmailText(code),
       html: buildPasswordChangeCodeEmailHtml(code),
       fallbackLabel: "PASSWORD_CHANGE_CODE",
