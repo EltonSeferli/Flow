@@ -164,11 +164,40 @@ const sendVerificationMailWithFallback = async ({
   return { sent: true, fallback: true };
 };
 
+const USERNAME_REGEX = /^[a-zA-Z0-9_]+$/;
+
 const register = async (req, res) => {
   try {
-    const { full_name, email, password } = req.body;
+    const { full_name, email, password, username } = req.body;
+
+    if (!username || String(username).trim().length < 3) {
+      return res.status(400).json({
+        ok: false,
+        message: "Username must be at least 3 characters",
+      });
+    }
+
+    const trimmedUsername = String(username).trim();
+
+    if (!USERNAME_REGEX.test(trimmedUsername)) {
+      return res.status(400).json({
+        ok: false,
+        message: "Username may only contain letters, numbers, and underscores",
+      });
+    }
 
     const normalizedEmail = normalizeEmail(email);
+
+    const existingUserByUsername = await User.findOne({
+      where: { username: trimmedUsername },
+    });
+
+    if (existingUserByUsername) {
+      return res.status(400).json({
+        ok: false,
+        message: "Username already taken",
+      });
+    }
 
     const existingUser = await User.findOne({
       where: { email: normalizedEmail },
@@ -190,6 +219,7 @@ const register = async (req, res) => {
 
     if (existingUser) {
       existingUser.full_name = full_name;
+      existingUser.username = trimmedUsername;
       existingUser.password = hashedPassword;
       existingUser.role = existingUser.role || "USER";
       existingUser.is_email_verified = false;
@@ -201,6 +231,7 @@ const register = async (req, res) => {
     } else {
       user = await User.create({
         full_name,
+        username: trimmedUsername,
         email: normalizedEmail,
         password: hashedPassword,
         role: "USER",

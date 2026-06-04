@@ -947,6 +947,33 @@ const migrations = [
     },
   },
   {
+    id: "020_add_username_to_users",
+    description: "Add username column to users table",
+    async up(queryInterface) {
+      const allTables = await queryInterface.showAllTables();
+      const normalizedTableNames = (allTables || []).map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item.tableName === "string") return item.tableName;
+        return "";
+      });
+
+      if (!normalizedTableNames.includes("users")) {
+        return;
+      }
+
+      const table = await queryInterface.describeTable("users");
+
+      if (!table.username) {
+        await queryInterface.addColumn("users", "username", {
+          type: DataTypes.STRING(64),
+          allowNull: true,
+          unique: true,
+        });
+        console.log("✓ Migration 020: Added 'username' column to users");
+      }
+    },
+  },
+  {
     id: "019_create_admin_system_logs_table",
     description: "Create admin_system_logs table for admin activity history",
     async up(queryInterface) {

@@ -14,6 +14,7 @@ function Register() {
   const { t } = useTranslate();
   const [formState, setFormState] = useState({
     fullName: "",
+    username: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -66,6 +67,7 @@ function Register() {
   const submitRegisterRequest = async () => {
     const response = await financexApi.register({
       full_name: formState.fullName,
+      username: formState.username,
       email: formState.email,
       password: formState.password,
     });
@@ -85,6 +87,20 @@ function Register() {
         t(
           "auth.registerRequiredError",
           "Full name, email, and password are required.",
+        ),
+      );
+      return;
+    }
+
+    if (
+      !formState.username ||
+      formState.username.length < 3 ||
+      !/^[a-zA-Z0-9_]+$/.test(formState.username)
+    ) {
+      setError(
+        t(
+          "auth.usernameInvalid",
+          "Username must be at least 3 characters (letters, numbers, underscores only).",
         ),
       );
       return;
@@ -205,6 +221,19 @@ function Register() {
             type="text"
             placeholder="Anar Mammadov"
             value={formState.fullName}
+            onChange={handleChange}
+            required
+          />
+
+          <label className={styles.label} htmlFor="username">
+            {t("auth.username", "USERNAME")}
+          </label>
+          <Input
+            id="username"
+            className={styles.input}
+            type="text"
+            placeholder={t("auth.usernamePlaceholder", "your_username")}
+            value={formState.username}
             onChange={handleChange}
             required
           />
