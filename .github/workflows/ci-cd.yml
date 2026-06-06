@@ -60,7 +60,7 @@ jobs:
             npm ci --omit=dev
 
             # Run database migrations
-            node -e "require('./migrations').runMigrations(require('./models').sequelize)"
+            node migrate.js
 
             cd ../frontend
             npm ci
