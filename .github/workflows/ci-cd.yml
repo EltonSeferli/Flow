@@ -59,6 +59,9 @@ jobs:
             cd backend
             npm ci --omit=dev
 
+            # Run database migrations
+            node -e "require('./migrations').runMigrations(require('./models').sequelize)"
+
             cd ../frontend
             npm ci
             npm run build
