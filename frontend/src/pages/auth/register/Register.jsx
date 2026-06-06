@@ -61,7 +61,9 @@ function Register() {
 
   const handleChange = (event) => {
     const { id, value } = event.target;
-    setFormState((prev) => ({ ...prev, [id]: value }));
+    const sanitized =
+      id === "username" ? value.replace(/[^a-zA-Z0-9_]/g, "") : value;
+    setFormState((prev) => ({ ...prev, [id]: sanitized }));
   };
 
   const submitRegisterRequest = async () => {
@@ -232,9 +234,17 @@ function Register() {
             id="username"
             className={styles.input}
             type="text"
+            autoComplete="username"
             placeholder={t("auth.usernamePlaceholder", "your_username")}
             value={formState.username}
             onChange={handleChange}
+            pattern="[a-zA-Z0-9_]+"
+            minLength={3}
+            maxLength={64}
+            title={t(
+              "auth.usernameHint",
+              "Letters, numbers, and underscores only (min 3 characters)",
+            )}
             required
           />
 
