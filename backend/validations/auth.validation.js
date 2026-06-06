@@ -2,6 +2,12 @@ const Joi = require("joi");
 
 const registerSchema = Joi.object({
   full_name: Joi.string().trim().min(2).max(100).required(),
+  username: Joi.string()
+    .trim()
+    .min(3)
+    .max(64)
+    .pattern(/^[a-zA-Z0-9_]+$/)
+    .required(),
   email: Joi.string().trim().email().required(),
   password: Joi.string().min(6).max(64).required(),
 });
