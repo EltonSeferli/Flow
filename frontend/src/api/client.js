@@ -1,4 +1,5 @@
 import { AUTH_STORAGE_KEY } from "../constants/auth";
+import ERRORS from "../i18n/errors";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "https://financex.corex.az/api";
@@ -14,7 +15,20 @@ const getStoredAuth = () => {
 
 export const getApiBaseUrl = () => API_BASE_URL;
 
+const LANGUAGE_STORAGE_KEY = "financex_language";
+
+const getPreferredLanguage = () => {
+  try {
+    const lang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (lang && ERRORS[lang]) return lang;
+  } catch {}
+  return "en";
+};
+
 const normalizeErrorMessage = (response, payload) => {
+  const lang = getPreferredLanguage();
+  const msgs = ERRORS[lang] || ERRORS.en;
+
   if (Array.isArray(payload?.errors) && payload.errors.length > 0) {
     return payload.errors[0];
   }
@@ -24,30 +38,35 @@ const normalizeErrorMessage = (response, payload) => {
   }
 
   if (response.status === 401) {
-    return "Sessiya bitib ve ya token yanlishdir. Zəhmət olmasa yeniden daxil olun.";
+    return msgs.tryAgainLater === undefined
+      ? "Session expired. Please sign in again."
+      : msgs.tryAgainLater;
   }
 
   if (response.status === 403) {
-    return "Bu emeliyyat ucun icazeniz yoxdur.";
+    return msgs.permissionDenied;
   }
 
   if (response.status === 404) {
-    return `Sorgu ugursuz oldu (status: ${response.status})`;
+    return msgs.notFound;
   }
 
   if (response.status >= 500) {
-    return "Server xetasi bas verdi. Bir az sonra yeniden cehd edin.";
+    return msgs.tryAgainLater;
   }
 
-  return `Sorgu ugursuz oldu (status: ${response.status})`;
+  return msgs.tryAgainLater;
 };
 
 const normalizeFetchFailure = (error) => {
+  const lang = getPreferredLanguage();
+  const msgs = ERRORS[lang] || ERRORS.en;
+
   if (error?.name === "AbortError") {
-    return "Sorgu vaxt asimina dusdu. Yeniden cehd edin.";
+    return msgs.timeout;
   }
 
-  return "Backend servere qosulmaq olmadi. Serverin islediyine emin olun.";
+  return msgs.networkFailure;
 };
 
 export async function apiRequest(path, options = {}) {

@@ -9,6 +9,7 @@ import styles from "./ProfilePage.module.css";
 
 const initialProfileFormState = {
   full_name: "",
+  username: "",
   email: "",
 };
 
@@ -25,6 +26,7 @@ function ProfilePage({ showTelegramSection = true } = {}) {
   const [profileForm, setProfileForm] = useState(initialProfileFormState);
   const [passwordForm, setPasswordForm] = useState(initialPasswordFormState);
   const [profileError, setProfileError] = useState("");
+  const [usernameError, setUsernameError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordSuccess, setPasswordSuccess] = useState("");
@@ -47,11 +49,13 @@ function ProfilePage({ showTelegramSection = true } = {}) {
       try {
         setIsLoading(true);
         setProfileError("");
+        setUsernameError("");
 
         const profile = await financexApi.getMyProfile();
 
         setProfileForm({
           full_name: profile?.full_name || "",
+          username: profile?.username || "",
           email: profile?.email || "",
         });
 
@@ -154,6 +158,10 @@ function ProfilePage({ showTelegramSection = true } = {}) {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+
+    if (name === "username") {
+      setUsernameError("");
+    }
   };
 
   const handlePasswordInputChange = (event) => {
@@ -167,6 +175,7 @@ function ProfilePage({ showTelegramSection = true } = {}) {
   const handleProfileSubmit = async (event) => {
     event.preventDefault();
     setProfileError("");
+    setUsernameError("");
     setProfileSuccess("");
 
     if (!profileForm.full_name.trim()) {
@@ -179,6 +188,11 @@ function ProfilePage({ showTelegramSection = true } = {}) {
       email: profileForm.email.trim(),
     };
 
+    const trimmedUsername = profileForm.username.trim();
+    if (trimmedUsername) {
+      payload.username = trimmedUsername;
+    }
+
     try {
       setIsProfileSaving(true);
       const updatedProfile = await financexApi.updateMyProfile(payload);
@@ -187,6 +201,7 @@ function ProfilePage({ showTelegramSection = true } = {}) {
       setProfileForm((prev) => ({
         ...prev,
         full_name: updatedProfile?.full_name || prev.full_name,
+        username: updatedProfile?.username || prev.username,
         email: updatedProfile?.email || prev.email,
       }));
 
@@ -201,8 +216,18 @@ function ProfilePage({ showTelegramSection = true } = {}) {
         t("profile.profileUpdated", "Profile updated successfully."),
       );
     } catch (saveError) {
+      const errorMessage = saveError.message || "";
+
+      if (
+        errorMessage.includes("Username already taken") ||
+        errorMessage.includes("Username may only contain")
+      ) {
+        setUsernameError(errorMessage);
+        return;
+      }
+
       setProfileError(
-        saveError.message ||
+        errorMessage ||
           t("profile.profileUpdateFailed", "Profile update failed."),
       );
     } finally {
@@ -322,7 +347,7 @@ function ProfilePage({ showTelegramSection = true } = {}) {
     } catch (connectError) {
       setProfileError(
         connectError.message ||
-          t("profile.telegramLinkFailed", "Failed to get Telegram bot link."),
+          t("profile.telegramLinkFailed", "Failed to get Flow bot link."),
       );
     } finally {
       setIsTelegramLinkLoading(false);
@@ -366,6 +391,22 @@ function ProfilePage({ showTelegramSection = true } = {}) {
                 onChange={handleInputChange}
                 autoComplete="name"
               />
+            </label>
+
+            <label className={styles.field}>
+              <span>{t("profile.username", "Username")}</span>
+              <Input
+                type="text"
+                name="username"
+                value={profileForm.username}
+                onChange={handleInputChange}
+                autoComplete="username"
+                aria-invalid={Boolean(usernameError)}
+                placeholder={t("profile.usernamePlaceholder", "your_username")}
+              />
+              {usernameError ? (
+                <p className={styles.fieldError}>{usernameError}</p>
+              ) : null}
             </label>
 
             <label className={styles.field}>
@@ -552,7 +593,7 @@ function ProfilePage({ showTelegramSection = true } = {}) {
             <p>
               {t(
                 "profile.telegramActivationDescription",
-                "Open Telegram bot and press Start. Activation will complete automatically.",
+                "Open the Flow bot in Telegram and press Start. Activation will complete automatically.",
               )}
             </p>
 
@@ -563,7 +604,7 @@ function ProfilePage({ showTelegramSection = true } = {}) {
                 target="_blank"
                 rel="noreferrer"
               >
-                {t("profile.openBot", "Open bot")}
+                {t("profile.openBot", "Open Flow bot")}
               </a>
               <Button
                 type="button"

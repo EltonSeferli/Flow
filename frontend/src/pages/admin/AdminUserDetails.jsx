@@ -21,6 +21,7 @@ import ConfirmModal from "../../components/ui/confirmModal/ConfirmModal";
 import RecurringObligationsTable from "../../components/ui/recurringObligationsTable/RecurringObligationsTable";
 import GoalDetailsModal from "../../components/ui/goalDetailsModal/GoalDetailsModal";
 import EditGoalModal from "../../components/ui/editGoalModal/EditGoalModal";
+import Button from "../../components/ui/button/Button";
 import styles from "./AdminUserDetails.module.css";
 
 export default function AdminUserDetails() {
@@ -88,7 +89,9 @@ export default function AdminUserDetails() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [editForm, setEditForm] = useState({
     full_name: "",
+    username: "",
     email: "",
+    role: "USER",
     password: "",
   });
   const [editError, setEditError] = useState("");
@@ -157,7 +160,9 @@ export default function AdminUserDetails() {
       setUser(res.data.user);
       setEditForm({
         full_name: res.data.user.full_name || "",
+        username: res.data.user.username || "",
         email: res.data.user.email || "",
+        role: res.data.user.role || "USER",
         password: "",
       });
 
@@ -250,7 +255,9 @@ export default function AdminUserDetails() {
       setIsSavingEdit(true);
       const payload = {
         full_name: editForm.full_name,
+        username: editForm.username,
         email: editForm.email,
+        role: editForm.role,
       };
       if (editForm.password?.trim()) {
         payload.password = editForm.password;
@@ -261,6 +268,14 @@ export default function AdminUserDetails() {
         setEditError(res.message || "Failed to update user");
       } else {
         setUser(res.data.user);
+        setEditForm((prev) => ({
+          ...prev,
+          full_name: res.data.user.full_name || prev.full_name,
+          username: res.data.user.username || prev.username,
+          email: res.data.user.email || prev.email,
+          role: res.data.user.role || prev.role,
+          password: "",
+        }));
         setShowEditModal(false);
       }
     } catch (err) {
@@ -1041,6 +1056,19 @@ export default function AdminUserDetails() {
             </div>
 
             <div className={styles.formGroup}>
+              <label>{t("admin.username", "Username")}</label>
+              <input
+                type="text"
+                value={editForm.username}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, username: e.target.value })
+                }
+                className={styles.formInput}
+                placeholder={t("profile.usernamePlaceholder", "your_username")}
+              />
+            </div>
+
+            <div className={styles.formGroup}>
               <label>{t("admin.email", "Email")}</label>
               <input
                 type="email"
@@ -1050,6 +1078,20 @@ export default function AdminUserDetails() {
                 }
                 className={styles.formInput}
               />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label>{t("admin.role", "Role")}</label>
+              <select
+                value={editForm.role}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, role: e.target.value })
+                }
+                className={styles.formInput}
+              >
+                <option value="USER">{t("admin.user", "User")}</option>
+                <option value="ADMIN">{t("admin.admin", "Admin")}</option>
+              </select>
             </div>
 
             <div className={styles.formGroup}>
@@ -1068,21 +1110,23 @@ export default function AdminUserDetails() {
             </div>
 
             <div className={styles.modalActions}>
-              <button
+              <Button
+                type="button"
                 onClick={handleEditSave}
                 disabled={isSavingEdit}
-                className={styles.btnPrimary}
+                variant="primary"
               >
                 {isSavingEdit
                   ? t("common.saving", "Saving...")
                   : t("common.save", "Save")}
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
                 onClick={() => setShowEditModal(false)}
-                className={styles.btnSecondary}
+                variant="secondary"
               >
                 {t("common.cancel", "Cancel")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -13,7 +13,16 @@ const registerSchema = Joi.object({
 });
 
 const loginSchema = Joi.object({
-  email: Joi.string().trim().email().required(),
+  email: Joi.alternatives()
+    .try(
+      Joi.string().trim().email(),
+      Joi.string()
+        .trim()
+        .min(3)
+        .max(64)
+        .pattern(/^[a-zA-Z0-9_]+$/),
+    )
+    .required(),
   password: Joi.string().required(),
 });
 
@@ -78,12 +87,20 @@ const confirmPasswordChangeSchema = Joi.object({
 
 const updateProfileSchema = Joi.object({
   full_name: Joi.string().trim().min(2).max(100),
+  username: Joi.string()
+    .trim()
+    .min(3)
+    .max(64)
+    .pattern(/^[a-zA-Z0-9_]+$/),
   email: Joi.string().trim().email(),
   current_password: Joi.string().min(6).max(64),
   new_password: Joi.string().min(6).max(64),
   telegram_enabled: Joi.boolean(),
   telegram_chat_id: Joi.alternatives().try(
-    Joi.string().trim().pattern(/^-?\d+$/).max(20),
+    Joi.string()
+      .trim()
+      .pattern(/^-?\d+$/)
+      .max(20),
     Joi.valid(null),
   ),
 })

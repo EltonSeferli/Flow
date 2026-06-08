@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
+import AccountSelect from "../accountSelect/AccountSelect";
+import GoalSelect from "../goalSelect/GoalSelect";
 import ErrorBanner from "../errorBanner/ErrorBanner";
 import Input from "../input/Input";
 import { useTranslate } from "../../../context/TranslateContext";
@@ -111,6 +113,10 @@ function AddRecurringPaymentModal({
     setFormState((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleAccountSelect = (fieldName, value) => {
+    setFormState((prev) => ({ ...prev, [fieldName]: value }));
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
 
@@ -178,65 +184,44 @@ function AddRecurringPaymentModal({
               <label className={styles.label} htmlFor="account_id">
                 {t("accounts.title", "Account")}
               </label>
-              <select
+              <AccountSelect
                 id="account_id"
                 name="account_id"
-                className={styles.input}
                 value={formState.account_id}
-                onChange={handleChange}
-                required
-              >
-                <option value="">
-                  {t(
-                    "components.addRecurringPaymentModal.selectAccount",
-                    "Select account",
-                  )}
-                </option>
-                {accountOptions.map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {account.name}
-                  </option>
-                ))}
-              </select>
+                options={accountOptions}
+                placeholder={t(
+                  "components.addRecurringPaymentModal.selectAccount",
+                  "Select account",
+                )}
+                emptyText={t(
+                  "components.addRecurringPaymentModal.noAccounts",
+                  "No accounts available",
+                )}
+                onChange={(value) => handleAccountSelect("account_id", value)}
+              />
             </div>
 
             <div>
               <label className={styles.label} htmlFor="goal_id">
                 {t("components.addRecordModal.goal", "Goal")}
               </label>
-              {hasGoalOptions ? (
-                <select
-                  id="goal_id"
-                  name="goal_id"
-                  className={styles.input}
-                  value={formState.goal_id}
-                  onChange={handleChange}
-                >
-                  <option value="">
-                    {t("components.addRecurringPaymentModal.noGoal", "No goal")}
-                  </option>
-                  {goalOptions.map((goal) => (
-                    <option key={goal.id} value={goal.id}>
-                      {goal.title}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <div className={styles.emptyGoalState}>
-                  <p>
-                    {t(
-                      "components.addRecordModal.noGoals",
-                      "No goals available",
-                    )}
-                  </p>
-                  <span>
-                    {t(
-                      "components.addRecurringPaymentModal.createGoalFirst",
-                      "Create a goal first to link this payment.",
-                    )}
-                  </span>
-                </div>
-              )}
+              <GoalSelect
+                id="goal_id"
+                name="goal_id"
+                value={formState.goal_id}
+                options={goalOptions}
+                placeholder={t(
+                  "components.addRecurringPaymentModal.noGoal",
+                  "No goal",
+                )}
+                emptyText={t(
+                  "components.addRecordModal.noGoals",
+                  "No goals available",
+                )}
+                onChange={(value) =>
+                  setFormState((prev) => ({ ...prev, goal_id: value }))
+                }
+              />
             </div>
           </div>
 

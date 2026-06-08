@@ -9,12 +9,25 @@
 }
 
 .modal {
-  width: min(720px, 100%);
+  width: min(800px, 100%);
   background: linear-gradient(180deg, #ffffff 0%, #f8fafe 100%);
   border: 1px solid #e8eaf0;
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(17, 24, 39, 0.18);
-  overflow: hidden;
+  overflow: visible;
+}
+
+.modal > * {
+  box-sizing: border-box;
+}
+
+.modal,
+.form {
+  max-height: calc(100vh - 32px);
+}
+
+.form {
+  overflow-y: auto;
 }
 
 .head {
@@ -24,6 +37,12 @@
   gap: 16px;
   padding: 24px 28px 18px;
   border-bottom: 1px solid #eceff4;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafe 100%);
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
 .head h2 {
@@ -140,6 +159,11 @@
 }
 
 @media (max-width: 900px) {
+  .modal,
+  .form {
+    max-height: calc(100vh - 24px);
+  }
+
   .head,
   .form {
     padding-left: 18px;

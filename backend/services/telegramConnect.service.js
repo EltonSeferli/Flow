@@ -166,6 +166,7 @@ const verifyConnectPayload = async (payload) => {
 };
 
 const processTelegramMessage = async (message) => {
+  const appName = "Flow";
   const chatId = message?.chat?.id;
   const text = message?.text;
 
@@ -195,8 +196,8 @@ const processTelegramMessage = async (message) => {
     });
     await sendTelegramMessage(
       [
-        "Flow bot aktivdir.",
-        "Hesabinizi baglamaq ucun Flow profil sehifesinden 'Telegram-i aktiv et' duymesine yeniden basin.",
+        `${appName} bot aktivdir.`,
+        `Hesabinizi baglamaq ucun ${appName} profil sehifesinden 'Telegram-i aktiv et' duymesine yeniden basin.`,
       ].join("\n"),
       String(chatId),
     );
@@ -212,7 +213,7 @@ const processTelegramMessage = async (message) => {
     await sendTelegramMessage(
       [
         "Bu baglanti linki artiq kecersizdir ve ya vaxti bitib.",
-        "Zehmet olmasa Flow profile sehifesinden yeni 'Bota Get' linki alin.",
+        `Zehmet olmasa ${appName} profile sehifesinden yeni 'Bota Get' linki alin.`,
       ].join("\n"),
       String(chatId),
     );
@@ -226,7 +227,7 @@ const processTelegramMessage = async (message) => {
       userId,
     });
     await sendTelegramMessage(
-      "Istifadeci tapilmadi. Flow hesabinizla yeniden cehd edin.",
+      `Istifadeci tapilmadi. ${appName} hesabinizla yeniden cehd edin.`,
       String(chatId),
     );
     return;
@@ -243,7 +244,7 @@ const processTelegramMessage = async (message) => {
   });
 
   await sendTelegramMessage(
-    "Flow: Telegram bildirisleri ugurla aktiv edildi.",
+    `${appName}: Telegram bildirisleri ugurla aktiv edildi.`,
     String(chatId),
   );
 };

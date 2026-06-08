@@ -14,6 +14,8 @@ const { createTransactionEntry } = require("./transactions.controller");
 const { sendTelegramMessage } = require("../utils/telegram");
 const { createAuditLog: createAdminSystemLog } = require("../utils/auditLog");
 
+const USERNAME_REGEX = /^[a-zA-Z0-9_]+$/;
+
 const getNextMonthlyDueDate = (dateValue) => {
   const current = new Date(`${dateValue}T00:00:00.000Z`);
   const year = current.getUTCFullYear();
@@ -325,7 +327,7 @@ exports.deleteUser = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { full_name, email, password } = req.body;
+    const { full_name, username, email, password, role } = req.body;
 
     const user = await User.findByPk(userId);
 
@@ -333,10 +335,61 @@ exports.updateUser = async (req, res) => {
       return res.status(404).json({ ok: false, message: "User not found" });
     }
 
-    // Prevent admin from changing their own role via this endpoint; updating own profile allowed
     const updates = {};
+
     if (full_name) updates.full_name = full_name;
+
+    if (typeof username === "string") {
+      const trimmedUsername = username.trim();
+
+      if (trimmedUsername) {
+        if (!USERNAME_REGEX.test(trimmedUsername)) {
+          return res.status(400).json({
+            ok: false,
+            message:
+              "Username may only contain letters, numbers, and underscores",
+          });
+        }
+
+        if (trimmedUsername !== user.username) {
+          const existingUser = await User.findOne({
+            where: {
+              username: trimmedUsername,
+              id: { [Op.ne]: user.id },
+            },
+          });
+
+          if (existingUser) {
+            return res.status(409).json({
+              ok: false,
+              message: "Username already taken",
+            });
+          }
+        }
+
+        updates.username = trimmedUsername;
+      }
+    }
+
     if (email) updates.email = email;
+    if (typeof role === "string") {
+      if (!["USER", "ADMIN"].includes(role)) {
+        return res.status(400).json({
+          ok: false,
+          message: "Invalid role selected",
+        });
+      }
+
+      if (userId == req.user?.id && role !== user.role) {
+        return res.status(400).json({
+          ok: false,
+          message: "Cannot change your own role",
+        });
+      }
+
+      updates.role = role;
+    }
+
     if (password) {
       const hashed = await bcrypt.hash(password, 10);
       updates.password = hashed;

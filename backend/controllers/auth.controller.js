@@ -53,6 +53,7 @@ const buildAuthResponse = (user) => {
 const buildPublicUser = (user) => ({
   id: user.id,
   full_name: user.full_name,
+  username: user.username || "",
   email: user.email,
   role: user.role,
   telegram_chat_id: user.telegram_chat_id || null,
@@ -379,16 +380,22 @@ const verifyRegisterCode = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
-    const normalizedEmail = normalizeEmail(email);
+    const normalizedIdentifier = String(email || "").trim();
+    const normalizedEmail = normalizeEmail(normalizedIdentifier);
 
     const user = await User.findOne({
-      where: { email: normalizedEmail },
+      where: {
+        [Op.or]: [
+          { email: normalizedEmail },
+          { username: normalizedIdentifier },
+        ],
+      },
     });
 
     if (!user) {
       return res.status(401).json({
         ok: false,
-        message: "Invalid email or password",
+        message: "Invalid name/email or password",
       });
     }
 
@@ -396,7 +403,7 @@ const login = async (req, res) => {
     if (!isPasswordValid) {
       return res.status(401).json({
         ok: false,
-        message: "Invalid email or password",
+        message: "Invalid name/email or password",
       });
     }
 
@@ -760,6 +767,7 @@ const updateMe = async (req, res) => {
 
     const {
       full_name,
+      username,
       email,
       current_password,
       new_password,
@@ -769,6 +777,38 @@ const updateMe = async (req, res) => {
 
     if (typeof full_name === "string") {
       user.full_name = full_name.trim();
+    }
+
+    if (typeof username === "string") {
+      const trimmedUsername = username.trim();
+
+      if (trimmedUsername) {
+        if (!USERNAME_REGEX.test(trimmedUsername)) {
+          return res.status(400).json({
+            ok: false,
+            message:
+              "Username may only contain letters, numbers, and underscores",
+          });
+        }
+
+        if (trimmedUsername !== user.username) {
+          const existingUser = await User.findOne({
+            where: {
+              username: trimmedUsername,
+              id: { [Op.ne]: user.id },
+            },
+          });
+
+          if (existingUser) {
+            return res.status(409).json({
+              ok: false,
+              message: "Username already taken",
+            });
+          }
+        }
+
+        user.username = trimmedUsername;
+      }
     }
 
     if (typeof email === "string") {

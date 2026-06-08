@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Button from "../button/Button";
+import AccountSelect from "../accountSelect/AccountSelect";
 import ErrorBanner from "../errorBanner/ErrorBanner";
 import Input from "../input/Input";
 import Select from "../select/Select";
@@ -121,6 +122,28 @@ function AddRecordModal({
     });
   };
 
+  const handleAccountSelect = (fieldName, value) => {
+    setFormState((prev) => {
+      const next = { ...prev, [fieldName]: value };
+
+      if (
+        fieldName === "from_account_id" &&
+        String(value) === String(prev.to_account_id)
+      ) {
+        next.to_account_id = "";
+      }
+
+      if (
+        fieldName === "to_account_id" &&
+        String(value) === String(prev.from_account_id)
+      ) {
+        next.from_account_id = "";
+      }
+
+      return next;
+    });
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
 
@@ -181,58 +204,67 @@ function AddRecordModal({
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit}>
-          <label className={styles.label} htmlFor="type">
-            {t("components.addRecordModal.transactionType", "Transaction Type")}
-          </label>
-          <Select
-            id="type"
-            name="type"
-            className={styles.input}
-            value={formState.type}
-            onChange={handleChange}
-          >
-            <option value="EXPENSE">
-              {t("transactions.typeExpense", "Expense")}
-            </option>
-            <option value="INCOME">
-              {t("transactions.typeIncome", "Income")}
-            </option>
-            <option value="TRANSFER">
-              {t("transactions.typeTransfer", "Transfer")}
-            </option>
-          </Select>
-
-          <label className={styles.label} htmlFor="category_id">
-            {t("components.addRecordModal.category", "Category")}
-          </label>
-          <Select
-            id="category_id"
-            name="category_id"
-            className={styles.input}
-            value={formState.category_id}
-            onChange={handleChange}
-          >
-            <option value="">
-              {t(
-                "components.addRecordModal.selectCategoryOptional",
-                "Select category (optional)",
-              )}
-            </option>
-            {filteredCategories.length > 0 ? (
-              filteredCategories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))
-            ) : (
-              <option disabled>
+          <div className={styles.twoCol}>
+            <div>
+              <label className={styles.label} htmlFor="type">
                 {t(
-                  "components.addRecordModal.noCategories",
-                  "No categories available",
+                  "components.addRecordModal.transactionType",
+                  "Transaction Type",
                 )}
-              </option>
-            )}
-          </Select>
+              </label>
+              <Select
+                id="type"
+                name="type"
+                className={styles.input}
+                value={formState.type}
+                onChange={handleChange}
+              >
+                <option value="EXPENSE">
+                  {t("transactions.typeExpense", "Expense")}
+                </option>
+                <option value="INCOME">
+                  {t("transactions.typeIncome", "Income")}
+                </option>
+                <option value="TRANSFER">
+                  {t("transactions.typeTransfer", "Transfer")}
+                </option>
+              </Select>
+            </div>
+
+            <div>
+              <label className={styles.label} htmlFor="category_id">
+                {t("components.addRecordModal.category", "Category")}
+              </label>
+              <Select
+                id="category_id"
+                name="category_id"
+                className={styles.input}
+                value={formState.category_id}
+                onChange={handleChange}
+              >
+                <option value="">
+                  {t(
+                    "components.addRecordModal.selectCategoryOptional",
+                    "Select category (optional)",
+                  )}
+                </option>
+                {filteredCategories.length > 0 ? (
+                  filteredCategories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))
+                ) : (
+                  <option disabled>
+                    {t(
+                      "components.addRecordModal.noCategories",
+                      "No categories available",
+                    )}
+                  </option>
+                )}
+              </Select>
+            </div>
+          </div>
 
           {isGoalCategory ? (
             <>
@@ -273,49 +305,48 @@ function AddRecordModal({
               <label className={styles.label} htmlFor="from_account_id">
                 {t("components.addRecordModal.fromAccount", "From Account")}
               </label>
-              <Select
+              <AccountSelect
                 id="from_account_id"
                 name="from_account_id"
-                className={styles.input}
                 value={formState.from_account_id}
-                onChange={handleChange}
+                options={availableFromAccounts}
+                placeholder={t(
+                  "components.addRecordModal.selectSource",
+                  "Select source",
+                )}
+                emptyText={t(
+                  "components.addRecordModal.noAccounts",
+                  "No accounts available",
+                )}
+                onChange={(value) =>
+                  handleAccountSelect("from_account_id", value)
+                }
                 disabled={isIncome}
-              >
-                <option value="">
-                  {t("components.addRecordModal.selectSource", "Select source")}
-                </option>
-                {availableFromAccounts.map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {account.name}
-                  </option>
-                ))}
-              </Select>
+              />
             </div>
 
             <div>
               <label className={styles.label} htmlFor="to_account_id">
                 {t("components.addRecordModal.toAccount", "To Account")}
               </label>
-              <Select
+              <AccountSelect
                 id="to_account_id"
                 name="to_account_id"
-                className={styles.input}
                 value={formState.to_account_id}
-                onChange={handleChange}
+                options={availableToAccounts}
+                placeholder={t(
+                  "components.addRecordModal.selectDestination",
+                  "Select destination",
+                )}
+                emptyText={t(
+                  "components.addRecordModal.noAccounts",
+                  "No accounts available",
+                )}
+                onChange={(value) =>
+                  handleAccountSelect("to_account_id", value)
+                }
                 disabled={isExpense}
-              >
-                <option value="">
-                  {t(
-                    "components.addRecordModal.selectDestination",
-                    "Select destination",
-                  )}
-                </option>
-                {availableToAccounts.map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {account.name}
-                  </option>
-                ))}
-              </Select>
+              />
             </div>
           </div>
 

@@ -229,3 +229,95 @@ p {
     font-size: 17px;
   }
 }
+
+.table-responsive,
+.tableCard,
+.tableScroll,
+.tableWrapper,
+.table-wrapper,
+.table-scroll,
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: -ms-autohiding-scrollbar;
+}
+
+/* Tables inside wrappers */
+.table-responsive > table,
+.tableCard > table,
+.tableScroll > table,
+.tableWrapper > table,
+.table-wrapper > table,
+.table-scroll > table,
+.table-container > table,
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Desktop: no wrapping, natural column widths */
+.table-responsive td,
+.table-responsive th,
+.tableCard td,
+.tableCard th,
+.tableScroll td,
+.tableScroll th,
+.tableWrapper td,
+.tableWrapper th,
+td,
+th {
+  white-space: nowrap;
+  word-break: normal;
+}
+
+/* Mobile: let cells wrap so table fits the screen */
+@media (max-width: 768px) {
+  .table-responsive,
+  .tableCard,
+  .tableScroll,
+  .tableWrapper,
+  .table-wrapper,
+  .table-scroll,
+  .table-container,
+  [class*="table"] {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: max-content;
+  }
+
+  td,
+  th {
+    white-space: nowrap;
+  }
+}
+/* Fallback for CSS-module generated classnames */
+[class*="table"] {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+[class*="table"] > table,
+table {
+  width: 100%;
+}
+
+[class*="table"] td,
+[class*="table"] th {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  [class*="table"] > table {
+    min-width: unset !important;
+  }
+
+  [class*="table"] td,
+  [class*="table"] th {
+    white-space: normal !important;
+    word-break: break-word;
+  }
+}

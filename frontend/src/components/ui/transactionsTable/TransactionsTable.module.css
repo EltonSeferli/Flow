@@ -5,14 +5,19 @@
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
+  /* Add these: */
+  width: 100%;
+  max-width: 100%;
+  display: block;
 }
 
 .table {
   width: 100%;
-  min-width: 760px;
+  min-width: 600px; /* reduced from 760px */
   border-collapse: collapse;
 }
 
+/* Remove the @media block entirely — not needed */
 .table th,
 .table td {
   padding: var(--space-4);
@@ -56,10 +61,4 @@
 .negative {
   color: var(--color-danger);
   font-weight: var(--font-weight-semibold);
-}
-
-@media (max-width: 980px) {
-  .table {
-    min-width: 680px;
-  }
 }

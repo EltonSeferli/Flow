@@ -77,7 +77,10 @@ function Login() {
 
     if (!formState.email || !formState.password) {
       setError(
-        t("auth.loginRequiredError", "Email and password are required."),
+        t(
+          "auth.loginRequiredError",
+          "Name or email address and password are required.",
+        ),
       );
       return;
     }
@@ -178,13 +181,17 @@ function Login() {
       {!isVerificationStep ? (
         <form className={styles.card} onSubmit={handleCredentialsSubmit}>
           <label className={styles.label} htmlFor="email">
-            {t("auth.emailAddress", "Email Address")}
+            {t("auth.nameOrEmailAddress", "Name or email address")}
           </label>
           <Input
             id="email"
             className={styles.input}
-            type="email"
-            placeholder="name@company.com"
+            type="text"
+            autoComplete="username"
+            placeholder={t(
+              "auth.nameOrEmailAddressPlaceholder",
+              "name or email address",
+            )}
             value={formState.email}
             onChange={handleChange}
             required

@@ -4,6 +4,14 @@ import { AUTH_STORAGE_KEY } from "../constants/auth";
 const API_BASE_URL = getApiBaseUrl();
 const ADMIN_API = `${API_BASE_URL}/admin`;
 
+const normalizeFetchFailure = (error) => {
+  if (error?.name === "AbortError") {
+    return "Sorgu vaxt asimina dusdu. Yeniden cehd edin.";
+  }
+
+  return "Backend servere qosulmaq olmadi. Serverin islediyine emin olun.";
+};
+
 const getAuthToken = () => {
   try {
     const raw = localStorage.getItem(AUTH_STORAGE_KEY);
@@ -23,8 +31,10 @@ const getAuthToken = () => {
 const request = async (path, options = {}) => {
   const token = getAuthToken();
 
+  let response;
+
   try {
-    const response = await fetch(`${ADMIN_API}${path}`, {
+    response = await fetch(`${ADMIN_API}${path}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",
@@ -32,29 +42,28 @@ const request = async (path, options = {}) => {
         ...(options.headers || {}),
       },
     });
+  } catch (error) {
+    throw new Error(normalizeFetchFailure(error));
+  }
 
-    // Try to parse JSON response safely. If server returns HTML (e.g. index.html)
-    // or other non-JSON payload, return a structured error instead of throwing
-    // an unhandled SyntaxError like: Unexpected token '<'.
-    const text = await response.text();
-    try {
-      const json = text ? JSON.parse(text) : {};
-      if (!response.ok) {
-        const message =
-          json?.message || `Request failed (status: ${response.status})`;
-        throw new Error(message);
-      }
+  const text = await response.text();
+  let json;
 
-      return json;
-    } catch (err) {
-      const message = `Invalid JSON response from server (status: ${response.status}).`;
-      throw new Error(message);
-    }
+  try {
+    json = text ? JSON.parse(text) : {};
   } catch {
     throw new Error(
-      "Backend servere qosulmaq olmadi. Serverin islediyine emin olun.",
+      `Invalid JSON response from server (status: ${response.status}).`,
     );
   }
+
+  if (!response.ok || json?.ok === false) {
+    throw new Error(
+      json?.message || `Request failed (status: ${response.status})`,
+    );
+  }
+
+  return json;
 };
 
 export const adminApi = {
